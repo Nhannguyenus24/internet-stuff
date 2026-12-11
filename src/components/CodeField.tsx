@@ -63,8 +63,8 @@ export default function CodeField({
             wrap: noWrap ? 'off' : undefined,
             style: {
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-              fontSize: 13,
-              lineHeight: 1.5,
+              fontSize: '0.9375rem',
+              lineHeight: 1.55,
               ...(noWrap ? { whiteSpace: 'pre', overflowX: 'auto' } : null),
             },
           },

@@ -8,7 +8,7 @@ import { theme } from './theme.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={theme} defaultMode="system">
+    <ThemeProvider theme={theme} defaultMode="light" modeStorageKey="internet-stuff-mode">
       <CssBaseline />
       <HashRouter>
         <App />

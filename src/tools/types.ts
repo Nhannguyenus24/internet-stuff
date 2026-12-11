@@ -7,6 +7,7 @@ export const CATEGORIES = [
   'Âm thanh & Video',
   'Chuyển đổi file',
   'JSON',
+  'Mã nguồn',
   'Mã hoá & giải mã',
   'Văn bản',
   'Ngày & giờ',

@@ -1,5 +1,624 @@
-import JsonTextTool from './JsonTextTool.tsx'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import LinearProgress from '@mui/material/LinearProgress'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import Paper from '@mui/material/Paper'
+import Stack from '@mui/material/Stack'
+import Switch from '@mui/material/Switch'
+import TextField from '@mui/material/TextField'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
+import Typography from '@mui/material/Typography'
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
+import BuildIcon from '@mui/icons-material/Build'
+import CopyButton from '../../components/CopyButton.tsx'
+import ToolHeader from '../../components/ToolHeader.tsx'
+import { downloadText } from '../../lib/download.ts'
+import { formatBytes } from '../../lib/format.ts'
+import { convert, TARGETS, type ConvertTarget } from './convert.ts'
+import Editor from './Editor.tsx'
+import { EDITOR_LIMIT, jumpTo, paneSx, twoColumns } from './helpers.ts'
+import { byteLength, parse, print, SAMPLE, stats } from './lib.ts'
+import { ErrorAlert, OpenFileButton } from './parts.tsx'
+import { repair, type RepairResult } from './repair.ts'
+import { canShare, decodeShare, encodeShare } from './share.ts'
+
+const TreeView = lazy(() => import('./TreeView.tsx'))
+const GraphView = lazy(() => import('./GraphView.tsx'))
+
+type Action = 'format' | 'minify' | ConvertTarget
+type View = 'text' | 'tree' | 'graph'
+
+const INDENTS = { '2': '  ', '3': '   ', '4': '    ', tab: '\t' } as const
+type IndentId = keyof typeof INDENTS
+
+const STORE_KEY = 'internet-stuff-json-input'
+const REMEMBER_KEY = 'internet-stuff-json-remember'
+/** Không lưu tài liệu lớn hơn mức này vào localStorage (trình duyệt chỉ cho khoảng 5 MB cho cả trang) */
+const STORE_LIMIT = 500_000
+const URL_LIMIT = 20 * 1024 * 1024
+/** Văn bản kết quả dài hơn mức này chỉ hiện phần đầu */
+const OUTPUT_PREVIEW = 400_000
+
+const store = {
+  get(key: string): string | null {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  },
+  set(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      // đầy bộ nhớ hoặc bị chặn — bỏ qua
+    }
+  },
+  remove(key: string) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      // bỏ qua
+    }
+  },
+}
+
+function httpUrl(text: string): URL | null {
+  try {
+    const u = new URL(text.trim())
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u : null
+  } catch {
+    return null
+  }
+}
+
+async function fetchText(url: URL): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+  } catch {
+    throw new Error(
+      'Trình duyệt không đọc được địa chỉ này. Thường là do máy chủ đó không cho phép trang web khác lấy dữ liệu (CORS), hoặc địa chỉ sai, hoặc mất mạng. Cách khác: mở địa chỉ trong tab mới, lưu thành file rồi dùng "Mở file".',
+    )
+  }
+  if (!res.ok) throw new Error(`Máy chủ trả về lỗi ${res.status}${res.statusText ? ` (${res.statusText})` : ''}.`)
+  if (Number(res.headers.get('content-length')) > URL_LIMIT) throw new Error('Dữ liệu ở địa chỉ này lớn hơn 20 MB.')
+  const text = await res.text()
+  if (text.length > URL_LIMIT) throw new Error('Dữ liệu ở địa chỉ này lớn hơn 20 MB.')
+  return text
+}
+
+/** In riêng phần kết quả qua một iframe ẩn, không in cả trang app. */
+function printText(text: string) {
+  const frame = document.createElement('iframe')
+  frame.setAttribute('aria-hidden', 'true')
+  frame.dataset.jsonPrint = ''
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'
+  document.body.appendChild(frame)
+  const doc = frame.contentDocument
+  const win = frame.contentWindow
+  if (!doc || !win) {
+    frame.remove()
+    return
+  }
+  doc.title = 'JSON'
+  const pre = doc.createElement('pre')
+  pre.style.cssText = 'font:11pt/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0'
+  pre.textContent = text
+  doc.body.appendChild(pre)
+  const cleanup = () => frame.remove()
+  win.addEventListener('afterprint', cleanup)
+  setTimeout(cleanup, 60_000)
+  win.print()
+}
 
 export default function JsonFormatPage() {
-  return <JsonTextTool mode="format" />
+  const [params, setParams] = useSearchParams()
+  const [remember, setRemember] = useState(() => store.get(REMEMBER_KEY) !== '0')
+  const [input, setInput] = useState(() => (store.get(REMEMBER_KEY) !== '0' ? (store.get(STORE_KEY) ?? '') : ''))
+  const [stored, setStored] = useState(() => store.get(STORE_KEY) !== null)
+  const [applied, setApplied] = useState(input)
+  const [action, setAction] = useState<Action>('format')
+  const [indent, setIndent] = useState<IndentId>('2')
+  const [sortKeys, setSortKeys] = useState(false)
+  const [auto, setAuto] = useState(true)
+  const [view, setView] = useState<View>('text')
+  const [validated, setValidated] = useState<string | null>(null)
+  const [fix, setFix] = useState<RepairResult | null>(null)
+  const [convertAnchor, setConvertAnchor] = useState<HTMLElement | null>(null)
+  const [urlOpen, setUrlOpen] = useState(false)
+  const [urlText, setUrlText] = useState('')
+  const [urlBusy, setUrlBusy] = useState(false)
+  const [urlError, setUrlError] = useState('')
+  // Không bao giờ tự tải địa chỉ lạ từ một đường link — chỉ hiện ra để người dùng bấm xác nhận
+  const [pendingUrl, setPendingUrl] = useState<string | null>(() => (params.get('d') ? null : params.get('url')))
+  const [notice, setNotice] = useState('')
+  const [share, setShare] = useState<{ link: string; error?: string } | null>(null)
+  const inputWrap = useRef<HTMLDivElement>(null)
+
+  /** Đặt nội dung mới và áp dụng ngay (không chờ gõ xong). */
+  const load = (text: string) => {
+    setInput(text)
+    setApplied(text)
+    setFix(null)
+    setValidated(null)
+  }
+
+  // Liên kết chia sẻ (#…?d=…) và liên kết nạp từ URL (#…?url=…)
+  const handled = useRef(false)
+  useEffect(() => {
+    if (handled.current) return
+    handled.current = true
+    const data = params.get('d')
+    const url = params.get('url')
+    if (data) {
+      decodeShare(data)
+        .then((text) => {
+          load(text)
+          setNotice('Đã mở JSON từ liên kết chia sẻ.')
+        })
+        .catch(() => setNotice('Liên kết chia sẻ bị hỏng hoặc bị cắt cụt nên không mở được.'))
+    }
+    if (data || url) setParams({}, { replace: true })
+  }, [params, setParams])
+
+  // Tự cập nhật: chờ ngừng gõ một chút, tài liệu càng lớn chờ càng lâu
+  useEffect(() => {
+    if (!auto || input === applied) return
+    const t = setTimeout(() => setApplied(input), input.length > 200_000 ? 700 : 250)
+    return () => clearTimeout(t)
+  }, [auto, input, applied])
+
+  // Nhớ nội dung cho lần sau
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (remember && input !== '' && input.length <= STORE_LIMIT) {
+        store.set(STORE_KEY, input)
+        setStored(true)
+      } else {
+        store.remove(STORE_KEY)
+        setStored(false)
+      }
+    }, 500)
+    return () => clearTimeout(t)
+  }, [remember, input])
+
+  const toggleRemember = (on: boolean) => {
+    setRemember(on)
+    store.set(REMEMBER_KEY, on ? '1' : '0')
+  }
+  const forget = () => {
+    toggleRemember(false)
+    store.remove(STORE_KEY)
+    setStored(false)
+  }
+
+  const result = useMemo(() => (applied.trim() === '' ? null : parse(applied)), [applied])
+  const needValue = view !== 'text' || (action !== 'format' && action !== 'minify')
+  const value = useMemo<{ v: unknown } | null>(() => {
+    if (!result?.ok || !needValue) return null
+    try {
+      return { v: JSON.parse(applied) }
+    } catch {
+      return null
+    }
+  }, [result, needValue, applied])
+
+  const output = useMemo(() => {
+    if (!result?.ok) return ''
+    if (action === 'format') return print(result.ast, INDENTS[indent], sortKeys)
+    if (action === 'minify') return print(result.ast, '', false)
+    if (!value) return ''
+    try {
+      return convert(value.v, action, INDENTS[indent])
+    } catch (e) {
+      return `Không chuyển được: ${e instanceof Error ? e.message : String(e)}`
+    }
+  }, [result, action, indent, sortKeys, value])
+
+  const info = useMemo(
+    () => (result?.ok && validated === applied ? stats(result.ast) : null),
+    [result, validated, applied],
+  )
+
+  const run = (next: Action) => {
+    setAction(next)
+    setApplied(input)
+    setView('text')
+    setValidated(null)
+  }
+  const validate = () => {
+    setApplied(input)
+    setValidated(input)
+  }
+  const runFix = () => {
+    const r = repair(input)
+    setFix(r)
+    if (r.ok && r.changes.length > 0) {
+      const ast = parse(r.text)
+      const fixed = ast.ok ? print(ast.ast, INDENTS[indent], false) : r.text
+      setInput(fixed)
+      setApplied(fixed)
+      setValidated(null)
+    } else {
+      setApplied(input)
+    }
+  }
+
+  const loadUrl = async (text: string) => {
+    const url = httpUrl(text)
+    if (!url) {
+      setUrlError('Địa chỉ phải bắt đầu bằng http:// hoặc https://')
+      return
+    }
+    setUrlBusy(true)
+    setUrlError('')
+    try {
+      load(await fetchText(url))
+      setUrlOpen(false)
+      setPendingUrl(null)
+      setNotice(`Đã tải dữ liệu từ ${url.host}.`)
+    } catch (e) {
+      setUrlError(e instanceof Error ? e.message : String(e))
+      setUrlOpen(true)
+      setUrlText(text)
+      setPendingUrl(null)
+    } finally {
+      setUrlBusy(false)
+    }
+  }
+
+  const makeShare = async () => {
+    try {
+      const data = await encodeShare(input)
+      const base = `${location.origin}${location.pathname}#/json/format?d=`
+      setShare({ link: base + data })
+    } catch (e) {
+      setShare({ link: '', error: e instanceof Error ? e.message : String(e) })
+    }
+  }
+
+  const target = TARGETS.find((t) => t.id === action)
+  const outputLabel =
+    action === 'format' ? 'JSON đã định dạng' : action === 'minify' ? 'JSON đã thu gọn' : `Kết quả ${target?.label}`
+  const fileName = action === 'format' ? 'data.json' : action === 'minify' ? 'data.min.json' : `data.${target?.ext}`
+  const mime = target?.mime ?? 'application/json'
+  const outputShown = output.length > OUTPUT_PREVIEW ? output.slice(0, OUTPUT_PREVIEW) : output
+  const stale = !auto && input !== applied
+  const pendingParsed = pendingUrl ? httpUrl(pendingUrl) : null
+
+  return (
+    <Stack spacing={2.5}>
+      <ToolHeader
+        title="JSON Formatter"
+        description="Trình soạn JSON hai khung: làm đẹp, thu gọn, kiểm tra, sửa lỗi, xem dạng cây hoặc sơ đồ, đổi sang XML / CSV / YAML."
+        note="Xử lý ngay trên máy bạn. Chỉ khi bạn bấm “Tải từ URL” hoặc rê chuột vào một đường dẫn ảnh trong cây thì trình duyệt mới gọi tới địa chỉ đó."
+      />
+
+      {pendingUrl && (
+        <Alert
+          severity="warning"
+          action={
+            <Stack direction="row" spacing={1}>
+              <Button color="inherit" disabled={!pendingParsed || urlBusy} onClick={() => loadUrl(pendingUrl)}>
+                Tải
+              </Button>
+              <Button color="inherit" onClick={() => setPendingUrl(null)}>
+                Bỏ qua
+              </Button>
+            </Stack>
+          }
+        >
+          Liên kết bạn vừa mở muốn tải JSON từ địa chỉ dưới đây. Chỉ bấm “Tải” nếu bạn tin địa chỉ này:
+          <Box component="div" sx={{ fontFamily: 'monospace', overflowWrap: 'anywhere', mt: 0.5 }}>
+            {pendingUrl}
+          </Box>
+          {!pendingParsed && <Box sx={{ mt: 0.5 }}>Đây không phải địa chỉ http/https hợp lệ.</Box>}
+        </Alert>
+      )}
+      {notice && (
+        <Alert severity="info" onClose={() => setNotice('')}>
+          {notice}
+        </Alert>
+      )}
+
+      <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 } }}>
+        <Stack spacing={1.5}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+            <Button variant={action === 'format' ? 'contained' : 'outlined'} onClick={() => run('format')}>
+              Định dạng
+            </Button>
+            <Button variant={action === 'minify' ? 'contained' : 'outlined'} onClick={() => run('minify')}>
+              Thu gọn
+            </Button>
+            <Button variant="outlined" onClick={validate}>
+              Kiểm tra
+            </Button>
+            <Button
+              variant={target ? 'contained' : 'outlined'}
+              endIcon={<ArrowDropDownIcon />}
+              onClick={(e) => setConvertAnchor(e.currentTarget)}
+              aria-haspopup="menu"
+            >
+              {target ? `Đã chuyển sang ${target.label}` : 'Chuyển sang…'}
+            </Button>
+            <Menu anchorEl={convertAnchor} open={Boolean(convertAnchor)} onClose={() => setConvertAnchor(null)}>
+              {TARGETS.map((t) => (
+                <MenuItem
+                  key={t.id}
+                  selected={t.id === action}
+                  onClick={() => {
+                    setConvertAnchor(null)
+                    run(t.id)
+                  }}
+                >
+                  JSON sang {t.label}
+                </MenuItem>
+              ))}
+            </Menu>
+            <Button variant="outlined" color="secondary" startIcon={<BuildIcon />} disabled={!input.trim()} onClick={runFix}>
+              Sửa JSON
+            </Button>
+          </Stack>
+          <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+            <Typography variant="body2" color="text.secondary">
+              Thụt lề
+            </Typography>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              color="primary"
+              value={indent}
+              onChange={(_, v: IndentId | null) => v && setIndent(v)}
+              aria-label="Kiểu thụt lề"
+            >
+              <ToggleButton value="2">2 dấu cách</ToggleButton>
+              <ToggleButton value="3">3</ToggleButton>
+              <ToggleButton value="4">4</ToggleButton>
+              <ToggleButton value="tab">Tab</ToggleButton>
+            </ToggleButtonGroup>
+            <FormControlLabel
+              control={<Switch checked={auto} onChange={(e) => setAuto(e.target.checked)} />}
+              label="Tự cập nhật"
+            />
+            <FormControlLabel
+              control={<Switch checked={sortKeys} onChange={(e) => setSortKeys(e.target.checked)} />}
+              label="Sắp xếp khoá A→Z"
+            />
+            <FormControlLabel
+              control={<Switch checked={remember} onChange={(e) => toggleRemember(e.target.checked)} />}
+              label="Nhớ nội dung cho lần sau"
+            />
+            {stored && (
+              <Button size="small" color="inherit" onClick={forget}>
+                Xoá dữ liệu đã lưu
+              </Button>
+            )}
+          </Stack>
+        </Stack>
+      </Paper>
+
+      {fix && (
+        <Alert severity={fix.ok ? (fix.changes.length ? 'success' : 'info') : 'error'} onClose={() => setFix(null)}>
+          {!fix.ok && fix.error}
+          {fix.ok && fix.changes.length === 0 && 'JSON này đã hợp lệ, không cần sửa gì.'}
+          {fix.ok && fix.changes.length > 0 && (
+            <>
+              <Typography sx={{ fontWeight: 700 }}>Đã sửa và thay vào ô đầu vào:</Typography>
+              <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+                {fix.changes.map((c) => (
+                  <li key={c.label}>
+                    {c.label}
+                    {c.count > 1 ? ` (${c.count} chỗ)` : ''}
+                  </li>
+                ))}
+              </Box>
+              Máy chỉ đoán ý bạn — hãy xem lại kết quả trước khi dùng.
+            </>
+          )}
+        </Alert>
+      )}
+
+      <Box sx={twoColumns}>
+        <Editor
+          wrapperRef={inputWrap}
+          label="JSON đầu vào"
+          value={input}
+          onChange={setInput}
+          onDiscard={() => load('')}
+          placeholder='Dán JSON vào đây, vd {"a": 1}'
+          error={result?.ok === false}
+          actions={
+            <>
+              <Button size="small" onClick={() => load(SAMPLE)}>
+                Dán mẫu
+              </Button>
+              <OpenFileButton accept=".json,.json5,.txt,.geojson,application/json,text/plain" onText={(t) => load(t)} />
+              <Button
+                size="small"
+                onClick={() => {
+                  setUrlError('')
+                  setUrlOpen(true)
+                }}
+              >
+                Tải từ URL
+              </Button>
+              <Button size="small" color="inherit" disabled={!input} onClick={() => load('')}>
+                Xoá
+              </Button>
+            </>
+          }
+        />
+
+        <Box sx={{ minWidth: 0 }}>
+          <Stack
+            direction="row"
+            useFlexGap
+            sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', mb: 0.5, minHeight: 44, gap: 0.5 }}
+          >
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              color="primary"
+              value={view}
+              onChange={(_, v: View | null) => v && setView(v)}
+              aria-label="Cách xem kết quả"
+            >
+              <ToggleButton value="text">Văn bản</ToggleButton>
+              <ToggleButton value="tree">Cây</ToggleButton>
+              <ToggleButton value="graph">Sơ đồ</ToggleButton>
+            </ToggleButtonGroup>
+            <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+              <Button size="small" disabled={!output} onClick={() => downloadText(output, fileName, mime)}>
+                Tải về
+              </Button>
+              <Button size="small" disabled={!output} onClick={() => printText(output)}>
+                In
+              </Button>
+              <Button size="small" disabled={!input.trim() || !canShare} onClick={makeShare}>
+                Chia sẻ
+              </Button>
+              <CopyButton text={output} />
+            </Stack>
+          </Stack>
+          {view === 'text' ? (
+            <Editor label={outputLabel} value={outputShown} actions={null} />
+          ) : (
+            <Box sx={{ ...paneSx, overflow: 'hidden' }}>
+              {value ? (
+                <Suspense fallback={<LinearProgress />}>
+                  {view === 'tree' ? <TreeView value={value.v} /> : <GraphView value={value.v} />}
+                </Suspense>
+              ) : (
+                <Typography color="text.secondary" sx={{ p: 2 }}>
+                  {result?.ok === false ? 'JSON đang có lỗi nên chưa vẽ được.' : 'Chưa có dữ liệu để hiển thị.'}
+                </Typography>
+              )}
+            </Box>
+          )}
+          {view === 'text' && output.length > OUTPUT_PREVIEW && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              Kết quả dài {formatBytes(byteLength(output))} — chỉ hiện phần đầu. Nút Chép, Tải về, In vẫn dùng toàn bộ.
+            </Typography>
+          )}
+        </Box>
+      </Box>
+
+      {stale && (
+        <Alert severity="info" action={<Button color="inherit" onClick={() => run(action)}>Cập nhật</Button>}>
+          Đầu vào đã đổi nhưng “Tự cập nhật” đang tắt — kết quả bên phải là của lần bấm trước.
+        </Alert>
+      )}
+      {input.length > EDITOR_LIMIT && result === null && <LinearProgress />}
+      {result?.ok === false && (
+        <ErrorAlert text={applied} error={result.error} onJump={() => jumpTo(inputWrap, result.error.offset)} />
+      )}
+      {info && (
+        <Alert severity="success" onClose={() => setValidated(null)}>
+          <Typography sx={{ fontWeight: 700 }}>JSON hợp lệ</Typography>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 1 }}>
+            <Chip size="small" label={`Gốc: ${info.rootType}`} />
+            <Chip size="small" label={`${info.keys} khoá`} />
+            <Chip size="small" label={`${info.items} phần tử mảng`} />
+            <Chip size="small" label={`Lồng sâu ${info.depth} cấp`} />
+            <Chip size="small" label={formatBytes(byteLength(applied))} />
+          </Stack>
+        </Alert>
+      )}
+      {validated !== null && validated.trim() === '' && <Alert severity="info">Chưa có JSON để kiểm tra.</Alert>}
+      {remember && input.length > STORE_LIMIT && (
+        <Typography variant="body2" color="text.secondary">
+          Tài liệu này lớn hơn {formatBytes(STORE_LIMIT)} nên không được nhớ cho lần sau.
+        </Typography>
+      )}
+
+      <Dialog open={urlOpen} onClose={() => !urlBusy && setUrlOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>Tải JSON từ URL</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            <TextField
+              autoFocus
+              fullWidth
+              label="Địa chỉ (http/https)"
+              value={urlText}
+              onChange={(e) => setUrlText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void loadUrl(urlText)
+              }}
+              placeholder="https://example.com/data.json"
+              slotProps={{ htmlInput: { inputMode: 'url', spellCheck: false } }}
+            />
+            <Typography variant="body2" color="text.secondary">
+              Trình duyệt của bạn sẽ gọi thẳng tới địa chỉ này (không gửi cookie). Máy chủ đó phải cho phép trang web
+              khác đọc dữ liệu (CORS) thì mới tải được.
+            </Typography>
+            {urlBusy && <LinearProgress />}
+            {urlError && <Alert severity="error">{urlError}</Alert>}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button color="inherit" disabled={urlBusy} onClick={() => setUrlOpen(false)}>
+            Đóng
+          </Button>
+          <Button variant="contained" disabled={urlBusy || !urlText.trim()} onClick={() => loadUrl(urlText)}>
+            Tải
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={share !== null} onClose={() => setShare(null)} fullWidth maxWidth="sm">
+        <DialogTitle>Chia sẻ bằng liên kết</DialogTitle>
+        <DialogContent>
+          {share?.error ? (
+            <Alert severity="error">Không tạo được liên kết: {share.error}</Alert>
+          ) : (
+            share && (
+              <Stack spacing={2} sx={{ pt: 1 }}>
+                <TextField
+                  fullWidth
+                  multiline
+                  maxRows={5}
+                  label="Liên kết"
+                  value={share.link}
+                  slotProps={{ htmlInput: { readOnly: true, 'aria-label': 'Liên kết chia sẻ', style: { fontFamily: 'monospace', overflowWrap: 'anywhere' } } }}
+                />
+                <Typography variant="body2" color="text.secondary">
+                  Toàn bộ JSON được nén và nằm ngay trong liên kết ({share.link.length.toLocaleString('vi-VN')} ký tự) —
+                  không lưu trên máy chủ nào, không có tài khoản, không hết hạn. Ai có liên kết là đọc được dữ liệu.
+                </Typography>
+                {share.link.length > 100_000 ? (
+                  <Alert severity="error">
+                    Liên kết quá dài, nhiều trình duyệt và ứng dụng sẽ không mở được. Hãy tải file về và gửi file thay thế.
+                  </Alert>
+                ) : (
+                  share.link.length > 8000 && (
+                    <Alert severity="warning">
+                      Liên kết khá dài: một số ứng dụng chat hoặc email có thể cắt cụt. Với dữ liệu lớn nên gửi file.
+                    </Alert>
+                  )
+                )}
+              </Stack>
+            )
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button color="inherit" onClick={() => setShare(null)}>
+            Đóng
+          </Button>
+          {share && !share.error && <CopyButton text={share.link} label="Chép liên kết" size="medium" />}
+        </DialogActions>
+      </Dialog>
+    </Stack>
+  )
 }

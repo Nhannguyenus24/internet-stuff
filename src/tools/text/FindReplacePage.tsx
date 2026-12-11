@@ -181,7 +181,7 @@ export default function FindReplacePage() {
             data-testid="match-preview"
             sx={{
               fontFamily: MONO,
-              fontSize: 13,
+              fontSize: '0.9375rem',
               lineHeight: 1.6,
               whiteSpace: 'pre-wrap',
               overflowWrap: 'anywhere',

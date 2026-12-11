@@ -18,3 +18,16 @@ export const twoColumns = {
   gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
   alignItems: 'start',
 } as const
+
+export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+
+/** Văn bản dài hơn mức này không đưa vào ô soạn thảo (trình duyệt sẽ giật), chỉ hiện tóm tắt. */
+export const EDITOR_LIMIT = 1_500_000
+
+export const paneSx = {
+  height: '30rem',
+  borderRadius: 1,
+  border: 1,
+  borderColor: 'text.disabled',
+  bgcolor: 'background.paper',
+} as const

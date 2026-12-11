@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -8,6 +9,8 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import LinearProgress from '@mui/material/LinearProgress'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
 import Paper from '@mui/material/Paper'
 import Slider from '@mui/material/Slider'
 import Stack from '@mui/material/Stack'
@@ -18,11 +21,16 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import CloseIcon from '@mui/icons-material/Close'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import DownloadIcon from '@mui/icons-material/Download'
+import ImageIcon from '@mui/icons-material/Image'
+import ShareIcon from '@mui/icons-material/Share'
 import LockIcon from '@mui/icons-material/LockOutlined'
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { sendFiles } from '../../lib/handoff.ts'
+import { imageToPdf, isImageFile } from './imageToPdf.ts'
 import { CancelledError, Compressor } from './client.ts'
 import { LEVELS, TARGET_LADDER, type CompressOptions } from './engine.ts'
 
@@ -39,6 +47,8 @@ interface Settings {
 
 interface Result {
   url: string
+  /** File kết quả (để chia sẻ hoặc chuyển sang công cụ khác) */
+  file: File
   size: number
   /** Không nén nhỏ hơn được → trả lại file gốc */
   keptOriginal: boolean
@@ -51,15 +61,41 @@ interface Result {
 interface Item {
   id: number
   file: File
+  /** Ảnh được bọc thành PDF trước khi nén */
+  kind: 'pdf' | 'image'
   status: 'queued' | 'working' | 'done' | 'error'
   progress?: { page: number; total: number; attempt?: string }
+  /** Đang ở bước đổi ảnh → PDF */
+  preparing?: boolean
   result?: Result
   error?: string
 }
 
 let nextId = 1
 
-const outputName = (name: string) => name.replace(/\.pdf$/i, '') + '-nen.pdf'
+const outputName = (name: string) => name.replace(/\.[^.]+$/, '') + '-nen.pdf'
+
+const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+const isOffice = (f: File) => /\.(docx?|xlsx?|pptx?)$/i.test(f.name)
+const isDocx = (f: File) => /\.docx$/i.test(f.name)
+
+/** Các công cụ nhận tiếp file PDF vừa nén */
+const NEXT_TOOLS = [
+  { path: '/pdf/merge', label: 'Gộp PDF' },
+  { path: '/pdf/split', label: 'Tách PDF' },
+  { path: '/pdf/rotate', label: 'Xoay PDF' },
+  { path: '/pdf/extract', label: 'Trích trang' },
+  { path: '/pdf/watermark', label: 'Chèn watermark' },
+  { path: '/pdf/to-word', label: 'PDF sang Word' },
+]
+
+function canShareFile(file: File): boolean {
+  try {
+    return typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] }) === true
+  } catch {
+    return false
+  }
+}
 
 function parseTarget(mb: string): number {
   const v = Number(mb.replace(',', '.'))
@@ -71,7 +107,7 @@ async function compressFile(
   file: File,
   s: Settings,
   onProgress: (p: Item['progress']) => void,
-): Promise<Omit<Result, 'url'> & { bytes: Uint8Array<ArrayBuffer> | null }> {
+): Promise<Omit<Result, 'url' | 'file'> & { bytes: Uint8Array<ArrayBuffer> | null }> {
   let best: Uint8Array<ArrayBuffer> | null = null
   let missedTarget = false
   let alreadyUnderTarget = false
@@ -117,6 +153,8 @@ async function compressFile(
 export default function PdfCompressPage() {
   const [items, setItems] = useState<Item[]>([])
   const [running, setRunning] = useState(false)
+  const [office, setOffice] = useState<File[]>([])
+  const navigate = useNavigate()
   const [settings, setSettings] = useState<Settings>({
     mode: 'preset',
     levelId: 'balanced',
@@ -150,11 +188,14 @@ export default function PdfCompressPage() {
   }
 
   const addFiles = (files: File[]) => {
-    const pdfs = files.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name))
-    if (pdfs.length === 0) return
+    setOffice(files.filter(isOffice))
+    const usable = files.filter((f) => isPdf(f) || isImageFile(f))
+    if (usable.length === 0) return
     setItems((list) => [
       ...list,
-      ...pdfs.map((file): Item => ({ id: nextId++, file, status: 'queued' })),
+      ...usable.map(
+        (file): Item => ({ id: nextId++, file, kind: isPdf(file) ? 'pdf' : 'image', status: 'queued' }),
+      ),
     ])
   }
 
@@ -170,7 +211,7 @@ export default function PdfCompressPage() {
 
   const requeue = () => {
     items.forEach(revoke)
-    setItems((list) => list.map(({ id, file }) => ({ id, file, status: 'queued' })))
+    setItems((list) => list.map(({ id, file, kind }) => ({ id, file, kind, status: 'queued' })))
   }
 
   const start = async () => {
@@ -182,17 +223,29 @@ export default function PdfCompressPage() {
       for (const it of queue) {
         patch(it.id, { status: 'working', progress: { page: 0, total: 0 } })
         try {
-          const r = await compressFile(compressor, it.file, settings, (progress) =>
+          let input = it.file
+          if (it.kind === 'image') {
+            patch(it.id, { preparing: true })
+            input = await imageToPdf(it.file)
+            patch(it.id, { preparing: false })
+          }
+          const r = await compressFile(compressor, input, settings, (progress) =>
             patch(it.id, { progress }),
           )
-          const blob = r.bytes ? new Blob([r.bytes], { type: 'application/pdf' }) : it.file
-          const url = URL.createObjectURL(blob)
+          // Không nén nhỏ hơn được: PDF giữ bản gốc; ảnh thì dùng PDF vừa tạo
+          const outFile = r.bytes
+            ? new File([r.bytes], it.kind === 'image' ? input.name : outputName(it.file.name), {
+                type: 'application/pdf',
+              })
+            : input
+          const url = URL.createObjectURL(outFile)
           urlsRef.current.add(url)
           patch(it.id, {
             status: 'done',
             progress: undefined,
             result: {
               url,
+              file: outFile,
               size: r.size,
               keptOriginal: r.keptOriginal,
               missedTarget: r.missedTarget,
@@ -201,12 +254,13 @@ export default function PdfCompressPage() {
           })
         } catch (e) {
           if (e instanceof CancelledError) {
-            patch(it.id, { status: 'queued', progress: undefined })
+            patch(it.id, { status: 'queued', progress: undefined, preparing: false })
             return
           }
           patch(it.id, {
             status: 'error',
             progress: undefined,
+            preparing: false,
             error: e instanceof Error ? e.message : String(e),
           })
         }
@@ -223,9 +277,14 @@ export default function PdfCompressPage() {
       if (!it.result) continue
       const a = document.createElement('a')
       a.href = it.result.url
-      a.download = outputName(it.file.name)
+      a.download = it.result.file.name
       a.click()
     }
+  }
+
+  const sendTo = (path: string, files: File[]) => {
+    sendFiles(path, files)
+    void navigate(path)
   }
 
   const queued = items.filter((it) => it.status === 'queued').length
@@ -242,7 +301,8 @@ export default function PdfCompressPage() {
           Nén PDF
         </Typography>
         <Typography color="text.secondary">
-          Giảm độ phân giải và nén lại ảnh bên trong, giữ nguyên chữ, font và hình vector.
+          Giảm độ phân giải và nén lại ảnh bên trong, giữ nguyên chữ, font và hình vector. Thả ảnh JPG/PNG vào
+          cũng được — ảnh sẽ thành PDF rồi nén.
         </Typography>
         <Stack direction="row" spacing={0.75} sx={{ mt: 1, alignItems: 'center', color: 'text.secondary' }}>
           <LockIcon sx={{ fontSize: 16 }} />
@@ -251,11 +311,30 @@ export default function PdfCompressPage() {
       </Box>
 
       <FileDropzone
-        accept="application/pdf,.pdf"
-        title="Kéo thả PDF vào đây"
+        accept="application/pdf,.pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+        title="Kéo thả PDF hoặc ảnh vào đây"
         subtitle="hoặc bấm để chọn — có thể chọn nhiều file"
         onFiles={addFiles}
       />
+
+      {office.length > 0 && (
+        <Alert severity="info" onClose={() => setOffice([])}>
+          Chưa nén trực tiếp được file Word, Excel, PowerPoint ({office.map((f) => f.name).join(', ')}). Với file
+          .docx: đổi sang PDF trước rồi quay lại đây nén. Excel và PowerPoint: hãy xuất PDF từ chính phần mềm đó.
+          {office.some(isDocx) && (
+            <Box sx={{ mt: 1 }}>
+              <Button
+                variant="outlined"
+                size="small"
+                endIcon={<ArrowForwardIcon />}
+                onClick={() => sendTo('/convert/docx-pdf', office.filter(isDocx))}
+              >
+                Mở công cụ DOCX → PDF
+              </Button>
+            </Box>
+          )}
+        </Alert>
+      )}
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Stack spacing={2.5}>
@@ -377,7 +456,7 @@ export default function PdfCompressPage() {
       {items.length > 0 && (
         <Stack spacing={1.5}>
           {items.map((it) => (
-            <FileRow key={it.id} item={it} disabled={running} onRemove={() => remove(it)} />
+            <FileRow key={it.id} item={it} disabled={running} onRemove={() => remove(it)} onSendTo={sendTo} />
           ))}
         </Stack>
       )}
@@ -407,6 +486,15 @@ export default function PdfCompressPage() {
                   Tải tất cả
                 </Button>
               )}
+              {done.length > 1 && (
+                <Button
+                  variant="outlined"
+                  endIcon={<ArrowForwardIcon />}
+                  onClick={() => sendTo('/pdf/merge', done.map((it) => it.result!.file))}
+                >
+                  Gộp các file đã nén
+                </Button>
+              )}
               {finished > 0 && (
                 <Button variant="outlined" disabled={targetInvalid} onClick={requeue}>
                   Nén lại với thiết lập hiện tại
@@ -423,40 +511,99 @@ export default function PdfCompressPage() {
   )
 }
 
-function FileRow({ item, disabled, onRemove }: { item: Item; disabled: boolean; onRemove: () => void }) {
-  const { file, status, progress, result, error } = item
+function FileRow({
+  item,
+  disabled,
+  onRemove,
+  onSendTo,
+}: {
+  item: Item
+  disabled: boolean
+  onRemove: () => void
+  onSendTo: (path: string, files: File[]) => void
+}) {
+  const { file, kind, status, progress, preparing, result, error } = item
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null)
+  const smaller = result ? result.size < file.size : false
+  const shareable = result ? canShareFile(result.file) : false
+  const share = async () => {
+    if (!result) return
+    try {
+      await navigator.share({ files: [result.file], title: result.file.name })
+    } catch {
+      // người dùng đóng bảng chia sẻ — không cần làm gì
+    }
+  }
   const percent = result ? Math.round((1 - result.size / file.size) * 100) : 0
   const determinate = progress && progress.total > 0
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <PictureAsPdfIcon color={status === 'error' ? 'error' : 'action'} />
-        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+      <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+        {kind === 'image' ? (
+          <ImageIcon color={status === 'error' ? 'error' : 'action'} />
+        ) : (
+          <PictureAsPdfIcon color={status === 'error' ? 'error' : 'action'} />
+        )}
+        <Box sx={{ flexGrow: 1, flexBasis: 200, minWidth: 0 }}>
           <Typography noWrap title={file.name} sx={{ fontWeight: 500 }}>
             {file.name}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
             {formatBytes(file.size)}
-            {result && !result.keptOriginal && <> → <b>{formatBytes(result.size)}</b></>}
+            {result && (!result.keptOriginal || kind === 'image') && (
+              <>
+                {' → '}
+                <b>{formatBytes(result.size)}</b>
+                {kind === 'image' && ' (PDF)'}
+              </>
+            )}
             {status === 'working' &&
-              ` · ${[progress?.attempt, determinate ? `trang ${progress.page}/${progress.total}` : 'đang chuẩn bị…']
+              ` · ${[progress?.attempt, preparing ? 'đang đổi ảnh thành PDF…' : determinate ? `trang ${progress.page}/${progress.total}` : 'đang chuẩn bị…']
                 .filter(Boolean)
                 .join(' · ')}`}
           </Typography>
         </Box>
-        {result && !result.keptOriginal && <Chip label={`−${percent}%`} color="success" size="small" />}
+        {result && smaller && (!result.keptOriginal || kind === 'image') && (
+          <Chip label={`−${percent}%`} color="success" size="small" />
+        )}
         {result && (
           <Button
             component="a"
             href={result.url}
-            download={result.keptOriginal ? file.name : outputName(file.name)}
-            variant={result.keptOriginal ? 'text' : 'contained'}
+            download={result.file.name}
+            variant={result.keptOriginal && kind === 'pdf' ? 'text' : 'contained'}
             size="small"
             startIcon={<DownloadIcon />}
             sx={{ flexShrink: 0 }}
           >
             Tải về
           </Button>
+        )}
+        {result && shareable && (
+          <Button size="small" startIcon={<ShareIcon />} onClick={share} sx={{ flexShrink: 0 }}>
+            Chia sẻ
+          </Button>
+        )}
+        {result && (
+          <>
+            <Button
+              size="small"
+              endIcon={<ArrowForwardIcon />}
+              disabled={disabled}
+              onClick={(e) => setMenuAnchor(e.currentTarget)}
+              aria-haspopup="menu"
+              sx={{ flexShrink: 0 }}
+            >
+              Dùng tiếp
+            </Button>
+            <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
+              {NEXT_TOOLS.map((t) => (
+                <MenuItem key={t.path} onClick={() => onSendTo(t.path, [result.file])}>
+                  {t.label}
+                </MenuItem>
+              ))}
+            </Menu>
+          </>
         )}
         <Tooltip title="Bỏ file này">
           <span>
@@ -478,7 +625,17 @@ function FileRow({ item, disabled, onRemove }: { item: Item; disabled: boolean; 
           Không nén được file này. {error}
         </Alert>
       )}
-      {result?.keptOriginal && (
+      {result?.keptOriginal && kind === 'image' && (
+        <Alert severity="info" sx={{ mt: 1.5 }}>
+          Đã đổi ảnh thành PDF; nén thêm không làm nhỏ hơn được nên giữ bản PDF vừa tạo.
+        </Alert>
+      )}
+      {result && kind === 'image' && !smaller && !result.keptOriginal && (
+        <Alert severity="info" sx={{ mt: 1.5 }}>
+          PDF tạo ra không nhỏ hơn ảnh gốc — ảnh này vốn đã được nén tốt.
+        </Alert>
+      )}
+      {result?.keptOriginal && kind === 'pdf' && (
         <Alert severity="info" sx={{ mt: 1.5 }}>
           {result.alreadyUnderTarget
             ? 'File đã nhỏ hơn dung lượng mục tiêu — không cần nén.'

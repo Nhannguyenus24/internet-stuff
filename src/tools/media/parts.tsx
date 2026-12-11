@@ -151,7 +151,7 @@ export function JobStatus({ state, onCancel }: { state: JobState; onCancel: () =
             <summary>Chi tiết kỹ thuật</summary>
             <Box
               component="pre"
-              sx={{ m: 0, mt: 1, fontSize: 12, whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 200, overflow: 'auto' }}
+              sx={{ m: 0, mt: 1, fontSize: '0.9375rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 200, overflow: 'auto' }}
             >
               {state.log}
             </Box>

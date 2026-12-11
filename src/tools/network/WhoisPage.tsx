@@ -252,7 +252,7 @@ export default function WhoisPage() {
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>Dữ liệu RDAP gốc (JSON)</AccordionSummary>
             <AccordionDetails>
               <CopyButton label="Chép JSON" text={raw} />
-              <Box component="pre" sx={{ m: 0, mt: 1, fontFamily: MONO, fontSize: 12, overflowX: 'auto', maxHeight: 480 }}>
+              <Box component="pre" sx={{ m: 0, mt: 1, fontFamily: MONO, fontSize: '0.9375rem', overflowX: 'auto', maxHeight: 480 }}>
                 {raw}
               </Box>
             </AccordionDetails>
@@ -268,7 +268,7 @@ export default function WhoisPage() {
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
             Đuôi tên miền này chưa có RDAP nên dùng WHOIS kiểu cũ (văn bản thô) từ <Code>{out.whois.server}</Code>.
           </Typography>
-          <Box component="pre" sx={{ m: 0, fontFamily: MONO, fontSize: 12, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 520, overflowY: 'auto' }}>
+          <Box component="pre" sx={{ m: 0, fontFamily: MONO, fontSize: '0.9375rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 520, overflowY: 'auto' }}>
             {out.whois.text.trim() || '(máy chủ WHOIS không trả về gì)'}
           </Box>
         </Section>

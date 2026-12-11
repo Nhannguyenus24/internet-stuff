@@ -8,6 +8,8 @@ import { tools as mediaTools } from './media/index.tsx'
 import { tools as docsTools } from './docs/index.tsx'
 import { tools as dataConvertTools } from './data-convert/index.tsx'
 import { tools as jsonTools } from './json/index.tsx'
+import { tools as codeTools } from './code/index.tsx'
+import { tools as codegenTools } from './codegen/index.tsx'
 import { tools as encodeTools } from './encode/index.tsx'
 import { tools as textTools } from './text/index.tsx'
 import { tools as datetimeTools } from './datetime/index.tsx'
@@ -50,6 +52,8 @@ const all: ToolDef[] = [
   ...docsTools,
   ...dataConvertTools,
   ...jsonTools,
+  ...codeTools,
+  ...codegenTools,
   ...encodeTools,
   ...textTools,
   ...datetimeTools,

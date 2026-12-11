@@ -132,7 +132,7 @@ export function KV({ rows }: { rows: [string, ReactNode][] }) {
 
 export function Code({ children }: { children: ReactNode }) {
   return (
-    <Box component="span" sx={{ fontFamily: MONO, fontSize: 13, overflowWrap: 'anywhere' }}>
+    <Box component="span" sx={{ fontFamily: MONO, fontSize: '0.9375rem', overflowWrap: 'anywhere' }}>
       {children}
     </Box>
   )

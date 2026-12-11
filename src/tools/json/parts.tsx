@@ -74,7 +74,7 @@ export function ErrorAlert({
           m: 0,
           mt: 1,
           fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-          fontSize: 12.5,
+          fontSize: '0.9375rem',
           lineHeight: 1.5,
           overflowX: 'auto',
         }}

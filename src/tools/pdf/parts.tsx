@@ -164,7 +164,7 @@ export function PageGrid({
                   placeItems: 'center',
                   bgcolor: 'primary.main',
                   color: 'primary.contrastText',
-                  fontSize: 12,
+                  fontSize: '0.9375rem',
                   fontWeight: 700,
                 }}
               >

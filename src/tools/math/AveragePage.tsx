@@ -119,7 +119,7 @@ export default function AveragePage() {
             ]}
           />
           <Section title="Dãy đã sắp xếp">
-            <Typography sx={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, overflowWrap: 'anywhere' }}>
+            <Typography sx={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: '0.9375rem', overflowWrap: 'anywhere' }}>
               {parsed.values
                 .toSorted((a, b) => a - b)
                 .slice(0, 500)

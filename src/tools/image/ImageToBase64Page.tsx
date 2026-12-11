@@ -145,7 +145,7 @@ export default function ImageToBase64Page() {
                   'aria-label': 'Kết quả',
                   style: {
                     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-                    fontSize: 13,
+                    fontSize: '0.9375rem',
                     lineHeight: 1.5,
                     wordBreak: 'break-all',
                   },

@@ -133,7 +133,7 @@ export default function UrlParserPage() {
                 {segments.map((s, i) => (
                   <Stack key={i} direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                     <Typography color="text.disabled">/</Typography>
-                    <Box sx={{ px: 1, py: 0.25, borderRadius: 1, bgcolor: 'action.hover', fontFamily: MONO, fontSize: 13, overflowWrap: 'anywhere' }}>
+                    <Box sx={{ px: 1, py: 0.25, borderRadius: 1, bgcolor: 'action.hover', fontFamily: MONO, fontSize: '0.9375rem', overflowWrap: 'anywhere' }}>
                       {safeDecode(s) || '(rỗng)'}
                     </Box>
                   </Stack>
@@ -164,7 +164,7 @@ export default function UrlParserPage() {
                       color={duplicates.has(k) ? 'warning' : undefined}
                       focused={duplicates.has(k) || undefined}
                       sx={{ width: '35%', minWidth: 90 }}
-                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': `Khoá tham số ${i + 1}`, style: { fontFamily: MONO, fontSize: 13 } } }}
+                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': `Khoá tham số ${i + 1}`, style: { fontFamily: MONO, fontSize: '0.9375rem' } } }}
                     />
                     <TextField
                       size="small"
@@ -172,7 +172,7 @@ export default function UrlParserPage() {
                       value={v}
                       onChange={(e) => editParam(i, 1, e.target.value)}
                       sx={{ flexGrow: 1, minWidth: 0 }}
-                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': `Giá trị tham số ${i + 1}`, style: { fontFamily: MONO, fontSize: 13 } } }}
+                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': `Giá trị tham số ${i + 1}`, style: { fontFamily: MONO, fontSize: '0.9375rem' } } }}
                     />
                     <IconButton
                       size="small"

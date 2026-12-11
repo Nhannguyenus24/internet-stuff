@@ -42,7 +42,7 @@ function show(v: unknown): string {
   return s.length > 240 ? `${s.slice(0, 240)}…` : s
 }
 
-const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: 13 } as const
+const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: '0.9375rem' } as const
 
 function Row({ entry }: { entry: DiffEntry }) {
   const k = KIND[entry.kind]

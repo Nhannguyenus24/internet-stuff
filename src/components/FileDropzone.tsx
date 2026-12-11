@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
+import { takeFiles } from '../lib/handoff.ts'
 
 interface Props {
   /** Giá trị cho thuộc tính accept của input, vd "application/pdf,.pdf" */
@@ -17,6 +19,17 @@ interface Props {
 export default function FileDropzone({ accept, title, subtitle, onFiles, multiple = true }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragOver, setDragOver] = useState(false)
+  const { pathname } = useLocation()
+  const onFilesRef = useRef(onFiles)
+  useEffect(() => {
+    onFilesRef.current = onFiles
+  })
+
+  // Nhận file do công cụ khác chuyển sang (xem lib/handoff.ts)
+  useEffect(() => {
+    const files = takeFiles(pathname, accept)
+    if (files.length > 0) onFilesRef.current(multiple ? files : files.slice(0, 1))
+  }, [pathname, accept, multiple])
   return (
     <Paper
       variant="outlined"

@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link as RouterLink, useLocation } from 'react-router'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Collapse from '@mui/material/Collapse'
 import Container from '@mui/material/Container'
 import Drawer from '@mui/material/Drawer'
@@ -17,12 +18,58 @@ import { useColorScheme } from '@mui/material/styles'
 import AppsIcon from '@mui/icons-material/Apps'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import FormatSizeIcon from '@mui/icons-material/FormatSize'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import MenuIcon from '@mui/icons-material/Menu'
 import { tools, toolsByCategory } from '../tools/registry.tsx'
 
-const DRAWER_WIDTH = 264
+const DRAWER_WIDTH = 296
+
+const TEXT_SIZES = [
+  { scale: 100, label: 'Cỡ chữ: vừa' },
+  { scale: 112.5, label: 'Cỡ chữ: to' },
+  { scale: 125, label: 'Cỡ chữ: rất to' },
+]
+const TEXT_SIZE_KEY = 'internet-stuff-text-size'
+
+function readTextSize(): number {
+  try {
+    const i = Number(localStorage.getItem(TEXT_SIZE_KEY))
+    return Number.isInteger(i) && i >= 0 && i < TEXT_SIZES.length ? i : 0
+  } catch {
+    return 0
+  }
+}
+
+/** Nút đổi cỡ chữ toàn app (vừa → to → rất to), nhớ lựa chọn cho lần sau. */
+function TextSizeToggle() {
+  const [index, setIndex] = useState(readTextSize)
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${TEXT_SIZES[index].scale}%`
+    try {
+      localStorage.setItem(TEXT_SIZE_KEY, String(index))
+    } catch {
+      // không lưu được thì thôi
+    }
+  }, [index])
+  const next = (index + 1) % TEXT_SIZES.length
+  return (
+    <Tooltip title={`${TEXT_SIZES[index].label} — bấm để đổi`}>
+      <Button
+        color="inherit"
+        startIcon={<FormatSizeIcon />}
+        onClick={() => setIndex(next)}
+        aria-label={`${TEXT_SIZES[index].label}. Bấm để chuyển sang ${TEXT_SIZES[next].label.toLowerCase()}`}
+        sx={{ mr: 0.5 }}
+      >
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+          {TEXT_SIZES[index].label}
+        </Box>
+      </Button>
+    </Tooltip>
+  )
+}
 
 function ModeToggle() {
   const { mode, systemMode, setMode } = useColorScheme()
@@ -67,9 +114,9 @@ function NavContent({ onNavigate }: { onNavigate: () => void }) {
             >
               <ListItemText
                 primary={category}
-                slotProps={{ primary: { sx: { fontWeight: 600, color: 'text.secondary' } } }}
+                slotProps={{ primary: { sx: { fontWeight: 700, fontSize: '1rem', color: 'text.primary' } } }}
               />
-              <Typography variant="caption" color="text.disabled" sx={{ mr: 0.5 }}>
+              <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
                 {group.length}
               </Typography>
               {open ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
@@ -84,8 +131,10 @@ function NavContent({ onNavigate }: { onNavigate: () => void }) {
                   onClick={onNavigate}
                   sx={{ borderRadius: 2 }}
                 >
-                  <ListItemIcon sx={{ minWidth: 36, '& svg': { fontSize: 20 } }}>{t.icon}</ListItemIcon>
-                  <ListItemText primary={t.name} />
+                  <ListItemIcon sx={{ minWidth: 38, color: 'primary.main', '& svg': { fontSize: 22 } }}>
+                    {t.icon}
+                  </ListItemIcon>
+                  <ListItemText primary={t.name} slotProps={{ primary: { sx: { fontSize: '1rem' } } }} />
                 </ListItemButton>
               ))}
             </Collapse>
@@ -129,6 +178,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           >
             Internet Stuff
           </Typography>
+          <TextSizeToggle />
           <ModeToggle />
         </Toolbar>
       </AppBar>
