@@ -1,0 +1,73 @@
+import { lazy } from 'react'
+import CodeIcon from '@mui/icons-material/Code'
+import DataArrayIcon from '@mui/icons-material/DataArray'
+import LinkIcon from '@mui/icons-material/Link'
+import TagIcon from '@mui/icons-material/Tag'
+import TranslateIcon from '@mui/icons-material/Translate'
+import VpnKeyIcon from '@mui/icons-material/VpnKey'
+import type { ToolDef } from '../types.ts'
+
+const category = 'Mã hoá & giải mã' as const
+
+export const tools: ToolDef[] = [
+  {
+    id: 'base64',
+    path: '/encode/base64',
+    name: 'Base64 Encode / Decode',
+    description: 'Mã hoá văn bản hoặc file sang Base64 và giải mã ngược lại.',
+    category,
+    icon: <DataArrayIcon />,
+    keywords: ['base64', 'encode', 'decode', 'ma hoa', 'giai ma', 'url-safe', 'data uri'],
+    component: lazy(() => import('./Base64Page.tsx')),
+  },
+  {
+    id: 'url-encode',
+    path: '/encode/url',
+    name: 'URL Encode / Decode',
+    description: 'Mã hoá và giải mã %XX cho URL, tham số truy vấn.',
+    category,
+    icon: <LinkIcon />,
+    keywords: ['url', 'uri', 'percent', 'encode', 'decode', 'ma hoa url', 'giai ma url', 'query string'],
+    component: lazy(() => import('./UrlPage.tsx')),
+  },
+  {
+    id: 'html-entity',
+    path: '/encode/html-entity',
+    name: 'HTML Entity Encode / Decode',
+    description: 'Đổi ký tự đặc biệt sang &lt; &amp; &quot;… và ngược lại.',
+    category,
+    icon: <CodeIcon />,
+    keywords: ['html', 'entity', 'entities', 'escape', 'unescape', 'ky tu dac biet', 'ma hoa html'],
+    component: lazy(() => import('./HtmlEntityPage.tsx')),
+  },
+  {
+    id: 'jwt-decode',
+    path: '/encode/jwt',
+    name: 'JWT Decoder',
+    description: 'Xem header, payload và hạn dùng của JSON Web Token.',
+    category,
+    icon: <VpnKeyIcon />,
+    keywords: ['jwt', 'json web token', 'token', 'bearer', 'decode', 'giai ma jwt', 'exp'],
+    component: lazy(() => import('./JwtPage.tsx')),
+  },
+  {
+    id: 'unicode',
+    path: '/encode/unicode',
+    name: 'Unicode Converter',
+    description: 'Văn bản ↔ \\uXXXX, U+XXXX, &#x…; — đúng cả với emoji.',
+    category,
+    icon: <TranslateIcon />,
+    keywords: ['unicode', 'escape', 'code point', 'utf-16', 'surrogate', 'emoji', 'ma unicode', 'chuyen doi unicode'],
+    component: lazy(() => import('./UnicodePage.tsx')),
+  },
+  {
+    id: 'hex',
+    path: '/encode/hex',
+    name: 'Hex Converter',
+    description: 'Văn bản ↔ hex, và đổi hệ đếm thập phân / hex / nhị phân / bát phân.',
+    category,
+    icon: <TagIcon />,
+    keywords: ['hex', 'hexadecimal', 'binary', 'octal', 'decimal', 'he 16', 'thap luc phan', 'nhi phan', 'doi he dem', 'base converter'],
+    component: lazy(() => import('./HexPage.tsx')),
+  },
+]

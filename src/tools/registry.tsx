@@ -1,0 +1,86 @@
+import { lazy } from 'react'
+import CompressIcon from '@mui/icons-material/Compress'
+import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
+import { CATEGORIES, type ToolDef } from './types.ts'
+import { tools as pdfTools } from './pdf/index.tsx'
+import { tools as imageTools } from './image/index.tsx'
+import { tools as mediaTools } from './media/index.tsx'
+import { tools as docsTools } from './docs/index.tsx'
+import { tools as dataConvertTools } from './data-convert/index.tsx'
+import { tools as jsonTools } from './json/index.tsx'
+import { tools as encodeTools } from './encode/index.tsx'
+import { tools as textTools } from './text/index.tsx'
+import { tools as datetimeTools } from './datetime/index.tsx'
+import { tools as mathTools } from './math/index.tsx'
+import { tools as colorTools } from './color/index.tsx'
+import { tools as qrTools } from './qr/index.tsx'
+import { tools as locationTools } from './location/index.tsx'
+import { tools as networkTools } from './network/index.tsx'
+
+export type { ToolDef }
+
+/**
+ * Thêm công cụ mới: viết trang trong src/tools/<nhóm>/ rồi khai báo trong index.tsx của nhóm đó.
+ * Menu, trang chủ, tìm kiếm và route tự cập nhật.
+ */
+const all: ToolDef[] = [
+  {
+    id: 'pdf-compress',
+    path: '/pdf/compress',
+    name: 'Nén PDF',
+    description: 'Giảm dung lượng PDF, giữ nguyên chữ và vector.',
+    category: 'PDF',
+    icon: <CompressIcon />,
+    keywords: ['compress', 'giam dung luong', 'nen pdf'],
+    component: lazy(() => import('./pdf-compress/PdfCompressPage.tsx')),
+  },
+  ...pdfTools,
+  {
+    id: 'image-convert',
+    path: '/image/convert',
+    name: 'Đổi định dạng ảnh',
+    description: 'Chuyển ảnh sang JPG, PNG, WebP — hàng loạt.',
+    category: 'Hình ảnh',
+    icon: <SwapHorizIcon />,
+    keywords: ['convert', 'jpg', 'png', 'webp', 'doi dinh dang anh'],
+    component: lazy(() => import('./image-convert/ImageConvertPage.tsx')),
+  },
+  ...imageTools,
+  ...mediaTools,
+  ...docsTools,
+  ...dataConvertTools,
+  ...jsonTools,
+  ...encodeTools,
+  ...textTools,
+  ...datetimeTools,
+  ...mathTools,
+  ...colorTools,
+  ...qrTools,
+  ...locationTools,
+  ...networkTools,
+]
+
+export const tools: ToolDef[] = CATEGORIES.flatMap((c) => all.filter((t) => t.category === c))
+
+export const toolsByCategory = CATEGORIES.map((category) => ({
+  category,
+  tools: tools.filter((t) => t.category === category),
+})).filter((g) => g.tools.length > 0)
+
+/** Bỏ dấu tiếng Việt + viết thường, để tìm kiếm không phân biệt dấu. */
+export function normalize(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+}
+
+export function searchTools(query: string): ToolDef[] {
+  const words = normalize(query).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return tools
+  return tools.filter((t) => {
+    const hay = normalize([t.name, t.description, t.category, ...(t.keywords ?? [])].join(' '))
+    return words.every((w) => hay.includes(w))
+  })
+}

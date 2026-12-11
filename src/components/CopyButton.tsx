@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
+import CheckIcon from '@mui/icons-material/Check'
+import ContentCopyIcon from '@mui/icons-material/ContentCopy'
+
+interface Props {
+  text: string
+  /** Có nhãn → nút chữ; không có → nút biểu tượng */
+  label?: string
+  disabled?: boolean
+  size?: 'small' | 'medium'
+}
+
+export default function CopyButton({ text, label, disabled, size = 'small' }: Props) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // clipboard bị chặn (không phải HTTPS/localhost) — bỏ qua
+    }
+  }
+  const icon = copied ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />
+  if (label) {
+    return (
+      <Button size={size} startIcon={icon} disabled={disabled || !text} onClick={copy}>
+        {copied ? 'Đã chép' : label}
+      </Button>
+    )
+  }
+  return (
+    <Tooltip title={copied ? 'Đã chép' : 'Chép'}>
+      <span>
+        <IconButton size={size} disabled={disabled || !text} onClick={copy} aria-label="Chép vào bộ nhớ tạm">
+          {icon}
+        </IconButton>
+      </span>
+    </Tooltip>
+  )
+}

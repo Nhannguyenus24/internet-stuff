@@ -1,0 +1,171 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="72" alt="" />
+
+# Internet Stuff
+
+**73 everyday tools in one web app — and almost all of them never leave your browser.**
+
+Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
+check an SSL certificate, build a cron expression. No uploads, no accounts, no ads.
+
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![MUI 9](https://img.shields.io/badge/MUI-9-007fff?logo=mui&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-9135ff?logo=vite&logoColor=white)
+![TypeScript 7](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)
+![WebAssembly](https://img.shields.io/badge/WebAssembly-Ghostscript%20·%20FFmpeg%20·%20ONNX-654ff0?logo=webassembly&logoColor=white)
+
+![Home screen](docs/screenshots/home.png)
+
+</div>
+
+> The interface is in Vietnamese 🇻🇳. Search on the home page ignores accents and also matches English names
+> (`compress`, `base64`, `qr`…).
+
+## Why
+
+Most "free online tools" sites upload your file to a server you know nothing about. Here the heavy
+lifting is done by WebAssembly builds of the real engines — **Ghostscript**, **FFmpeg**, an **ONNX**
+segmentation model — running inside a Web Worker on your own machine. Your contract, your photos and
+your JWTs stay where they are.
+
+## What's inside
+
+| | Tools |
+|---|---|
+| 📄 **PDF** (7) | Compress · Merge · Split · Rotate · Extract pages · Watermark · PDF → Word |
+| 🖼️ **Images** (8) | Convert format · Resize / Crop · Compress · Remove background · Image → Base64 · Base64 → image · SVG optimizer · ICO generator |
+| 🎬 **Audio & video** (6) | Audio converter · Video → GIF · Extract audio · Trim · Change resolution · Thumbnails |
+| 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
+| 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
+| 🔐 **Encode / decode** (6) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases |
+| ✍️ **Text** (6) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) |
+| 🕒 **Date & time** (4) | Unix timestamp · Timezone converter · Date calculator · Age calculator |
+| 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
+| 🎨 **Color** (4) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker |
+| 🔳 **QR & barcode** (3) | QR generator · QR reader (image or camera) · Barcode generator |
+| 📍 **Location** (3) | Distance calculator · Coordinate converter (DMS / UTM / geohash / Plus Code) · Map viewer |
+| 🌐 **Web & network** (10) | DNS lookup · WHOIS · SSL checker · HTTP headers · IP lookup · DNS propagation · URL parser · Redirect checker · CIDR calculator · Cron generator |
+
+<table>
+<tr>
+<td><img src="docs/screenshots/gradient.png" alt="Gradient generator" /></td>
+<td><img src="docs/screenshots/cron.png" alt="Cron expression generator" /></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/qr.png" alt="QR generator" /></td>
+<td><img src="docs/screenshots/calculator.png" alt="Scientific calculator" /></td>
+</tr>
+</table>
+
+## Quick start
+
+```bash
+git clone https://github.com/Nhannguyenus24/internet-stuff.git
+cd internet-stuff
+npm install
+npm run dev        # http://localhost:5173
+```
+
+```bash
+npm run build      # type-check + production build into dist/
+npm run preview    # serve the build (network tools included)
+npm run lint       # oxlint
+```
+
+Needs a recent Node (developed on Node 26) and a modern browser.
+
+## Privacy: what stays local, what doesn't
+
+Every page says at the top whether it works locally (🔒) or talks to the outside world (🌐).
+
+**Stays on your machine** — everything in PDF, images, audio/video, file conversion, JSON, encoding,
+text, date, math, color, QR and the coordinate maths. Files are read with the File API and processed
+in memory.
+
+**Goes online, because it has to:**
+
+| Tool | Who sees what |
+|---|---|
+| Remove background | Downloads the model from IMG.LY's CDN on first use. The image itself stays local. |
+| Map viewer | The coordinates go to OpenStreetMap to draw the map — only after you press the button. |
+| DNS lookup / propagation | The domain goes to public DNS-over-HTTPS resolvers (Cloudflare, Google, AliDNS…). |
+| WHOIS | The domain goes to IANA and the TLD's RDAP / WHOIS server. |
+| IP lookup | The IP goes to ipwho.is and Cloudflare DoH. |
+| SSL / headers / redirects | Your machine connects straight to the target site. |
+
+### The local network API
+
+A browser can't open a TLS socket, read another site's headers or follow redirects hop by hop, so
+SSL checker, HTTP headers, redirect checker (and the WHOIS / DNS fallbacks) use a tiny API that ships
+as a Vite plugin in [`server/net-api.ts`](server/net-api.ts). It exists under `npm run dev` and
+`npm run preview`; on plain static hosting those pages say so instead of failing.
+
+Because that API makes requests on your behalf, it is locked down: loopback callers only,
+same-origin + custom-header checks so other websites can't use it, `http`/`https` on standard ports,
+DNS resolved first and private / loopback / link-local / metadata ranges refused (re-checked on every
+redirect hop), timeouts, hop and concurrency limits. It is meant for your own machine — **don't expose
+it to the internet.**
+
+## Under the hood
+
+| Job | Engine |
+|---|---|
+| PDF compression | Ghostscript → WASM ([`@okathira/ghostpdl-wasm`](https://github.com/okathira/ghostpdl-wasm)) in a Web Worker |
+| PDF editing / reading | `pdf-lib`, `pdfjs-dist` |
+| Audio & video | `ffmpeg.wasm` (single-thread core, served from the app, no CDN) |
+| Background removal | `@imgly/background-removal` on `onnxruntime-web` |
+| Documents | `mammoth`, `docx`, `fflate`, `exceljs`, `yaml`, `fast-xml-parser`, `marked` |
+| QR / barcodes | `qrcode`, `jsqr`, `jsbarcode`, native `BarcodeDetector` when available |
+| Everything else | Hand-written: JSON parser with line/column errors, JSON→TS generator, CSV parser, expression parser (no `eval`), Vincenty / UTM, WCAG contrast, CIDR maths with BigInt… |
+
+Every tool is lazy-loaded, so the first paint stays small; the big WASM files (Ghostscript ≈ 15 MB,
+FFmpeg ≈ 32 MB, ONNX runtime ≈ 24 MB) are only fetched the first time you actually use that tool.
+
+## Add your own tool
+
+```
+src/
+├─ components/        ToolHeader, CodeField, CopyButton, FileDropzone
+├─ layout/            app shell (sidebar, dark mode)
+├─ pages/Home.tsx     searchable catalogue
+└─ tools/
+   ├─ types.ts        ToolDef + category order
+   ├─ registry.tsx    collects every group
+   └─ <group>/
+      ├─ index.tsx    the group's tool list
+      └─ *Page.tsx    one page per tool
+```
+
+1. Write `src/tools/<group>/MyToolPage.tsx` with a default-exported component.
+2. Add an entry to that group's `index.tsx`:
+
+```tsx
+{
+  id: 'my-tool',
+  path: '/text/my-tool',
+  name: 'My tool',
+  description: 'One line for the home card.',
+  category: 'Văn bản',
+  icon: <BuildIcon />,
+  keywords: ['extra', 'search', 'terms'],
+  component: lazy(() => import('./MyToolPage.tsx')),
+}
+```
+
+The sidebar, home page, search and routing pick it up automatically.
+
+## Honest limitations
+
+- **PDF → Word / EPUB** extracts text (headings, paragraphs, bold/italic). No images, no tables, no OCR for scanned PDFs.
+- **DOCX / EPUB → PDF** goes through the browser's "Save as PDF" dialog; original fonts and complex layout aren't preserved.
+- **Audio & video** run on single-threaded WASM: fine for clips, slow for long videos, and files of several hundred MB can exhaust browser memory.
+- **AVIF output** depends on the browser's encoder (Chrome doesn't have one); HEIC input only works where the browser can decode it.
+- **WHOIS** only works for TLDs that publish RDAP or a WHOIS server (`.vn` does not).
+- **Encrypted PDFs** are rejected with a message rather than prompting for the password.
+
+## Licensing notes
+
+The app code has no licence file yet. Be aware that some engines it loads are copyleft:
+Ghostscript and `@imgly/background-removal` are **AGPL-3.0**, and `@ffmpeg/core` is **GPL**.
+If you deploy a public build that ships them, those licences apply to what you distribute.
