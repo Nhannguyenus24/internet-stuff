@@ -4,7 +4,7 @@
 
 # Internet Stuff
 
-**118 everyday tools in one web app — and almost all of them never leave your browser.**
+**144 everyday tools in one web app — and almost all of them never leave your browser.**
 
 Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
 check an SSL certificate, build a cron expression. No uploads, no accounts, no ads.
@@ -33,20 +33,22 @@ your JWTs stay where they are.
 
 | | Tools |
 |---|---|
-| 📄 **PDF** (9) | Compress · Merge · Split · Rotate · Extract pages · Watermark · PDF → Word · PDF → JPG/PNG · Images → PDF |
-| 🖼️ **Images** (11) | Convert format · Resize / Crop · Rotate / Flip · Compress · HEIC → JPG · Image → text (OCR) · Remove background · Image → Base64 · Base64 → image · SVG optimizer · ICO generator |
-| 🎬 **Audio & video** (6) | Audio converter · Video → GIF · Extract audio · Trim · Change resolution · Thumbnails |
+| 📄 **PDF** (15) | Compress · Merge · Split · Rotate · Extract pages · Watermark · **Edit / fill forms** · **Sign** · **Page numbers** · **Protect** · **Unlock** · PDF → Word · **PDF → Excel** · PDF → JPG/PNG · Images → PDF |
+| 🖼️ **Images** (12) | Convert format · Resize / Crop · Rotate / Flip · Compress · **AI upscale 2×/4×** · HEIC → JPG · Image → text (OCR) · Remove background · Image → Base64 · Base64 → image · SVG optimizer · ICO generator |
+| 🎬 **Audio & video** (7) | **Compress video** · Audio converter · Video → GIF · Extract audio · Trim · Change resolution · Thumbnails |
 | 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
 | 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
 | 🔐 **Encode / decode** (9) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator |
-| ✍️ **Text** (7) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff |
-| ⌨️ **Typing** (1) | Typing speed test (9 languages) |
-| 🕒 **Date & time** (4) | Unix timestamp · Timezone converter · Date calculator · Age calculator |
+| ✍️ **Text** (11) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · **Text to speech** · **Speech to text** · **Lorem ipsum** · **Fancy text** |
+| ⌨️ **Typing** (1) | Typing speed test — random words, no repeats, 9 languages |
+| 🕒 **Date & time** (7) | Unix timestamp · Timezone converter · Date calculator · Age calculator · **Countdown timer** · **Stopwatch** · **Pomodoro** |
 | 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
+| 💰 **Finance & health** (6) | Vietnam salary gross ↔ net (2026 PIT rules) · Loan / installment · Compound interest · BMI & calorie needs · Discount & VAT · Tip & split bill |
+| 🎲 **Random** (4) | Wheel spinner · Name picker / team generator · Random numbers · Coin flip & dice |
 | 🎨 **Color** (4) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker |
 | 🔳 **QR & barcode** (3) | QR generator · QR reader (image or camera) · Barcode generator |
 | 📍 **Location** (3) | Distance calculator · Coordinate converter (DMS / UTM / geohash / Plus Code) · Map viewer |
-| 🌐 **Web & network** (10) | DNS lookup · WHOIS · SSL checker · HTTP headers · IP lookup · DNS propagation · URL parser · Redirect checker · CIDR calculator · Cron generator |
+| 🌐 **Web & network** (11) | **Internet speed test** · DNS lookup · WHOIS · SSL checker · HTTP headers · IP lookup · DNS propagation · URL parser · Redirect checker · CIDR calculator · Cron generator |
 | 🎛️ **Device tests** (3) | Microphone test · Webcam test · Keyboard tester |
 
 <table>
@@ -138,6 +140,8 @@ in memory.
 | DNS lookup / propagation | The domain goes to public DNS-over-HTTPS resolvers (Cloudflare, Google, AliDNS…). |
 | WHOIS | The domain goes to IANA and the TLD's RDAP / WHOIS server. |
 | IP lookup | The IP goes to ipwho.is and Cloudflare DoH. |
+| Internet speed test | Downloads/uploads test data to Cloudflare's speed servers (`speed.cloudflare.com`) — up to ~300 MB down / 120 MB up per run. |
+| Speech to text | Chrome and Edge send your microphone audio to Google's / Microsoft's speech service. |
 | SSL / headers / redirects | Your machine connects straight to the target site. |
 
 ### The local network API
@@ -208,10 +212,15 @@ The sidebar, home page, search and routing pick it up automatically.
 - **Audio & video** run on single-threaded WASM: fine for clips, slow for long videos, and files of several hundred MB can exhaust browser memory.
 - **AVIF output** depends on the browser's encoder (Chrome doesn't have one); HEIC input only works where the browser can decode it.
 - **WHOIS** only works for TLDs that publish RDAP or a WHOIS server (`.vn` does not).
-- **Encrypted PDFs** are rejected with a message rather than prompting for the password.
+- **Encrypted PDFs**: use *Unlock PDF* (you need the password — nothing is cracked). Protect/Unlock re-write the file with Ghostscript, so fillable form fields may be flattened.
+- **Edit / Sign PDF** writes Vietnamese and other non-Latin text as an image, so it isn't searchable. Signatures are images, not certificate-based digital signatures.
+- **PDF → Excel** rebuilds tables from text positions; scanned PDFs need OCR first.
+- **Compress video** target-size mode is single-pass and can overshoot slightly on very short clips.
+- **Text to speech** can't save an audio file (the browser API doesn't allow it).
 
 ## Licensing notes
 
 The app code has no licence file yet. Be aware that some engines it loads are copyleft:
 Ghostscript and `@imgly/background-removal` are **AGPL-3.0**, and `@ffmpeg/core` is **GPL**.
+The bundled Real-ESRGAN model (`realesr-general-x4v3`) used by AI upscale is **BSD-3-Clause**.
 If you deploy a public build that ships them, those licences apply to what you distribute.

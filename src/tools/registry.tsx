@@ -20,6 +20,14 @@ import { tools as locationTools } from './location/index.tsx'
 import { tools as networkTools } from './network/index.tsx'
 import { tools as deviceTools } from './device/index.tsx'
 import { tools as typingTools } from './typing/index.tsx'
+import { tools as randomTools } from './random/index.tsx'
+import { tools as timerTools } from './timer/index.tsx'
+import { tools as speedtestTools } from './speedtest/index.tsx'
+import { tools as financeTools } from './finance/index.tsx'
+import { tools as pdfEditTools } from './pdf-edit/index.tsx'
+import { tools as pdfSecureTools } from './pdf-secure/index.tsx'
+import { tools as enhanceTools } from './enhance/index.tsx'
+import { tools as writingTools } from './writing/index.tsx'
 import { t } from '../i18n/index.ts'
 
 export type { ToolDef }
@@ -67,6 +75,14 @@ const all: ToolDef[] = [
   ...networkTools,
   ...deviceTools,
   ...typingTools,
+  ...randomTools,
+  ...timerTools,
+  ...speedtestTools,
+  ...financeTools,
+  ...pdfEditTools,
+  ...pdfSecureTools,
+  ...enhanceTools,
+  ...writingTools,
 ]
 
 export const tools: ToolDef[] = CATEGORIES.flatMap((c) => all.filter((t) => t.category === c))
