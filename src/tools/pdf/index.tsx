@@ -2,7 +2,9 @@ import { lazy } from 'react'
 import BrandingWatermarkIcon from '@mui/icons-material/BrandingWatermark'
 import CallSplitIcon from '@mui/icons-material/CallSplit'
 import FilterNoneIcon from '@mui/icons-material/FilterNone'
+import ImageIcon from '@mui/icons-material/Image'
 import MergeIcon from '@mui/icons-material/Merge'
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 import RotateRightIcon from '@mui/icons-material/RotateRight'
 import type { ToolDef } from '../types.ts'
 import { t } from '../../i18n/index.ts'
@@ -57,5 +59,25 @@ export const tools: ToolDef[] = [
     icon: <BrandingWatermarkIcon />,
     keywords: ['watermark', 'dong dau', 'chen chu', 'chen logo', 'stamp'],
     component: lazy(() => import('./WatermarkPdfPage.tsx')),
+  },
+  {
+    id: 'pdf-to-image',
+    path: '/pdf/to-image',
+    name: t('PDF sang JPG / PNG'),
+    description: t('Chuyển từng trang PDF thành ảnh JPG hoặc PNG, chọn DPI.'),
+    category: 'PDF',
+    icon: <ImageIcon />,
+    keywords: ['pdf to jpg', 'pdf to png', 'pdf to image', 'pdf sang anh', 'pdf sang jpg', 'chuyen pdf thanh anh', 'xuat anh'],
+    component: lazy(() => import('./PdfToImagePage.tsx')),
+  },
+  {
+    id: 'image-to-pdf',
+    path: '/pdf/from-image',
+    name: t('Ảnh sang PDF'),
+    description: t('Ghép ảnh JPG, PNG, WebP thành một file PDF.'),
+    category: 'PDF',
+    icon: <PictureAsPdfIcon />,
+    keywords: ['jpg to pdf', 'png to pdf', 'image to pdf', 'anh sang pdf', 'chuyen anh thanh pdf', 'ghep anh', 'photo to pdf'],
+    component: lazy(() => import('./ImageToPdfPage.tsx')),
   },
 ]

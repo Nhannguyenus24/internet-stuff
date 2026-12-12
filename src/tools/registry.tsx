@@ -18,6 +18,7 @@ import { tools as colorTools } from './color/index.tsx'
 import { tools as qrTools } from './qr/index.tsx'
 import { tools as locationTools } from './location/index.tsx'
 import { tools as networkTools } from './network/index.tsx'
+import { tools as deviceTools } from './device/index.tsx'
 import { t } from '../i18n/index.ts'
 
 export type { ToolDef }
@@ -63,6 +64,7 @@ const all: ToolDef[] = [
   ...qrTools,
   ...locationTools,
   ...networkTools,
+  ...deviceTools,
 ]
 
 export const tools: ToolDef[] = CATEGORIES.flatMap((c) => all.filter((t) => t.category === c))

@@ -2,6 +2,9 @@ import { lazy } from 'react'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import CropIcon from '@mui/icons-material/Crop'
 import DataObjectIcon from '@mui/icons-material/DataObject'
+import DocumentScannerIcon from '@mui/icons-material/DocumentScanner'
+import FlipIcon from '@mui/icons-material/Flip'
+import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary'
 import ImageIcon from '@mui/icons-material/Image'
 import PhotoSizeSelectLargeIcon from '@mui/icons-material/PhotoSizeSelectLarge'
 import PolylineIcon from '@mui/icons-material/Polyline'
@@ -19,6 +22,36 @@ export const tools: ToolDef[] = [
     icon: <CropIcon />,
     keywords: ['resize', 'crop', 'cat anh', 'doi kich thuoc', 'thu nho'],
     component: lazy(() => import('./ResizeCropPage.tsx')),
+  },
+  {
+    id: 'heic-to-jpg',
+    path: '/image/heic-to-jpg',
+    name: t('HEIC sang JPG'),
+    description: t('Đổi ảnh iPhone (HEIC/HEIF) sang JPG, PNG, WebP ngay trên máy.'),
+    category: 'Hình ảnh',
+    icon: <PhotoLibraryIcon />,
+    keywords: ['heic to jpg', 'heif', 'heic converter', 'iphone photo', 'anh iphone', 'doi heic', 'heic sang jpg', 'heic to png'],
+    component: lazy(() => import('./HeicPage.tsx')),
+  },
+  {
+    id: 'image-rotate-flip',
+    path: '/image/rotate-flip',
+    name: t('Xoay / lật ảnh'),
+    description: t('Xoay 90°, 180°, lật ngang hoặc dọc — nhiều ảnh một lượt.'),
+    category: 'Hình ảnh',
+    icon: <FlipIcon />,
+    keywords: ['rotate image', 'flip image', 'mirror', 'xoay anh', 'lat anh', 'soi guong', 'quay anh'],
+    component: lazy(() => import('./RotateFlipPage.tsx')),
+  },
+  {
+    id: 'image-ocr',
+    path: '/image/ocr',
+    name: t('Ảnh sang chữ (OCR)'),
+    description: t('Nhận dạng chữ trong ảnh hoặc PDF scan, có tiếng Việt.'),
+    category: 'Hình ảnh',
+    icon: <DocumentScannerIcon />,
+    keywords: ['ocr', 'image to text', 'pdf to text', 'extract text', 'tesseract', 'nhan dang chu', 'anh sang chu', 'lay chu tu anh', 'scan'],
+    component: lazy(() => import('./OcrPage.tsx')),
   },
   {
     id: 'image-compress',

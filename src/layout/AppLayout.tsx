@@ -24,13 +24,24 @@ import FormatSizeIcon from '@mui/icons-material/FormatSize'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import MenuIcon from '@mui/icons-material/Menu'
+import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import TranslateIcon from '@mui/icons-material/Translate'
 import { LANGUAGES, language, setLanguage, t } from '../i18n/index.ts'
 import { tools, toolsByCategory } from '../tools/registry.tsx'
 import { CATEGORY_LABELS } from '../tools/types.ts'
+import AppFooter from './AppFooter.tsx'
 import ToolSearch from './ToolSearch.tsx'
 
 const DRAWER_WIDTH = 296
+const NAV_COLLAPSED_KEY = 'internet-stuff-nav-collapsed'
+
+function readNavCollapsed(): boolean {
+  try {
+    return localStorage.getItem(NAV_COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 const TEXT_SIZES = [
   { scale: 100, label: t('Cỡ chữ: vừa') },
@@ -194,7 +205,18 @@ function NavContent({ onNavigate }: { onNavigate: () => void }) {
 }
 
 export default function AppLayout({ children }: { children: ReactNode }) {
+  /** Menu trượt trên màn hình hẹp */
   const [open, setOpen] = useState(false)
+  /** Thu gọn thanh bên trên màn hình rộng — nhớ cho lần sau */
+  const [collapsed, setCollapsed] = useState(readNavCollapsed)
+  useEffect(() => {
+    try {
+      localStorage.setItem(NAV_COLLAPSED_KEY, collapsed ? '1' : '0')
+    } catch {
+      // không lưu được thì thôi
+    }
+  }, [collapsed])
+  const navLabel = collapsed ? t('Mở rộng menu') : t('Thu gọn menu')
   return (
     <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
       <AppBar
@@ -217,6 +239,18 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           >
             <MenuIcon />
           </IconButton>
+          <Tooltip title={navLabel}>
+            <IconButton
+              edge="start"
+              onClick={() => setCollapsed((c) => !c)}
+              sx={{ mr: 1, display: { xs: 'none', md: 'inline-flex' } }}
+              aria-label={navLabel}
+              aria-expanded={!collapsed}
+              aria-controls="app-nav"
+            >
+              {collapsed ? <MenuIcon /> : <MenuOpenIcon sx={{ transform: (t) => (t.direction === 'rtl' ? 'scaleX(-1)' : undefined) }} />}
+            </IconButton>
+          </Tooltip>
           <Box component="img" src="/favicon.svg" alt="" sx={{ width: 28, height: 28, mr: 1.5, flexShrink: 0 }} />
           <Typography
             variant="h6"
@@ -249,22 +283,43 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </Drawer>
       <Drawer
         variant="permanent"
-        sx={{
-          display: { xs: 'none', md: 'block' },
-          width: DRAWER_WIDTH,
-          flexShrink: 0,
-          '& .MuiDrawer-paper': { width: DRAWER_WIDTH, bgcolor: 'background.default' },
+        id="app-nav"
+        sx={(theme) => {
+          // Thu gọn = co chiều rộng về 0; ẩn hẳn (visibility) sau khi co xong để Tab không lọt vào menu
+          const duration = theme.transitions.duration.standard
+          const transition = [
+            theme.transitions.create('width', { duration }),
+            `visibility 0s linear ${collapsed ? duration : 0}ms`,
+          ].join(', ')
+          const width = collapsed ? 0 : DRAWER_WIDTH
+          return {
+            display: { xs: 'none', md: 'block' },
+            width,
+            flexShrink: 0,
+            transition,
+            '& .MuiDrawer-paper': {
+              width,
+              overflowX: 'hidden',
+              visibility: collapsed ? 'hidden' : 'visible',
+              transition,
+              bgcolor: 'background.default',
+            },
+          }
         }}
       >
-        <Toolbar />
-        <NavContent onNavigate={() => {}} />
+        {/* Giữ nguyên bề rộng nội dung trong lúc co/giãn để chữ không bị dồn dòng */}
+        <Box sx={{ width: DRAWER_WIDTH, display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1 }}>
+          <Toolbar />
+          <NavContent onNavigate={() => {}} />
+        </Box>
       </Drawer>
 
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <Toolbar />
         <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
           {children}
         </Container>
+        <AppFooter />
       </Box>
     </Box>
   )

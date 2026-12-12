@@ -5,6 +5,7 @@ import CodeIcon from '@mui/icons-material/Code'
 import CompressIcon from '@mui/icons-material/Compress'
 import CssIcon from '@mui/icons-material/Css'
 import FactCheckIcon from '@mui/icons-material/FactCheck'
+import ManageSearchIcon from '@mui/icons-material/ManageSearch'
 import HtmlIcon from '@mui/icons-material/Html'
 import JavascriptIcon from '@mui/icons-material/Javascript'
 import SegmentIcon from '@mui/icons-material/Segment'
@@ -144,5 +145,15 @@ export const tools: ToolDef[] = [
     icon: <TextFieldsIcon />,
     keywords: ['string utility', 'string tools', 'reverse', 'slug', 'slugify', 'trim', 'repeat', 'pad', 'extract email', 'extract url', 'tien ich chuoi', 'dao chuoi', 'trich email'],
     component: lazy(() => import('./StringPage.tsx')),
+  },
+  {
+    id: 'regex-tester',
+    path: '/code/regex',
+    name: t('Regex Tester'),
+    description: t('Thử biểu thức chính quy: tô sáng chỗ khớp, nhóm bắt, thay thế.'),
+    category: 'Mã nguồn',
+    icon: <ManageSearchIcon />,
+    keywords: ['regex tester', 'regexp', 'regular expression', 'regex101', 'bieu thuc chinh quy', 'kiem tra regex', 'thu regex'],
+    component: lazy(() => import('./RegexTesterPage.tsx')),
   },
 ]

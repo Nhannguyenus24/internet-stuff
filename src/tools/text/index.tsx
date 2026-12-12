@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import FindReplaceIcon from '@mui/icons-material/FindReplace'
+import DifferenceIcon from '@mui/icons-material/Difference'
 import NotesIcon from '@mui/icons-material/Notes'
 import PinIcon from '@mui/icons-material/Pin'
 import PlaylistRemoveIcon from '@mui/icons-material/PlaylistRemove'
@@ -69,4 +70,15 @@ export const tools: ToolDef[] = [
     keywords: ['find and replace', 'regex', 'tim va thay the', 'tim kiem', 'search replace'],
     component: lazy(() => import('./FindReplacePage.tsx')),
   },
+  {
+    id: 'text-diff',
+    path: '/text/diff',
+    name: t('So sánh văn bản'),
+    description: t('Tìm chỗ khác nhau giữa hai đoạn văn bản, tô sáng đến từng từ.'),
+    category: 'Văn bản',
+    icon: <DifferenceIcon />,
+    keywords: ['diff checker', 'text diff', 'compare text', 'diff', 'so sanh van ban', 'so sanh hai van ban', 'tim khac biet'],
+    component: lazy(() => import('./TextDiffPage.tsx')),
+  },
+
 ]

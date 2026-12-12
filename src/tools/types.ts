@@ -17,6 +17,7 @@ export const CATEGORIES = [
   'QR & mã vạch',
   'Vị trí',
   'Web & mạng',
+  'Thiết bị',
 ] as const
 
 export type Category = (typeof CATEGORIES)[number]
@@ -37,6 +38,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   'QR & mã vạch': t('QR & mã vạch'),
   'Vị trí': t('Vị trí'),
   'Web & mạng': t('Web & mạng'),
+  'Thiết bị': t('Thiết bị'),
 }
 
 export interface ToolDef {

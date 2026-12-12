@@ -1,14 +1,15 @@
 {
   "name": "internet-stuff",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/split-assets.mjs && node scripts/prerender.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "i18n:check": "node scripts/i18n-check.mjs"
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -31,6 +32,7 @@
     "exceljs": "^4.4.0",
     "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.4",
+    "heic-to": "^1.6.7",
     "jsbarcode": "^3.12.3",
     "json5": "^2.2.3",
     "jsonpath-plus": "^11.3.0",
@@ -53,6 +55,7 @@
     "stylis": "4.2.0",
     "svgo": "^4.1.0",
     "terser": "^5.51.4",
+    "tesseract.js": "^7.0.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

@@ -4,7 +4,7 @@
 
 # Internet Stuff
 
-**73 everyday tools in one web app — and almost all of them never leave your browser.**
+**117 everyday tools in one web app — and almost all of them never leave your browser.**
 
 Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
 check an SSL certificate, build a cron expression. No uploads, no accounts, no ads.
@@ -33,19 +33,20 @@ your JWTs stay where they are.
 
 | | Tools |
 |---|---|
-| 📄 **PDF** (7) | Compress · Merge · Split · Rotate · Extract pages · Watermark · PDF → Word |
-| 🖼️ **Images** (8) | Convert format · Resize / Crop · Compress · Remove background · Image → Base64 · Base64 → image · SVG optimizer · ICO generator |
+| 📄 **PDF** (9) | Compress · Merge · Split · Rotate · Extract pages · Watermark · PDF → Word · PDF → JPG/PNG · Images → PDF |
+| 🖼️ **Images** (11) | Convert format · Resize / Crop · Rotate / Flip · Compress · HEIC → JPG · Image → text (OCR) · Remove background · Image → Base64 · Base64 → image · SVG optimizer · ICO generator |
 | 🎬 **Audio & video** (6) | Audio converter · Video → GIF · Extract audio · Trim · Change resolution · Thumbnails |
 | 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
 | 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
-| 🔐 **Encode / decode** (6) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases |
-| ✍️ **Text** (6) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) |
+| 🔐 **Encode / decode** (9) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator |
+| ✍️ **Text** (7) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff |
 | 🕒 **Date & time** (4) | Unix timestamp · Timezone converter · Date calculator · Age calculator |
 | 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
 | 🎨 **Color** (4) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker |
 | 🔳 **QR & barcode** (3) | QR generator · QR reader (image or camera) · Barcode generator |
 | 📍 **Location** (3) | Distance calculator · Coordinate converter (DMS / UTM / geohash / Plus Code) · Map viewer |
 | 🌐 **Web & network** (10) | DNS lookup · WHOIS · SSL checker · HTTP headers · IP lookup · DNS propagation · URL parser · Redirect checker · CIDR calculator · Cron generator |
+| 🎛️ **Device tests** (3) | Microphone test · Webcam test · Keyboard tester |
 
 <table>
 <tr>
@@ -89,13 +90,29 @@ Needs a recent Node (developed on Node 26) and a modern browser.
 
 **Cloudflare Pages** — connect the repository in the dashboard (Workers & Pages → Create → Pages → Connect to Git)
 with build command `npm run build` and output directory `dist`, or deploy from your machine with
-`npx wrangler pages deploy dist`. Set these environment variables for the build (see `.env.example`):
+`npm run deploy`. Set these environment variables for the build (see `.env.example`):
 
 | Variable | Purpose |
 |---|---|
 | `SITE_URL` | Public origin, e.g. `https://internet-stuff.pages.dev`. Used for canonical URLs and the sitemap. |
 | `VITE_GA_ID` | Google Analytics 4 measurement ID (`G-…`). Leave empty and no Google code is loaded. |
 | `GOOGLE_SITE_VERIFICATION` | Google Search Console verification code (optional). |
+
+**Versioning** — every deploy bumps the semver version, builds with it and uploads `dist/` to the production
+branch of the `internet-stuff` Pages project:
+
+| Command | Use for | Example |
+|---|---|---|
+| `npm run deploy -- --major` | very large changes (redesign, new URL structure, breaking saved links) | 1.4.2 → 2.0.0 |
+| `npm run deploy -- --minor` | adding, removing or changing features | 1.4.2 → 1.5.0 |
+| `npm run deploy -- --patch` (default) | small changes: fixes, wording, styling | 1.4.2 → 1.4.3 |
+
+The new number is written to `package.json` only after the upload succeeds, so a failed deploy doesn't skip a
+number. The version and a copyright line are shown, faded, at the bottom right of every page (hover for the
+build time). Add `--dry-run` to build as the next version without deploying or changing `package.json`.
+
+With Claude Code, ask it to release/deploy (or type `/release`): the project skill in
+`.claude/skills/release/` picks the level from the changes, deploys, then commits, tags `vX.Y.Z` and pushes.
 
 After the first deploy, add the site in [Google Search Console](https://search.google.com/search-console) and
 submit `https://<your-site>/sitemap.xml` so the pages get indexed.

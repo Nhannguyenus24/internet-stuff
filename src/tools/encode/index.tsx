@@ -1,6 +1,9 @@
 import { lazy } from 'react'
 import CodeIcon from '@mui/icons-material/Code'
 import DataArrayIcon from '@mui/icons-material/DataArray'
+import FingerprintIcon from '@mui/icons-material/Fingerprint'
+import KeyIcon from '@mui/icons-material/Key'
+import NumbersIcon from '@mui/icons-material/Numbers'
 import LinkIcon from '@mui/icons-material/Link'
 import TagIcon from '@mui/icons-material/Tag'
 import TranslateIcon from '@mui/icons-material/Translate'
@@ -70,5 +73,35 @@ export const tools: ToolDef[] = [
     icon: <TagIcon />,
     keywords: ['hex', 'hexadecimal', 'binary', 'octal', 'decimal', 'he 16', 'thap luc phan', 'nhi phan', 'doi he dem', 'base converter'],
     component: lazy(() => import('./HexPage.tsx')),
+  },
+  {
+    id: 'password-generator',
+    path: '/encode/password',
+    name: t('Tạo mật khẩu'),
+    description: t('Mật khẩu ngẫu nhiên mạnh hoặc cụm từ dễ nhớ, có đo độ mạnh.'),
+    category,
+    icon: <KeyIcon />,
+    keywords: ['password generator', 'random password', 'passphrase', 'strong password', 'tao mat khau', 'mat khau manh', 'sinh mat khau'],
+    component: lazy(() => import('./PasswordPage.tsx')),
+  },
+  {
+    id: 'hash-generator',
+    path: '/encode/hash',
+    name: t('Tạo mã Hash'),
+    description: t('MD5, SHA-1, SHA-256, SHA-512 và HMAC cho văn bản hoặc file.'),
+    category,
+    icon: <FingerprintIcon />,
+    keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha-256', 'sha512', 'hmac', 'checksum', 'ma bam', 'kiem tra file', 'tao hash'],
+    component: lazy(() => import('./HashPage.tsx')),
+  },
+  {
+    id: 'uuid-generator',
+    path: '/encode/uuid',
+    name: t('Tạo UUID'),
+    description: t('Sinh UUID/GUID v4, v7 hàng loạt và đọc thông tin một UUID.'),
+    category,
+    icon: <NumbersIcon />,
+    keywords: ['uuid', 'guid', 'uuid generator', 'uuid v4', 'uuid v7', 'random id', 'tao uuid', 'sinh uuid'],
+    component: lazy(() => import('./UuidPage.tsx')),
   },
 ]

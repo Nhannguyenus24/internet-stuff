@@ -12,16 +12,25 @@ async function open(bytes: Uint8Array): Promise<{ doc: PDFDocumentProxy; close: 
   return { doc: await task.promise, close: () => void task.destroy() }
 }
 
-async function renderPage(doc: PDFDocumentProxy, pageNumber: number, width: number): Promise<Blob> {
+async function renderPage(
+  doc: PDFDocumentProxy,
+  pageNumber: number,
+  width: number,
+  opts: { scale?: number; type?: 'image/jpeg' | 'image/png'; quality?: number } = {},
+): Promise<Blob> {
   const page = await doc.getPage(pageNumber)
   const base = page.getViewport({ scale: 1 })
-  const viewport = page.getViewport({ scale: width / base.width })
+  let scale = opts.scale ?? width / base.width
+  // Trình duyệt giới hạn kích thước canvas — trang khổ lớn ở DPI cao thì hạ tỉ lệ cho vừa
+  const MAX_SIDE = 12_000
+  scale = Math.min(scale, MAX_SIDE / Math.max(base.width, base.height))
+  const viewport = page.getViewport({ scale })
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(viewport.width))
   canvas.height = Math.max(1, Math.round(viewport.height))
   try {
     await page.render({ canvas, viewport, background: '#ffffff' }).promise
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.8))
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, opts.type ?? 'image/jpeg', opts.quality ?? 0.8))
     if (!blob) throw new Error(t('Không dựng được ảnh trang.'))
     return blob
   } finally {
@@ -35,6 +44,36 @@ export async function renderPdfPage(bytes: Uint8Array, pageNumber: number, width
   const { doc, close } = await open(bytes)
   try {
     return await renderPage(doc, pageNumber, width)
+  } finally {
+    close()
+  }
+}
+
+export interface PageImageOptions {
+  /** 1 = 72 DPI */
+  scale: number
+  type: 'image/jpeg' | 'image/png'
+  /** 0..1, chỉ dùng cho JPEG */
+  quality: number
+}
+
+/**
+ * Dựng lần lượt các trang (số trang từ 1) thành ảnh; gọi `onPage` sau mỗi trang.
+ * `isCancelled()` trả về true thì dừng sớm.
+ */
+export async function renderPdfPages(
+  bytes: Uint8Array,
+  pageNumbers: number[],
+  opts: PageImageOptions,
+  onPage: (pageNumber: number, blob: Blob) => void,
+  isCancelled: () => boolean = () => false,
+): Promise<void> {
+  const { doc, close } = await open(bytes)
+  try {
+    for (const n of pageNumbers) {
+      if (isCancelled()) return
+      onPage(n, await renderPage(doc, n, 0, opts))
+    }
   } finally {
     close()
   }
