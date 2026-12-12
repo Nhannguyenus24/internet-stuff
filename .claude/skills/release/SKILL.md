@@ -40,8 +40,9 @@ Look at everything that will ship: commits since the last tag plus uncommitted w
 | minor (x.Y.0) | Adding, removing or changing a feature: new tool, new option or mode, removing a tool, changed output, new language | `[minor]` |
 | patch (x.y.Z) | Small change only: bug fix, wording / translation, colour or spacing, performance, docs | none needed (`[patch]` optional) |
 
-The pipeline takes the **highest** marker among all commits since the last tag (`feat:` also counts as minor,
-`type!:` / `BREAKING CHANGE` as major). Tell the user the level and a one-line reason. If it's ambiguous
+The pipeline takes the **highest** marker among all commits since the last tag, reading **only the subject line**
+(`feat:` also counts as minor, `type!:` as major, plus a body line starting with `BREAKING CHANGE:`). Put the marker
+in the subject; never start a body line with `BREAKING CHANGE:` unless you mean major. Tell the user the level and a one-line reason. If it's ambiguous
 between two levels, or you're about to pick major, ask first.
 
 If earlier unreleased commits already carry a marker that's higher than you want, say so — the pipeline will

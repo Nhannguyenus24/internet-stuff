@@ -1,5 +1,5 @@
 # Mỗi lần push lên main: tính phiên bản mới từ git tag, build, deploy lên Cloudflare Pages, rồi gắn tag vX.Y.Z.
-# Mức tăng lấy từ nội dung commit (xem scripts/version.mjs): [major] / [minor] / [patch], "feat:" = minor.
+# Mức tăng lấy từ dòng tiêu đề commit (xem scripts/version.mjs): [major] / [minor] / [patch], "feat:" = minor.
 # Bỏ qua một lần push: thêm [skip ci] vào commit. Chạy tay: tab Actions → Deploy → Run workflow.
 #
 # Cần trong Settings → Secrets and variables → Actions:

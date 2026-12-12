@@ -97,11 +97,12 @@ production branch of the `internet-stuff` Pages project, then pushes the new tag
 Markdown, `docs/` or `.claude/` don't deploy; add `[skip ci]` to a commit message to skip one on purpose.
 You can also run it by hand from the Actions tab (Deploy → Run workflow) and pick the level.
 
-The bump level comes from the commit messages since the last tag (highest wins):
+The bump level comes from the commit **subject lines** since the last tag (highest wins); the body can mention
+the markers freely, except a line starting with `BREAKING CHANGE:`, which means major:
 
 | Commit message contains | Level | Example |
 |---|---|---|
-| `[major]`, `BREAKING CHANGE`, or a `type!:` prefix | major — redesign, new URL structure, breaking saved links | 1.4.2 → 2.0.0 |
+| `[major]` or a `type!:` prefix (or a `BREAKING CHANGE:` footer line) | major — redesign, new URL structure, breaking saved links | 1.4.2 → 2.0.0 |
 | `[minor]`, or starts with `feat:` / `feat(scope):` | minor — adding, removing or changing a feature | 1.4.2 → 1.5.0 |
 | anything else (`[patch]` to be explicit) | patch — fixes, wording, styling | 1.4.2 → 1.4.3 |
 

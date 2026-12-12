@@ -5,9 +5,9 @@
 //   node scripts/version.mjs --level minor   ép mức tăng: auto | major | minor | patch
 //   node scripts/version.mjs --github        ghi thêm "version=…", "level=…", "tag=…" vào $GITHUB_OUTPUT
 //
-// Mức tăng tự động — lấy mức CAO NHẤT trong các commit kể từ tag gần nhất:
-//   major  commit có [major], "BREAKING CHANGE", hoặc kiểu conventional có "!" (vd. "feat!: …")
-//   minor  commit có [minor], hoặc bắt đầu bằng "feat:" / "feat(…):"
+// Mức tăng tự động — lấy mức CAO NHẤT trong các commit kể từ tag gần nhất (chỉ đọc dòng tiêu đề commit):
+//   major  tiêu đề có [major] hoặc kiểu conventional có "!" (vd. "feat!: …"), hoặc một dòng "BREAKING CHANGE: …"
+//   minor  tiêu đề có [minor], hoặc bắt đầu bằng "feat:" / "feat(…):"
 //   patch  mọi trường hợp còn lại (có thể ghi rõ [patch])
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -42,12 +42,19 @@ export function bump(version, level) {
   return `${major}.${minor}.${patch + 1}`
 }
 
-/** Mức tăng suy ra từ nội dung các commit (chuỗi `git log`). */
+/**
+ * Mức tăng suy ra từ các commit. Dấu [major]/[minor]/[patch] và tiền tố conventional chỉ được đọc ở DÒNG TIÊU ĐỀ,
+ * để phần thân commit có thể nhắc tới chúng (vd. khi giải thích quy tắc) mà không bị hiểu nhầm.
+ * "BREAKING CHANGE:" chỉ tính khi đứng đầu một dòng (footer theo chuẩn conventional commits).
+ */
 export function levelFromMessages(messages) {
   const subjects = messages.map((m) => m.split('\n')[0])
-  if (messages.some((m) => /\[major\]|BREAKING[ -]CHANGE/i.test(m)) || subjects.some((s) => /^\w+(\([^)]*\))?!:/.test(s)))
+  if (
+    subjects.some((s) => /\[major\]/i.test(s) || /^\w+(\([^)]*\))?!:/.test(s)) ||
+    messages.some((m) => /^BREAKING[ -]CHANGE:/m.test(m))
+  )
     return 'major'
-  if (messages.some((m) => /\[minor\]/i.test(m)) || subjects.some((s) => /^feat(\([^)]*\))?:/i.test(s))) return 'minor'
+  if (subjects.some((s) => /\[minor\]/i.test(s) || /^feat(\([^)]*\))?:/i.test(s))) return 'minor'
   return 'patch'
 }
 
