@@ -16,6 +16,7 @@ import { Section } from '../text/ui.tsx'
 import { locale, t } from '../../i18n/index.ts'
 import { loadText, parseLines, saveText } from './lines.ts'
 import { shuffle } from './rng.ts'
+import { celebrate } from './celebrate.ts'
 
 const STORAGE_KEY = 'random-teams-names'
 
@@ -72,6 +73,7 @@ export default function TeamsPage() {
     if (mode === 'pick') setResult({ mode, groups: [shuffle(names).slice(0, value)] })
     else if (mode === 'teams') setResult({ mode, groups: splitIntoTeams(names, value) })
     else setResult({ mode, groups: splitBySize(names, value) })
+    celebrate({ intensity: 0.5 })
   }
 
   const teamLabel = (i: number) => t('Đội {n}', { n: i + 1 })
