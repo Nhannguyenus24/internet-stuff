@@ -1146,7 +1146,6 @@
  "Inch (in)": "Pouce (in)",
  "Inch khối (in³)": "Pouce cube (in³)",
  "Inch vuông (in²)": "Pouce carré (in²)",
- "Internet Stuff — bộ công cụ trực tuyến": "Internet Stuff — boîte à outils en ligne",
  "IP cần tra được gửi từ trình duyệt tới ipwho.is (vị trí, nhà mạng) và Cloudflare DNS (bản ghi PTR, phân giải tên miền). IP nội bộ không được gửi đi.": "L’IP est envoyée depuis votre navigateur à ipwho.is (localisation, réseau) et à Cloudflare DNS (enregistrement PTR, résolution de domaine). Les IP privées ne sont jamais envoyées.",
  "IP có thuộc dải này không?": "Une IP est-elle dans cette plage ?",
  "IP khác của tên miền": "Autres IP du domaine",
@@ -2404,5 +2403,16 @@
  "Yêu cầu": "Requête",
  "Yêu cầu phản hồi nén (gzip, br…) và tự giải nén": "Demander une réponse compressée (gzip, br…) et la décompresser automatiquement",
  "Yếu vị (mode)": "Mode",
- "Z → A": "Z → A"
+ "Z → A": "Z → A",
+ "Dùng gần đây": "Utilisés récemment",
+ "Dữ liệu không rời khỏi máy": "Vos données restent sur votre appareil",
+ "Internet Stuff — công cụ trực tuyến miễn phí, không cần đăng ký": "Internet Stuff — Outils en ligne gratuits, sans inscription",
+ "Không cần đăng ký": "Sans inscription",
+ "Không quảng cáo": "Sans publicité",
+ "Miễn phí": "Gratuit",
+ "Miễn phí trực tuyến": "Gratuit en ligne",
+ "Miễn phí, không cần đăng ký": "Gratuit en ligne, sans inscription",
+ "Miễn phí, không cần đăng ký, không quảng cáo.": "Gratuit, sans inscription, sans publicité.",
+ "Phần lớn chạy ngay trên trình duyệt — file không rời khỏi máy.": "La plupart fonctionnent dans votre navigateur : vos fichiers ne quittent jamais votre appareil.",
+ "{count} công cụ miễn phí, không cần đăng ký, không quảng cáo.": "{count} outils gratuits : sans inscription, sans publicité."
 }

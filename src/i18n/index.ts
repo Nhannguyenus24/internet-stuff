@@ -5,6 +5,8 @@ import { createElement, Fragment, type ReactNode } from 'react'
  *
  * - Chuỗi tiếng Việt trong mã nguồn chính là khoá: `t('Chép')`, `t('Dòng {line}, cột {column}', { line, column })`.
  * - Bản dịch nằm ở `locales/<mã>.json` dạng { "<chuỗi tiếng Việt>": "<bản dịch>" }; thiếu khoá thì hiện tiếng Việt.
+ * - Ngôn ngữ nằm ngay trong địa chỉ: `/en/json/format`, `/vi/json/format`… để công cụ tìm kiếm lập chỉ mục
+ *   từng ngôn ngữ như một trang riêng. Địa chỉ không có mã ngôn ngữ được chuyển tới ngôn ngữ đoán theo trình duyệt.
  * - Ngôn ngữ được nạp MỘT lần trước khi app khởi động (xem main.tsx) và đổi ngôn ngữ thì tải lại trang,
  *   nên `t()` là hàm thường: gọi được ở mọi nơi, kể cả hằng số cấp module và file không phải React.
  * - Một chữ tiếng Việt mang hai nghĩa thì tách khoá bằng hậu tố ngữ cảnh: `t('Từ@@words')` (xem `t`).
@@ -56,9 +58,32 @@ function detect(): string {
   return FALLBACK
 }
 
-/** Gọi một lần trước khi nạp phần còn lại của app. */
-export async function initI18n(): Promise<void> {
-  const code = detect()
+/** Mã ngôn ngữ ở đầu đường dẫn (`/en/...`), nếu có. */
+function fromPath(pathname: string): string | undefined {
+  const seg = pathname.split('/')[1]
+  return LANGUAGES.some((l) => l.code === seg) ? seg : undefined
+}
+
+/** Đường dẫn hiện tại bỏ phần mã ngôn ngữ: `/en/json/format` → `/json/format`. */
+function pathWithoutLanguage(): string {
+  const code = fromPath(location.pathname)
+  return code ? location.pathname.slice(code.length + 1) || '/' : location.pathname
+}
+
+/**
+ * Gọi một lần trước khi nạp phần còn lại của app. Trả về `false` khi trang sắp được chuyển sang địa chỉ có
+ * mã ngôn ngữ (app không cần khởi động).
+ */
+export async function initI18n(): Promise<boolean> {
+  const inUrl = fromPath(location.pathname)
+  if (!inUrl) {
+    // Địa chỉ kiểu cũ `/#/json/format?d=…` (link đã chia sẻ trước đây) vẫn mở đúng trang
+    const legacy = location.hash.startsWith('#/') ? location.hash.slice(1) : ''
+    const rest = legacy || `${location.pathname}${location.search}${location.hash}`
+    location.replace(`/${detect()}${rest.startsWith('/') ? rest : `/${rest}`}`)
+    return false
+  }
+  const code = inUrl
   current = LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0]
   if (current.code !== SOURCE) {
     try {
@@ -69,7 +94,8 @@ export async function initI18n(): Promise<void> {
   }
   document.documentElement.lang = current.code
   document.documentElement.dir = current.rtl ? 'rtl' : 'ltr'
-  document.title = t('Internet Stuff — bộ công cụ trực tuyến')
+  document.title = t('Internet Stuff — công cụ trực tuyến miễn phí, không cần đăng ký')
+  return true
 }
 
 /** Ngôn ngữ đang dùng. */
@@ -77,6 +103,8 @@ export const language = (): Language => current
 /** Thẻ BCP 47 cho `Intl.*` và `toLocaleString` — dùng thay cho 'vi-VN' viết cứng. */
 export const locale = (): string => current.locale
 export const isRtl = (): boolean => !!current.rtl
+/** Tiền tố đường dẫn của ngôn ngữ đang dùng, vd `/en` — dùng làm basename cho router và khi tự dựng link. */
+export const basePath = (): string => `/${current.code}`
 
 /** Lưu lựa chọn rồi tải lại trang để mọi chuỗi (kể cả hằng số cấp module) dùng ngôn ngữ mới. */
 export function setLanguage(code: string): void {
@@ -86,7 +114,7 @@ export function setLanguage(code: string): void {
   } catch {
     // không lưu được thì thôi
   }
-  location.reload()
+  location.assign(`/${code}${pathWithoutLanguage()}${location.search}`)
 }
 
 type Params = Record<string, string | number>

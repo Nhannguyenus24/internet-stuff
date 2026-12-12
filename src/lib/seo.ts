@@ -1,0 +1,37 @@
+/**
+ * Tiêu đề và mô tả trang — dùng chung cho app (tiêu đề tab) và scripts/prerender.mjs (HTML tĩnh cho Google), để hai
+ * nơi luôn khớp nhau. Tham số `t` cho phép prerender truyền bộ dịch của từng ngôn ngữ; trong app dùng mặc định.
+ */
+import { t as translate } from '../i18n/index.ts'
+
+type Translate = (key: string, params?: Record<string, string | number>) => string
+
+/** Bề rộng hiển thị gần đúng: chữ CJK rộng gấp đôi chữ Latin. Google cắt tiêu đề quá khoảng 600px (~65 chữ Latin). */
+const width = (s: string) => [...s].reduce((n, c) => n + (c.codePointAt(0)! >= 0x2e80 ? 2 : 1), 0)
+const MAX_TITLE = 65
+
+/** Nối các câu: sau dấu chấm kiểu CJK (。！？) không cần khoảng trắng. */
+const sentences = (...parts: string[]) => parts.reduce((a, b) => a + (/[。！？]$/.test(a) ? '' : ' ') + b)
+
+/** Các điểm mạnh hiện ở trang chủ. */
+export const sellingPoints = (t: Translate = translate) => [
+  t('Miễn phí'),
+  t('Không cần đăng ký'),
+  t('Không quảng cáo'),
+  t('Dữ liệu không rời khỏi máy'),
+]
+
+export const homeTitle = (t: Translate = translate) => t('Internet Stuff — công cụ trực tuyến miễn phí, không cần đăng ký')
+
+export const homeDescription = (count: number, t: Translate = translate) =>
+  sentences(t('{count} công cụ miễn phí, không cần đăng ký, không quảng cáo.', { count }), t('Phần lớn chạy ngay trên trình duyệt — file không rời khỏi máy.'))
+
+/** `name` là tên công cụ đã dịch. Tên dài thì rút phần đuôi để tiêu đề không bị Google cắt. */
+export function toolTitle(name: string, t: Translate = translate): string {
+  const full = `${name} – ${t('Miễn phí, không cần đăng ký')} | Internet Stuff`
+  return width(full) <= MAX_TITLE ? full : `${name} – ${t('Miễn phí trực tuyến')} | Internet Stuff`
+}
+
+/** `description` là mô tả công cụ đã dịch. */
+export const toolDescription = (description: string, t: Translate = translate) =>
+  sentences(t('Miễn phí, không cần đăng ký, không quảng cáo.'), description, t('Xử lý ngay trên máy bạn — dữ liệu không được tải lên đâu cả.'))

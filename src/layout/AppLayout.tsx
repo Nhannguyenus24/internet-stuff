@@ -28,6 +28,7 @@ import TranslateIcon from '@mui/icons-material/Translate'
 import { LANGUAGES, language, setLanguage, t } from '../i18n/index.ts'
 import { tools, toolsByCategory } from '../tools/registry.tsx'
 import { CATEGORY_LABELS } from '../tools/types.ts'
+import ToolSearch from './ToolSearch.tsx'
 
 const DRAWER_WIDTH = 296
 
@@ -222,10 +223,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             noWrap
             component={RouterLink}
             to="/"
+            aria-label="Internet Stuff"
             sx={{ color: 'text.primary', textDecoration: 'none', flexGrow: 1, minWidth: 0 }}
           >
-            Internet Stuff
+            {/* Màn hình hẹp chỉ đủ chỗ cho logo + các nút: ẩn chữ thay vì để nó bị cắt thành "I…" */}
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+              Internet Stuff
+            </Box>
           </Typography>
+          <ToolSearch />
           <LanguageMenu />
           <TextSizeToggle />
           <ModeToggle />

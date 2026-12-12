@@ -19,8 +19,8 @@ check an SSL certificate, build a cron expression. No uploads, no accounts, no a
 
 </div>
 
-> The interface is in Vietnamese 🇻🇳. Search on the home page ignores accents and also matches English names
-> (`compress`, `base64`, `qr`…).
+> The interface is available in 10 languages: Vietnamese, English, 简体中文, हिन्दी, Español, Français, العربية,
+> Português, Русский and 日本語. Press `Ctrl`/`⌘` + `K` (or `/`) anywhere to search for a tool.
 
 ## Why
 
@@ -74,6 +74,34 @@ npm run lint       # oxlint
 ```
 
 Needs a recent Node (developed on Node 26) and a modern browser.
+
+## Deploy, search indexing and analytics
+
+`npm run build` produces a fully static site in `dist/`:
+
+- every tool has a real URL per language — `/en/json/format`, `/vi/json/format`, … — and `scripts/prerender.mjs`
+  writes one HTML file for each (1,040 pages) with its own title, description, canonical URL, `hreflang`
+  alternates, Open Graph tags, JSON-LD and crawlable links to the other tools;
+- `sitemap.xml` and `robots.txt` are generated alongside;
+- `/` redirects to the visitor's browser language (falling back to English);
+- files over Cloudflare's 25 MiB limit (the FFmpeg WASM core) are split into parts by `scripts/split-assets.mjs`
+  and joined again in the browser.
+
+**Cloudflare Pages** — connect the repository in the dashboard (Workers & Pages → Create → Pages → Connect to Git)
+with build command `npm run build` and output directory `dist`, or deploy from your machine with
+`npx wrangler pages deploy dist`. Set these environment variables for the build (see `.env.example`):
+
+| Variable | Purpose |
+|---|---|
+| `SITE_URL` | Public origin, e.g. `https://internet-stuff.pages.dev`. Used for canonical URLs and the sitemap. |
+| `VITE_GA_ID` | Google Analytics 4 measurement ID (`G-…`). Leave empty and no Google code is loaded. |
+| `GOOGLE_SITE_VERIFICATION` | Google Search Console verification code (optional). |
+
+After the first deploy, add the site in [Google Search Console](https://search.google.com/search-console) and
+submit `https://<your-site>/sitemap.xml` so the pages get indexed.
+
+The three tools that need the local network API (SSL checker, header checker, redirect checker) show a notice on
+a static host; everything else works.
 
 ## Privacy: what stays local, what doesn't
 

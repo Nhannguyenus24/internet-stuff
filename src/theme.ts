@@ -67,7 +67,9 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { minHeight: CONTROL.md, paddingInline: 18, whiteSpace: 'nowrap', flexShrink: 0 },
+        // Nút không bị ô nhập bên cạnh ép hẹp (flexShrink 0) và giữ một dòng; chỉ khi nhãn dài hơn cả khung chứa —
+        // hay gặp ở tiếng Nga, tiếng Pháp — thì chữ trong nút mới xuống dòng. Hàng nhiều nút phải có flexWrap.
+        root: { minHeight: CONTROL.md, paddingInline: 18, paddingBlock: 6, maxWidth: '100%', flexShrink: 0, lineHeight: 1.25, textAlign: 'center' },
         sizeSmall: { minHeight: CONTROL.sm, paddingInline: 14, fontSize: '0.9375rem' },
         // "large" chỉ để nhấn mạnh (chữ to, rộng hơn) — vẫn cao bằng ô nhập để đứng cùng hàng
         sizeLarge: { minHeight: CONTROL.md, paddingInline: 28, fontSize: '1.125rem' },
@@ -104,7 +106,7 @@ export const theme = createTheme({
     MuiToggleButtonGroup: {
       styleOverrides: {
         // Màn hình hẹp: nhóm nút cuộn ngang trong khung của nó thay vì tràn ra ngoài
-        root: { maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'thin', flexShrink: 0 },
+        root: { maxWidth: '100%', minWidth: 0, overflowX: 'auto', scrollbarWidth: 'thin' },
         vertical: { overflowX: 'visible' },
       },
     },
@@ -147,6 +149,12 @@ export const theme = createTheme({
           '& .MuiOutlinedInput-root:has(.MuiAutocomplete-tag)': { paddingTop: 8, paddingBottom: 6 },
           '& .MuiOutlinedInput-root:has(.MuiAutocomplete-tag) .MuiAutocomplete-input': { height: `calc(${CONTROL.md} - 14px)` },
         },
+      },
+    },
+    MuiSlider: {
+      styleOverrides: {
+        // Nhãn mốc dài (bản dịch) xuống dòng trong bề rộng giới hạn thay vì chìa ra ngoài mép
+        markLabel: { whiteSpace: 'normal', maxWidth: '5.5rem', textAlign: 'center', lineHeight: 1.2, fontSize: '0.875rem' },
       },
     },
     MuiPaper: {

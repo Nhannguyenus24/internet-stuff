@@ -154,7 +154,7 @@ export default function GradientPage() {
             )}
 
             <Stack spacing={1.5}>
-              <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+              <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
                 <Typography variant="subtitle2">{t('Điểm màu ({count})', { count: g.stops.length })}</Typography>
                 <Button size="small" startIcon={<AddIcon />} onClick={addStop}>
                   {t('Thêm điểm màu')}

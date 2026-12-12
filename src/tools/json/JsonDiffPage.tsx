@@ -132,7 +132,7 @@ export default function JsonDiffPage() {
         description={t('So sánh hai JSON theo cấu trúc và liệt kê từng chỗ thêm, xoá, đổi kèm đường dẫn. Thứ tự khoá không ảnh hưởng.')}
       />
 
-      <Stack direction="row" spacing={1}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
         <Button
           size="small"
           variant="outlined"

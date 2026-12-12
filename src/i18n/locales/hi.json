@@ -1146,7 +1146,6 @@
  "Inch (in)": "इंच (in)",
  "Inch khối (in³)": "घन इंच (in³)",
  "Inch vuông (in²)": "वर्ग इंच (in²)",
- "Internet Stuff — bộ công cụ trực tuyến": "Internet Stuff — ऑनलाइन टूलबॉक्स",
  "IP cần tra được gửi từ trình duyệt tới ipwho.is (vị trí, nhà mạng) và Cloudflare DNS (bản ghi PTR, phân giải tên miền). IP nội bộ không được gửi đi.": "IP आपके ब्राउज़र से ipwho.is (लोकेशन, नेटवर्क) और Cloudflare DNS (PTR रिकॉर्ड, डोमेन रिज़ॉल्यूशन) को भेजा जाता है। प्राइवेट IP कभी नहीं भेजे जाते।",
  "IP có thuộc dải này không?": "क्या कोई IP इस रेंज में है?",
  "IP khác của tên miền": "डोमेन के अन्य IP",
@@ -2404,5 +2403,16 @@
  "Yêu cầu": "रिक्वेस्ट",
  "Yêu cầu phản hồi nén (gzip, br…) và tự giải nén": "कंप्रेस किया गया रिस्पॉन्स (gzip, br…) माँगें और उसे अपने-आप डिकंप्रेस करें",
  "Yếu vị (mode)": "बहुलक",
- "Z → A": "Z → A"
+ "Z → A": "Z → A",
+ "Dùng gần đây": "हाल में इस्तेमाल किए गए",
+ "Dữ liệu không rời khỏi máy": "डेटा आपके डिवाइस पर ही रहता है",
+ "Internet Stuff — công cụ trực tuyến miễn phí, không cần đăng ký": "Internet Stuff — मुफ़्त ऑनलाइन टूल, साइन-अप की ज़रूरत नहीं",
+ "Không cần đăng ký": "साइन-अप की ज़रूरत नहीं",
+ "Không quảng cáo": "कोई विज्ञापन नहीं",
+ "Miễn phí": "मुफ़्त",
+ "Miễn phí trực tuyến": "मुफ़्त ऑनलाइन",
+ "Miễn phí, không cần đăng ký": "मुफ़्त ऑनलाइन, साइन-अप नहीं",
+ "Miễn phí, không cần đăng ký, không quảng cáo.": "मुफ़्त, साइन-अप नहीं, विज्ञापन नहीं।",
+ "Phần lớn chạy ngay trên trình duyệt — file không rời khỏi máy.": "ज़्यादातर सीधे आपके ब्राउज़र में चलते हैं — फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं।",
+ "{count} công cụ miễn phí, không cần đăng ký, không quảng cáo.": "{count} मुफ़्त टूल — न साइन-अप, न विज्ञापन।"
 }

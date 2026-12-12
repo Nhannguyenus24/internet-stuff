@@ -1146,7 +1146,6 @@
  "Inch (in)": "Дюйм (in)",
  "Inch khối (in³)": "Кубический дюйм (in³)",
  "Inch vuông (in²)": "Квадратный дюйм (in²)",
- "Internet Stuff — bộ công cụ trực tuyến": "Internet Stuff — набор онлайн-инструментов",
  "IP cần tra được gửi từ trình duyệt tới ipwho.is (vị trí, nhà mạng) và Cloudflare DNS (bản ghi PTR, phân giải tên miền). IP nội bộ không được gửi đi.": "IP отправляется из вашего браузера в ipwho.is (местоположение, сеть) и Cloudflare DNS (запись PTR, разрешение домена). Частные IP никогда не отправляются.",
  "IP có thuộc dải này không?": "Входит ли IP в этот диапазон?",
  "IP khác của tên miền": "Другие IP домена",
@@ -2404,5 +2403,16 @@
  "Yêu cầu": "Запрос",
  "Yêu cầu phản hồi nén (gzip, br…) và tự giải nén": "Запрашивать сжатый ответ (gzip, br…) и автоматически распаковывать его",
  "Yếu vị (mode)": "Мода",
- "Z → A": "Я → А"
+ "Z → A": "Я → А",
+ "Dùng gần đây": "Недавно использованные",
+ "Dữ liệu không rời khỏi máy": "Данные не покидают ваше устройство",
+ "Internet Stuff — công cụ trực tuyến miễn phí, không cần đăng ký": "Internet Stuff — бесплатные онлайн-инструменты без регистрации",
+ "Không cần đăng ký": "Без регистрации",
+ "Không quảng cáo": "Без рекламы",
+ "Miễn phí": "Бесплатно",
+ "Miễn phí trực tuyến": "Бесплатно онлайн",
+ "Miễn phí, không cần đăng ký": "Бесплатно онлайн, без регистрации",
+ "Miễn phí, không cần đăng ký, không quảng cáo.": "Бесплатно, без регистрации, без рекламы.",
+ "Phần lớn chạy ngay trên trình duyệt — file không rời khỏi máy.": "Большинство работают прямо в браузере — файлы не покидают ваше устройство.",
+ "{count} công cụ miễn phí, không cần đăng ký, không quảng cáo.": "{count} бесплатных инструментов — без регистрации и рекламы."
 }

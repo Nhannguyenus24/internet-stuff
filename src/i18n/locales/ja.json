@@ -1146,7 +1146,6 @@
  "Inch (in)": "インチ (in)",
  "Inch khối (in³)": "立方インチ (in³)",
  "Inch vuông (in²)": "平方インチ (in²)",
- "Internet Stuff — bộ công cụ trực tuyến": "Internet Stuff — オンラインツールボックス",
  "IP cần tra được gửi từ trình duyệt tới ipwho.is (vị trí, nhà mạng) và Cloudflare DNS (bản ghi PTR, phân giải tên miền). IP nội bộ không được gửi đi.": "IP はブラウザから ipwho.is(位置情報、ネットワーク)と Cloudflare DNS(PTR レコード、ドメイン解決)に送信されます。プライベート IP が送信されることはありません。",
  "IP có thuộc dải này không?": "IP がこの範囲に含まれるか",
  "IP khác của tên miền": "このドメインの他の IP",
@@ -2404,5 +2403,16 @@
  "Yêu cầu": "リクエスト",
  "Yêu cầu phản hồi nén (gzip, br…) và tự giải nén": "圧縮されたレスポンス(gzip、br…)を要求し、自動的に展開する",
  "Yếu vị (mode)": "最頻値",
- "Z → A": "Z → A"
+ "Z → A": "Z → A",
+ "Dùng gần đây": "最近使ったツール",
+ "Dữ liệu không rời khỏi máy": "データは端末の外に出ません",
+ "Internet Stuff — công cụ trực tuyến miễn phí, không cần đăng ký": "Internet Stuff — 無料オンラインツール・登録不要",
+ "Không cần đăng ký": "登録不要",
+ "Không quảng cáo": "広告なし",
+ "Miễn phí": "無料",
+ "Miễn phí trực tuyến": "無料オンライン",
+ "Miễn phí, không cần đăng ký": "無料オンライン・登録不要",
+ "Miễn phí, không cần đăng ký, không quảng cáo.": "無料・登録不要・広告なし。",
+ "Phần lớn chạy ngay trên trình duyệt — file không rời khỏi máy.": "ほとんどがブラウザー内で動作 — ファイルが端末の外に出ることはありません。",
+ "{count} công cụ miễn phí, không cần đăng ký, không quảng cáo.": "{count} 個の無料ツール — 登録不要、広告なし。"
 }

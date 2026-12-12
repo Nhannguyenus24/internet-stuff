@@ -60,7 +60,7 @@ export function ResultRow({ label, value, copy, mono = true }: { label: string; 
       spacing={1}
       sx={{ alignItems: 'center', py: 0.75, borderBottom: 1, borderColor: 'divider', '&:last-of-type': { borderBottom: 0 } }}
     >
-      <Typography variant="body2" color="text.secondary" sx={{ width: { xs: 96, sm: 150 }, flexShrink: 0 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ width: { xs: '6.5rem', sm: '10rem' }, flexShrink: 0, overflowWrap: 'anywhere' }}>
         {label}
       </Typography>
       <Typography

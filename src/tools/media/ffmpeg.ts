@@ -2,6 +2,7 @@ import { FFmpeg, FFFSType } from '@ffmpeg/ffmpeg'
 import coreURL from '@ffmpeg/core?url'
 import wasmURL from '@ffmpeg/core/wasm?url'
 import { t } from '../../i18n/index.ts'
+import { assembledUrl } from '../../lib/assets.ts'
 
 /** Thông tin đọc được từ file nguồn (ffmpeg -i). */
 export interface MediaInfo {
@@ -78,7 +79,7 @@ async function getFFmpeg(): Promise<FFmpeg> {
     const ff = new FFmpeg()
     ffmpeg = ff
     ff.on('log', ({ message }) => onLog?.(message))
-    await ff.load({ coreURL, wasmURL })
+    await ff.load({ coreURL, wasmURL: await assembledUrl(wasmURL, 'application/wasm') })
     return ff
   })().finally(() => {
     loading = null

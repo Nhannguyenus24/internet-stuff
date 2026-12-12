@@ -1146,7 +1146,6 @@
  "Inch (in)": "بوصة (in)",
  "Inch khối (in³)": "بوصة مكعبة (in³)",
  "Inch vuông (in²)": "بوصة مربعة (in²)",
- "Internet Stuff — bộ công cụ trực tuyến": "Internet Stuff — صندوق أدوات على الإنترنت",
  "IP cần tra được gửi từ trình duyệt tới ipwho.is (vị trí, nhà mạng) và Cloudflare DNS (bản ghi PTR, phân giải tên miền). IP nội bộ không được gửi đi.": "يُرسَل عنوان IP من متصفحك إلى ipwho.is (الموقع، الشبكة) وإلى Cloudflare DNS (سجل PTR، تحليل النطاق). عناوين IP الخاصة لا تُرسَل أبدًا.",
  "IP có thuộc dải này không?": "هل يقع عنوان IP ضمن هذا النطاق؟",
  "IP khác của tên miền": "عناوين IP الأخرى للنطاق",
@@ -2404,5 +2403,16 @@
  "Yêu cầu": "الطلب",
  "Yêu cầu phản hồi nén (gzip, br…) và tự giải nén": "طلب استجابة مضغوطة (gzip، br…) وفك ضغطها تلقائيًا",
  "Yếu vị (mode)": "المنوال",
- "Z → A": "Z → A"
+ "Z → A": "Z → A",
+ "Dùng gần đây": "المستخدمة مؤخرًا",
+ "Dữ liệu không rời khỏi máy": "بياناتك تبقى على جهازك",
+ "Internet Stuff — công cụ trực tuyến miễn phí, không cần đăng ký": "Internet Stuff — أدوات مجانية عبر الإنترنت، بدون تسجيل",
+ "Không cần đăng ký": "بدون تسجيل",
+ "Không quảng cáo": "بدون إعلانات",
+ "Miễn phí": "مجاني",
+ "Miễn phí trực tuyến": "مجاني عبر الإنترنت",
+ "Miễn phí, không cần đăng ký": "مجاني عبر الإنترنت، بدون تسجيل",
+ "Miễn phí, không cần đăng ký, không quảng cáo.": "مجاني، بدون تسجيل، بدون إعلانات.",
+ "Phần lớn chạy ngay trên trình duyệt — file không rời khỏi máy.": "معظمها يعمل مباشرة في متصفحك — لا تغادر ملفاتك جهازك.",
+ "{count} công cụ miễn phí, không cần đăng ký, không quảng cáo.": "{count} أداة مجانية — بدون تسجيل وبدون إعلانات."
 }
