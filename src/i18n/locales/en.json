@@ -2715,7 +2715,6 @@
  "Thu gọn menu": "Collapse menu",
  "Mở rộng menu": "Expand menu",
  "Kiểm tra tốc độ gõ phím": "Typing speed test",
- "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ — có tiếng Anh, tiếng Việt, dấu câu và số.": "Measure your typing speed (WPM) and accuracy by time or word count — English or Vietnamese, with punctuation and numbers.",
  "Kiểu bài": "Test type",
  "{n} giây": "{n} s",
  "Ngôn ngữ đề": "Test language",
@@ -2737,5 +2736,7 @@
  "Gõ sai": "Mistakes",
  "Biểu đồ tốc độ theo từng giây": "Speed chart per second",
  "{n} lỗi": "{n} mistakes",
- "Đo WPM và độ chính xác, 15–120 giây, có đề tiếng Việt.": "Measure WPM and accuracy in 15–120 seconds, with English or Vietnamese text."
+ "Gõ phím": "Typing",
+ "Đo WPM và độ chính xác, 15–120 giây, đề ngẫu nhiên không lặp từ, 9 ngôn ngữ.": "Measure WPM and accuracy in 15–120 seconds — random words with no repeats, 9 languages.",
+ "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ. Đề là các từ ngẫu nhiên, không lặp lại, có 9 ngôn ngữ, tuỳ chọn dấu câu và số.": "Measure your typing speed (WPM) and accuracy by time or word count. Tests use random words with no repeats, in 9 languages, with optional punctuation and numbers."
 }

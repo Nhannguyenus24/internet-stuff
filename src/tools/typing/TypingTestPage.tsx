@@ -15,11 +15,13 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { MONO } from '../../theme.ts'
 import { locale, t } from '../../i18n/index.ts'
-import { Section, StatGrid } from './ui.tsx'
+import { Section, StatGrid } from '../text/ui.tsx'
 import {
   consistency,
   countChars,
   generateWords,
+  isTypingLang,
+  TYPING_LANGS,
   usefulChars,
   wpmOf,
   type CharCounts,
@@ -58,7 +60,7 @@ function readSettings(): Settings {
       mode: s.mode === 'words' ? 'words' : 'time',
       seconds: TIME_OPTIONS.includes(s.seconds ?? 0) ? s.seconds! : DEFAULTS.seconds,
       count: COUNT_OPTIONS.includes(s.count ?? 0) ? s.count! : DEFAULTS.count,
-      lang: s.lang === 'vi' ? 'vi' : 'en',
+      lang: isTypingLang(s.lang) ? s.lang : DEFAULTS.lang,
       punctuation: !!s.punctuation,
       numbers: !!s.numbers,
     }
@@ -268,7 +270,7 @@ export default function TypingTestPage() {
     if (settings.mode === 'time' && words.length - nextTyped.length < BUFFER / 2) {
       setWords((w) => [
         ...w,
-        ...generateWords(settings.lang, BUFFER, { punctuation: settings.punctuation, numbers: settings.numbers }, w.at(-1)),
+        ...generateWords(settings.lang, BUFFER, { punctuation: settings.punctuation, numbers: settings.numbers }, w),
       ])
     }
   }
@@ -335,7 +337,7 @@ export default function TypingTestPage() {
       <ToolHeader
         title={t('Kiểm tra tốc độ gõ phím')}
         description={t(
-          'Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ — có tiếng Anh, tiếng Việt, dấu câu và số.',
+          'Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ. Đề là các từ ngẫu nhiên, không lặp lại, có 9 ngôn ngữ, tuỳ chọn dấu câu và số.',
         )}
       />
 
@@ -388,8 +390,11 @@ export default function TypingTestPage() {
             onChange={(e) => change({ lang: e.target.value as TypingLang })}
             sx={{ minWidth: 150 }}
           >
-            <MenuItem value="en">English</MenuItem>
-            <MenuItem value="vi">Tiếng Việt</MenuItem>
+            {TYPING_LANGS.map((l) => (
+              <MenuItem key={l.id} value={l.id} lang={l.id}>
+                {l.label}
+              </MenuItem>
+            ))}
           </TextField>
           <Chip
             label={t('Dấu câu')}

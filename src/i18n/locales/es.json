@@ -2715,7 +2715,6 @@
  "Thu gọn menu": "Contraer menú",
  "Mở rộng menu": "Expandir menú",
  "Kiểm tra tốc độ gõ phím": "Test de velocidad de escritura",
- "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ — có tiếng Anh, tiếng Việt, dấu câu và số.": "Mida su velocidad de escritura (PPM) y precisión por tiempo o número de palabras: inglés o vietnamita, con puntuación y números.",
  "Kiểu bài": "Tipo de prueba",
  "{n} giây": "{n} s",
  "Ngôn ngữ đề": "Idioma del texto",
@@ -2737,5 +2736,7 @@
  "Gõ sai": "Errores",
  "Biểu đồ tốc độ theo từng giây": "Gráfico de velocidad por segundo",
  "{n} lỗi": "{n} errores",
- "Đo WPM và độ chính xác, 15–120 giây, có đề tiếng Việt.": "Medir PPM y precisión en 15–120 segundos, con texto en inglés o vietnamita."
+ "Gõ phím": "Mecanografía",
+ "Đo WPM và độ chính xác, 15–120 giây, đề ngẫu nhiên không lặp từ, 9 ngôn ngữ.": "Mide las PPM y la precisión en 15–120 segundos: palabras aleatorias sin repetir, 9 idiomas.",
+ "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ. Đề là các từ ngẫu nhiên, không lặp lại, có 9 ngôn ngữ, tuỳ chọn dấu câu và số.": "Mide tu velocidad de escritura (PPM) y tu precisión por tiempo o por número de palabras. Las pruebas usan palabras aleatorias sin repetir, en 9 idiomas, con puntuación y números opcionales."
 }

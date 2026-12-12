@@ -2715,7 +2715,6 @@
  "Thu gọn menu": "メニューを折りたたむ",
  "Mở rộng menu": "メニューを展開",
  "Kiểm tra tốc độ gõ phím": "タイピング速度テスト",
- "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ — có tiếng Anh, tiếng Việt, dấu câu và số.": "時間または単語数でタイピング速度（WPM）と正確さを測定します。英語またはベトナム語、句読点と数字にも対応。",
  "Kiểu bài": "テストの種類",
  "{n} giây": "{n} 秒",
  "Ngôn ngữ đề": "テキストの言語",
@@ -2737,5 +2736,7 @@
  "Gõ sai": "ミス",
  "Biểu đồ tốc độ theo từng giây": "秒ごとの速度グラフ",
  "{n} lỗi": "{n} 件のミス",
- "Đo WPM và độ chính xác, 15–120 giây, có đề tiếng Việt.": "15〜120 秒で WPM と正確さを測定。英語またはベトナム語の文章で。"
+ "Gõ phím": "タイピング",
+ "Đo WPM và độ chính xác, 15–120 giây, đề ngẫu nhiên không lặp từ, 9 ngôn ngữ.": "15〜120秒でWPMと正確さを測定 — 重複しないランダムな単語、9言語対応。",
+ "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ. Đề là các từ ngẫu nhiên, không lặp lại, có 9 ngôn ngữ, tuỳ chọn dấu câu và số.": "時間または単語数でタイピング速度（WPM）と正確さを測定します。出題は重複しないランダムな単語で、9言語に対応し、句読点と数字も選べます。"
 }

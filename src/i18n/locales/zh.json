@@ -2715,7 +2715,6 @@
  "Thu gọn menu": "收起菜单",
  "Mở rộng menu": "展开菜单",
  "Kiểm tra tốc độ gõ phím": "打字速度测试",
- "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ — có tiếng Anh, tiếng Việt, dấu câu và số.": "按时间或词数测量打字速度（WPM）和准确率——支持英语、越南语、标点和数字。",
  "Kiểu bài": "测试类型",
  "{n} giây": "{n} 秒",
  "Ngôn ngữ đề": "测试语言",
@@ -2737,5 +2736,7 @@
  "Gõ sai": "错误",
  "Biểu đồ tốc độ theo từng giây": "每秒速度图",
  "{n} lỗi": "{n} 处错误",
- "Đo WPM và độ chính xác, 15–120 giây, có đề tiếng Việt.": "15–120 秒内测量 WPM 和准确率，可用英语或越南语文本。"
+ "Gõ phím": "打字",
+ "Đo WPM và độ chính xác, 15–120 giây, đề ngẫu nhiên không lặp từ, 9 ngôn ngữ.": "在 15–120 秒内测量 WPM 和准确率 — 随机且不重复的单词，支持 9 种语言。",
+ "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ. Đề là các từ ngẫu nhiên, không lặp lại, có 9 ngôn ngữ, tuỳ chọn dấu câu và số.": "按时间或单词数测量打字速度（WPM）和准确率。题目为随机且不重复的单词，支持 9 种语言，可选标点和数字。"
 }

@@ -2715,7 +2715,6 @@
  "Thu gọn menu": "Réduire le menu",
  "Mở rộng menu": "Développer le menu",
  "Kiểm tra tốc độ gõ phím": "Test de vitesse de frappe",
- "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ — có tiếng Anh, tiếng Việt, dấu câu và số.": "Mesurez votre vitesse de frappe (MPM) et votre précision sur une durée ou un nombre de mots — anglais ou vietnamien, avec ponctuation et chiffres.",
  "Kiểu bài": "Type de test",
  "{n} giây": "{n} s",
  "Ngôn ngữ đề": "Langue du texte",
@@ -2737,5 +2736,7 @@
  "Gõ sai": "Erreurs",
  "Biểu đồ tốc độ theo từng giây": "Graphique de vitesse par seconde",
  "{n} lỗi": "{n} erreurs",
- "Đo WPM và độ chính xác, 15–120 giây, có đề tiếng Việt.": "Mesurez vos MPM et votre précision en 15 à 120 secondes, en anglais ou en vietnamien."
+ "Gõ phím": "Dactylographie",
+ "Đo WPM và độ chính xác, 15–120 giây, đề ngẫu nhiên không lặp từ, 9 ngôn ngữ.": "Mesurez vos MPM et votre précision en 15 à 120 secondes — mots aléatoires sans répétition, 9 langues.",
+ "Đo tốc độ gõ (WPM) và độ chính xác theo thời gian hoặc số từ. Đề là các từ ngẫu nhiên, không lặp lại, có 9 ngôn ngữ, tuỳ chọn dấu câu và số.": "Mesurez votre vitesse de frappe (MPM) et votre précision, au temps ou au nombre de mots. Les tests utilisent des mots aléatoires sans répétition, en 9 langues, avec ponctuation et chiffres en option."
 }

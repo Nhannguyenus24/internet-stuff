@@ -39,7 +39,8 @@ your JWTs stay where they are.
 | 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
 | 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
 | 🔐 **Encode / decode** (9) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator |
-| ✍️ **Text** (8) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · Typing speed test |
+| ✍️ **Text** (7) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff |
+| ⌨️ **Typing** (1) | Typing speed test (9 languages) |
 | 🕒 **Date & time** (4) | Unix timestamp · Timezone converter · Date calculator · Age calculator |
 | 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
 | 🎨 **Color** (4) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker |
