@@ -72,7 +72,6 @@ export default function TimezonePage() {
             <Button
               variant="outlined"
               onClick={() => setWall(formatLocalInput(zoneParts(Date.now(), source)))}
-              sx={{ height: 56, flexShrink: 0 }}
             >
               Bây giờ
             </Button>
@@ -137,7 +136,7 @@ export default function TimezonePage() {
                     </Typography>
                   </Box>
                   <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                    <Typography sx={{ fontSize: 18, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                    <Typography sx={{ fontSize: '1.125rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                       {formatWall(parts)}
                     </Typography>
                     {delta !== 0 && (

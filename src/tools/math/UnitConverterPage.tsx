@@ -56,7 +56,7 @@ export default function UnitConverterPage() {
               display: 'grid',
               gap: 1.5,
               alignItems: 'start',
-              gridTemplateColumns: { xs: '1fr', md: '1fr 1.3fr auto 1.3fr' },
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 1.3fr auto 1.3fr' },
             }}
           >
             <TextField

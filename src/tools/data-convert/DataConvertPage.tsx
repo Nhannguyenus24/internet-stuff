@@ -184,7 +184,7 @@ export default function DataConvertPage({
               display: 'grid',
               gap: 2,
               alignItems: 'center',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' },
             }}
           >
             {show.indent && (
@@ -298,7 +298,7 @@ export default function DataConvertPage({
         </Stack>
       </Paper>
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
         {/* key: đổi chế độ xuống dòng thì dựng lại ô, tránh React cảnh báo style overflow chồng nhau */}
         <CodeField
           key={from === 'string' ? 'in-wrap' : 'in-nowrap'}

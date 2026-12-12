@@ -70,7 +70,7 @@ export default function UnixTimestampPage() {
               sx={{ flexGrow: 1 }}
               slotProps={{ htmlInput: { inputMode: 'numeric', spellCheck: false } }}
             />
-            <Button variant="outlined" onClick={() => setInput(nowSec)} sx={{ height: 56, flexShrink: 0 }}>
+            <Button variant="outlined" onClick={() => setInput(nowSec)}>
               Lấy hiện tại
             </Button>
           </Stack>

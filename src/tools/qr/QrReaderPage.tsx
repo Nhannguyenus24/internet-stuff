@@ -192,7 +192,7 @@ export default function QrReaderPage() {
         note="Xử lý ngay trên máy bạn — ảnh và hình từ camera không được tải lên đâu cả."
       />
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <FileDropzone
           accept="image/*"
           multiple={false}
@@ -262,7 +262,7 @@ export default function QrReaderPage() {
                 </Typography>
               )}
             </Stack>
-            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: preview ? { xs: '1fr', sm: '120px minmax(0, 1fr)' } : '1fr', alignItems: 'start' }}>
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: preview ? { xs: 'minmax(0, 1fr)', sm: '120px minmax(0, 1fr)' } : 'minmax(0, 1fr)', alignItems: 'start' }}>
               {preview && (
                 <Box component="img" src={preview} alt="Ảnh đã đọc" sx={{ width: 120, height: 120, objectFit: 'contain', borderRadius: 1, bgcolor: 'action.hover' }} />
               )}

@@ -356,7 +356,7 @@ export default function PdfCompressPage() {
             <Box
               role="radiogroup"
               aria-label="Mức nén"
-              sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' } }}
+              sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' } }}
             >
               {LEVELS.map((l) => {
                 const selected = l.id === settings.levelId

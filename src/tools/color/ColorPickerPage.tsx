@@ -25,6 +25,7 @@ import {
 } from './colorMath.ts'
 import SvPicker, { type HSVA } from './SvPicker.tsx'
 import Swatch, { CHECKER } from './Swatch.tsx'
+import { MONO } from '../../theme.ts'
 
 const RECENT_KEY = 'color-picker-recent'
 const WHITE: RGBA = { r: 255, g: 255, b: 255, a: 1 }
@@ -140,7 +141,7 @@ export default function ColorPickerPage() {
         description="Chọn màu bằng bảng màu, ống hút hoặc bấm vào một điểm trên ảnh — lấy mã HEX, RGB, HSL, HSV."
       />
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <SvPicker value={hsva} onChange={setHsva} />
         </Paper>
@@ -161,7 +162,7 @@ export default function ColorPickerPage() {
             <Stack divider={<Box sx={{ borderTop: 1, borderColor: 'divider' }} />}>
               {rows.map((r) => (
                 <Stack key={r.label} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.5 }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ width: 48, flexShrink: 0, fontWeight: 600 }}>
+                  <Typography variant="body2" color="text.secondary" sx={{ width: '3.75rem', flexShrink: 0, fontWeight: 600 }}>
                     {r.label}
                   </Typography>
                   <Typography
@@ -169,8 +170,8 @@ export default function ColorPickerPage() {
                     sx={{
                       flexGrow: 1,
                       minWidth: 0,
-                      fontFamily: 'ui-monospace, Menlo, Consolas, monospace',
-                      fontSize: 14,
+                      fontFamily: MONO,
+                      fontSize: '0.9375rem',
                       overflowWrap: 'anywhere',
                     }}
                   >

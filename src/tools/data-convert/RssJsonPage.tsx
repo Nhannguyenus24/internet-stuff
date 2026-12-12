@@ -157,7 +157,6 @@ export default function RssJsonPage() {
               disabled={!url.trim() || !!urlProblem || loading}
               startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <CloudDownloadIcon />}
               onClick={() => void load()}
-              sx={{ flexShrink: 0, minHeight: 56 }}
             >
               {loading ? 'Đang tải…' : 'Tải feed'}
             </Button>
@@ -197,7 +196,7 @@ export default function RssJsonPage() {
         </Stack>
       )}
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
         <CodeField
           label="XML của feed"
           value={input}

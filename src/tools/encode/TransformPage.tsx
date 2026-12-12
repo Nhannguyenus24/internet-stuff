@@ -99,7 +99,7 @@ export default function TransformPage({ title, description, modes, options, foot
         </Paper>
       )}
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
           label={mode.inputLabel ?? 'Đầu vào'}
           value={input}
@@ -177,7 +177,13 @@ export default function TransformPage({ title, description, modes, options, foot
 
       {mode.reverse && (
         <Box>
-          <Button variant="outlined" startIcon={<SwapVertIcon />} disabled={!output} onClick={swap}>
+          <Button
+            variant="outlined"
+            startIcon={<SwapVertIcon />}
+            disabled={!output}
+            onClick={swap}
+            sx={{ whiteSpace: 'normal', textAlign: 'left', py: 1 }}
+          >
             Đảo chiều — dùng kết quả làm đầu vào
           </Button>
         </Box>

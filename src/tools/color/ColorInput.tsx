@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { parseColor, toHex } from './colorMath.ts'
+import { MONO } from '../../theme.ts'
 
 interface Props {
   label: string
@@ -60,7 +61,7 @@ export default function ColorInput({ label, value, onChange, alpha = false, size
         }}
         onBlur={() => !invalid && setDraft(null)}
         slotProps={{
-          htmlInput: { spellCheck: false, style: { fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } },
+          htmlInput: { spellCheck: false, style: { fontFamily: MONO } },
         }}
       />
     </Stack>

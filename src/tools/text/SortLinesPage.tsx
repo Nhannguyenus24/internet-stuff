@@ -64,7 +64,7 @@ export default function SortLinesPage() {
           </Stack>
         </Stack>
       </Section>
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
           label="Danh sách gốc"
           value={text}

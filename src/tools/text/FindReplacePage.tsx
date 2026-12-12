@@ -14,9 +14,9 @@ import { downloadText } from '../../lib/download.ts'
 import type { FindRequest, FindResponse } from './findReplace.worker.ts'
 import type { FindOptions, FindResult } from './lib.ts'
 import { Section } from './ui.tsx'
+import { MONO } from '../../theme.ts'
 
 const nf = new Intl.NumberFormat('vi-VN')
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 /** Quá thời gian này thì coi như biểu thức bị "nổ" và dừng lại */
 const TIMEOUT_MS = 2500
 
@@ -97,7 +97,7 @@ export default function FindReplacePage() {
       />
       <Section>
         <Stack spacing={2}>
-          <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+          <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
             <TextField
               label="Tìm"
               value={find}
@@ -145,7 +145,7 @@ export default function FindReplacePage() {
         </Stack>
       </Section>
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
           label="Văn bản gốc"
           value={text}

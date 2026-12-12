@@ -85,7 +85,7 @@ function FieldEditor({ spec, value, onChange }: { spec: FieldSpec; value: string
   const mono = { htmlInput: { spellCheck: false, style: { fontFamily: MONO } } }
 
   return (
-    <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', md: '150px 190px 1fr' }, alignItems: 'center' }}>
+    <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '150px 190px minmax(0, 1fr)' }, alignItems: 'center' }}>
       <Typography variant="body2" sx={{ fontWeight: 600 }}>
         {spec.label} <Typography component="span" variant="caption" color="text.secondary">({spec.min}–{spec.max})</Typography>
       </Typography>
@@ -246,7 +246,7 @@ export default function CronPage() {
               helperText={error || 'phút  giờ  ngày-trong-tháng  tháng  thứ-trong-tuần'}
               autoComplete="off"
               slotProps={{
-                htmlInput: { spellCheck: false, style: { fontFamily: MONO, fontSize: 20, letterSpacing: 1 } },
+                htmlInput: { spellCheck: false, style: { fontFamily: MONO, fontSize: '1.25rem', letterSpacing: 1 } },
                 inputLabel: { shrink: true },
               }}
             />
@@ -271,7 +271,7 @@ export default function CronPage() {
       </Paper>
 
       {description && (
-        <Alert severity="success" icon={false} sx={{ '& .MuiAlert-message': { fontSize: 16 } }}>
+        <Alert severity="success" icon={false} sx={{ '& .MuiAlert-message': { fontSize: '1rem' } }}>
           <b>{description}</b>
           {MACROS[trimmed.toLowerCase()] && (
             <Typography variant="caption" sx={{ display: 'block' }}>

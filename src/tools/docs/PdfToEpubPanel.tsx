@@ -111,7 +111,7 @@ export default function PdfToEpubPanel() {
                 không có trong EPUB.
               </Alert>
             )}
-            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
               <TextField label="Tên sách" value={title} onChange={(e) => setTitle(e.target.value)} />
               <TextField label="Tác giả" value={author} onChange={(e) => setAuthor(e.target.value)} />
             </Box>

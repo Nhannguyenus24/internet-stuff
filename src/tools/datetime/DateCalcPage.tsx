@@ -123,7 +123,7 @@ function AddSection() {
             <ToggleButton value={-1}>Trừ đi</ToggleButton>
           </ToggleButtonGroup>
         </Stack>
-        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' } }}>
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))' } }}>
           {FIELDS.map(([key, label]) => (
             <TextField
               key={key}

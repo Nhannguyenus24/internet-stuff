@@ -126,7 +126,7 @@ export default function QrGeneratorPage() {
         description="Tạo mã QR cho đường dẫn, văn bản, Wi-Fi, danh thiếp, email, SMS, số điện thoại — tải PNG hoặc SVG."
       />
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 360px' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 360px' }, alignItems: 'start' }}>
         <Stack spacing={3} sx={{ minWidth: 0 }}>
           <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
             <Stack spacing={2}>
@@ -171,7 +171,7 @@ export default function QrGeneratorPage() {
 
               {type === 'vcard' && (
                 <>
-                  <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+                  <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
                     {text('vLastName', 'Họ')}
                     {text('vFirstName', 'Tên')}
                     {text('vOrg', 'Công ty')}
@@ -225,7 +225,7 @@ export default function QrGeneratorPage() {
                   ))}
                 </ToggleButtonGroup>
               </Box>
-              <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+              <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
                 <Box>
                   <Typography variant="body2" id="qr-size">
                     Kích thước ảnh: <b>{size} px</b>
@@ -239,7 +239,7 @@ export default function QrGeneratorPage() {
                   <Slider aria-labelledby="qr-margin" min={0} max={10} value={margin} onChange={(_, v) => setMargin(v as number)} />
                 </Box>
               </Box>
-              <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+              <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
                 <ColorInput label="Màu mã" value={dark} onChange={setDark} />
                 <ColorInput label="Màu nền" value={light} onChange={setLight} />
               </Box>

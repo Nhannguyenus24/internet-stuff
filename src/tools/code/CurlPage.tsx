@@ -1,8 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
-import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -13,20 +12,10 @@ import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { describeBody, describeUrl, formatCurl, parseCurl, type ParsedCurl } from './curl.ts'
 import { CodeBlock, InputActions } from './parts.tsx'
+import Section from '../../components/Section.tsx'
 import { MONO } from './util.ts'
 
 const SAMPLE = `curl -sSL -X POST 'https://api.example.com/v1/orders?dry_run=true&tag=a%20b' -H 'Content-Type: application/json' -H "Authorization: Bearer abc.def.ghi" -d '{"khach":"Nguyễn Văn A","mon":[{"ten":"Phở","sl":2}],"ghi_chu":"it hanh"}' --compressed`
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Paper variant="outlined" sx={{ p: 2, minWidth: 0 }}>
-      <Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>
-        {title}
-      </Typography>
-      {children}
-    </Paper>
-  )
-}
 
 function PairTable({ rows, label }: { rows: [string, string][]; label: string }) {
   return (
@@ -171,7 +160,7 @@ export default function CurlPage() {
       ))}
 
       {parsed && (
-        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
           <CodeField label="Lệnh đã định dạng" value={pretty} minRows={8} maxRows={30} noWrap />
           <Breakdown parsed={parsed} />
         </Box>

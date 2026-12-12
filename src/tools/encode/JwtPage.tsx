@@ -178,7 +178,7 @@ export default function JwtPage() {
             </Stack>
           </Paper>
 
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
             <CodeField label="Header" value={JSON.stringify(decoded.header, null, 2)} minRows={5} />
             <CodeField label="Payload" value={JSON.stringify(decoded.payload, null, 2)} minRows={5} />
           </Box>

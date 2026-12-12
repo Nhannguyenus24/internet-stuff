@@ -20,6 +20,7 @@ import {
   utmDefined,
   type LatLng,
 } from './geo.ts'
+import { MONO } from '../../theme.ts'
 
 type FieldId = 'dd' | 'dms' | 'ddm' | 'utm' | 'geohash' | 'plus'
 
@@ -123,7 +124,7 @@ export default function CoordConvertPage() {
                   htmlInput: {
                     spellCheck: false,
                     'data-field': f.id,
-                    style: { fontFamily: 'ui-monospace, Menlo, Consolas, monospace' },
+                    style: { fontFamily: MONO },
                   },
                   input: {
                     endAdornment: (

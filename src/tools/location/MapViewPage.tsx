@@ -11,6 +11,7 @@ import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import CoordField, { COORD_HINT } from './CoordField.tsx'
 import { formatDDM, formatDecimal, formatDMS, formatUTM, parseLatLng, plusCodeEncode, toUTM, utmDefined, type LatLng } from './geo.ts'
+import { MONO } from '../../theme.ts'
 
 const f6 = (n: number) => n.toFixed(6)
 
@@ -58,9 +59,9 @@ export default function MapViewPage() {
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr auto' }, alignItems: 'start' }}>
+        <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) auto' }, alignItems: 'start' }}>
           <CoordField label="Toạ độ" value={text} onChange={setText} testId="map-coord" />
-          <Button type="submit" variant="contained" size="large" startIcon={<MapIcon />} disabled={!parsed} sx={{ height: 56 }}>
+          <Button type="submit" variant="contained" size="large" startIcon={<MapIcon />} disabled={!parsed}>
             Xem bản đồ
           </Button>
         </Box>
@@ -137,7 +138,7 @@ export default function MapViewPage() {
                     {f.label}
                   </Typography>
                   <Typography
-                    sx={{ flexGrow: 1, minWidth: 0, fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 14, overflowWrap: 'anywhere' }}
+                    sx={{ flexGrow: 1, minWidth: 0, fontFamily: MONO, fontSize: '0.9375rem', overflowWrap: 'anywhere' }}
                   >
                     {f.value}
                   </Typography>

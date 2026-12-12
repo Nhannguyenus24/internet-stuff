@@ -23,6 +23,7 @@ import {
   type RGBA,
 } from './colorMath.ts'
 import { CHECKER } from './Swatch.tsx'
+import { MONO } from '../../theme.ts'
 
 type FieldId = 'hex' | 'rgb' | 'hsl' | 'hsv' | 'cmyk'
 
@@ -84,7 +85,7 @@ export default function ColorConvertPage() {
         description="Sửa bất kỳ ô nào, các ô còn lại tự đổi theo. Có cả HSV, CMYK và độ trong suốt."
       />
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '280px 1fr' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '280px minmax(0, 1fr)' }, alignItems: 'start' }}>
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2}>
             <Box
@@ -153,7 +154,7 @@ export default function ColorConvertPage() {
                     htmlInput: {
                       spellCheck: false,
                       'data-field': f.id,
-                      style: { fontFamily: 'ui-monospace, Menlo, Consolas, monospace' },
+                      style: { fontFamily: MONO },
                     },
                     input: {
                       endAdornment: (

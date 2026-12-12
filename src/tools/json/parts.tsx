@@ -3,6 +3,7 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import type { JsonError } from './lib.ts'
+import { MONO } from '../../theme.ts'
 
 /** Nút nhỏ mở file văn bản từ máy và trả về nội dung. */
 export function OpenFileButton({ accept, onText }: { accept: string; onText: (text: string, name: string) => void }) {
@@ -73,7 +74,7 @@ export function ErrorAlert({
         sx={{
           m: 0,
           mt: 1,
-          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+          fontFamily: MONO,
           fontSize: '0.9375rem',
           lineHeight: 1.5,
           overflowX: 'auto',

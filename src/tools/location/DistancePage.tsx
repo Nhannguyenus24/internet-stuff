@@ -32,9 +32,9 @@ function DistanceCard({ title, sub, meters, testId }: { title: string; sub: stri
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
         {sub}
       </Typography>
-      <Typography data-testid={testId} sx={{ fontSize: 32, fontWeight: 700, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
+      <Typography data-testid={testId} sx={{ fontSize: '2rem', fontWeight: 700, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
         {u[0].text}
-        <Typography component="span" sx={{ fontSize: 18, color: 'text.secondary' }}>
+        <Typography component="span" sx={{ fontSize: '1.125rem', color: 'text.secondary' }}>
           {' '}km
         </Typography>
       </Typography>
@@ -76,7 +76,7 @@ export default function DistancePage() {
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: '1fr auto 1fr' }, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) auto minmax(0, 1fr)' }, alignItems: 'start' }}>
           <CoordField label="Điểm A" value={a} onChange={setA} locate testId="point-a" />
           <Tooltip title="Đổi chỗ A và B">
             <IconButton
@@ -99,7 +99,7 @@ export default function DistancePage() {
 
       {both && great !== null && (
         <>
-          <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+          <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
             {ellip ? (
               <DistanceCard
                 title="Trên ellipsoid WGS-84 (Vincenty)"
@@ -121,13 +121,13 @@ export default function DistancePage() {
           </Box>
 
           <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-            <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+            <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
               <Box>
                 <Typography variant="subtitle2">Góc phương vị ban đầu (A → B)</Typography>
                 {bearing === null ? (
                   <Typography color="text.secondary">Hai điểm trùng nhau.</Typography>
                 ) : (
-                  <Typography data-testid="bearing" sx={{ fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                  <Typography data-testid="bearing" sx={{ fontSize: '1.5rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                     {nf(bearing, 2)}°{' '}
                     <Typography component="span" color="text.secondary">
                       hướng {compass(bearing)}
@@ -142,7 +142,7 @@ export default function DistancePage() {
                 <Box sx={{ minWidth: 0 }}>
                   <Typography variant="subtitle2">Trung điểm (trên đường tròn lớn)</Typography>
                   <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                    <Typography data-testid="midpoint" sx={{ fontSize: 18, fontWeight: 600, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>
+                    <Typography data-testid="midpoint" sx={{ fontSize: '1.125rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>
                       {formatDecimal(mid)}
                     </Typography>
                     <CopyButton text={formatDecimal(mid)} />

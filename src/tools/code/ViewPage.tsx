@@ -11,6 +11,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import { XMLValidator } from 'fast-xml-parser'
 import CodeField from '../../components/CodeField.tsx'
+import FieldHeader from '../../components/FieldHeader.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { InputActions } from './parts.tsx'
 import { TreeView, type ExpandMode } from './tree.tsx'
@@ -158,7 +159,7 @@ export default function ViewPage() {
         </Stack>
       </Paper>
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <CodeField
           label={`Nguồn ${lang.label}`}
           value={input}
@@ -171,9 +172,7 @@ export default function ViewPage() {
         />
 
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, minHeight: 34, mb: 0.5, display: 'flex', alignItems: 'center' }}>
-            {langId === 'html' ? 'Xem trước' : 'Dạng cây'}
-          </Typography>
+          <FieldHeader label={langId === 'html' ? 'Xem trước' : 'Dạng cây'} />
           {error && <Alert severity="error">{error}</Alert>}
           {langId !== 'html' && !error && (
             <Paper variant="outlined" sx={{ p: 1.5, minHeight: 200, maxHeight: 640, overflow: 'auto' }}>

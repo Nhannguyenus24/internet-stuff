@@ -14,6 +14,7 @@ import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import ColorInput from './ColorInput.tsx'
 import { contrastRatio, flatten, parseHex, suggestPassing, toHex, type RGBA } from './colorMath.ts'
+import { MONO } from '../../theme.ts'
 
 const CHECKS = [
   { label: 'Chữ thường', sub: 'dưới 18pt (24px), hoặc dưới 14pt (18.66px) nếu in đậm', aa: 4.5, aaa: 7 },
@@ -63,7 +64,7 @@ export default function ContrastPage() {
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr auto 1fr' }, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) auto minmax(0, 1fr)' }, alignItems: 'start' }}>
           <ColorInput label="Màu chữ" value={fg} alpha onChange={setFg} />
           <Tooltip title="Đổi chỗ chữ và nền">
             <IconButton
@@ -81,17 +82,17 @@ export default function ContrastPage() {
         </Box>
       </Paper>
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Typography variant="body2" color="text.secondary">
             Tỉ lệ tương phản
           </Typography>
           <Typography
             data-testid="ratio"
-            sx={{ fontSize: 48, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums', mb: 2 }}
+            sx={{ fontSize: '3rem', fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums', mb: 2 }}
           >
             {shown}
-            <Typography component="span" sx={{ fontSize: 24, color: 'text.secondary' }}>
+            <Typography component="span" sx={{ fontSize: '1.5rem', color: 'text.secondary' }}>
               {' '}: 1
             </Typography>
           </Typography>
@@ -128,7 +129,7 @@ export default function ContrastPage() {
                 py: 0.75,
                 borderRadius: 1.5,
                 border: '2px solid currentColor',
-                fontSize: 14,
+                fontSize: '0.9375rem',
                 fontWeight: 600,
               }}
             >
@@ -149,7 +150,7 @@ export default function ContrastPage() {
                   <Stack key={`${s.target}-${s.what}`} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
                     <Box sx={{ width: 28, height: 28, flexShrink: 0, borderRadius: 1, border: 1, borderColor: 'divider', bgcolor: s.hex }} />
                     <Typography variant="body2" sx={{ flexGrow: 1, minWidth: 0 }}>
-                      {s.what} thành <b style={{ fontFamily: 'ui-monospace, Menlo, monospace' }}>{s.hex}</b> để đạt {s.target}:1
+                      {s.what} thành <b style={{ fontFamily: MONO }}>{s.hex}</b> để đạt {s.target}:1
                       {s.target === 4.5 ? ' (AA)' : ' (AAA)'}
                     </Typography>
                     <Button size="small" variant="outlined" onClick={s.apply}>

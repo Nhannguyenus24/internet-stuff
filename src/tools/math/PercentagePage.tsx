@@ -124,7 +124,7 @@ function PercentCard({ calc }: { calc: Calc }) {
               role="status"
               aria-label="Kết quả"
               sx={{
-                fontSize: 22,
+                fontSize: '1.375rem',
                 fontWeight: 700,
                 color: ok ? 'primary.main' : 'text.disabled',
                 fontVariantNumeric: 'tabular-nums',

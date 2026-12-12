@@ -13,6 +13,7 @@ import { diffJson, type DiffEntry, type DiffKind } from './diff.ts'
 import { parseValue } from './lib.ts'
 import { twoColumns } from './helpers.ts'
 import { OpenFileButton } from './parts.tsx'
+import { MONO } from '../../theme.ts'
 
 const SAMPLE_A = `{
   "name": "internet-stuff",
@@ -42,7 +43,7 @@ function show(v: unknown): string {
   return s.length > 240 ? `${s.slice(0, 240)}…` : s
 }
 
-const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: '0.9375rem' } as const
+const mono = { fontFamily: MONO, fontSize: '0.9375rem' } as const
 
 function Row({ entry }: { entry: DiffEntry }) {
   const k = KIND[entry.kind]

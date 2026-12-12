@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import FieldHeader from '../../components/FieldHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
 import { EDITOR_LIMIT, MONO, paneSx } from './helpers.ts'
 
@@ -13,6 +14,8 @@ interface Props {
   placeholder?: string
   error?: boolean
   actions?: ReactNode
+  /** Thay hẳn hàng nhãn + nút mặc định (null = không hiện; nhãn vẫn dùng cho trình đọc màn hình) */
+  header?: ReactNode
   wrapperRef?: Ref<HTMLDivElement>
   /** Khi văn bản quá lớn: nút bỏ tài liệu */
   onDiscard?: () => void
@@ -22,22 +25,11 @@ interface Props {
  * Ô soạn thảo chiều cao cố định (không tự giãn) nên vẫn mượt với tài liệu vài MB,
  * khác với CodeField dùng textarea tự đo chiều cao.
  */
-export default function Editor({ label, value, onChange, placeholder, error, actions, wrapperRef, onDiscard }: Props) {
+export default function Editor({ label, value, onChange, placeholder, error, actions, header, wrapperRef, onDiscard }: Props) {
   const tooBig = value.length > EDITOR_LIMIT
   return (
     <Box ref={wrapperRef} sx={{ minWidth: 0 }}>
-      <Stack
-        direction="row"
-        useFlexGap
-        sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', mb: 0.5, minHeight: 44, gap: 0.5 }}
-      >
-        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-          {label}
-        </Typography>
-        <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-          {actions}
-        </Stack>
-      </Stack>
+      {header === undefined ? <FieldHeader label={label}>{actions}</FieldHeader> : header}
       {tooBig ? (
         <Stack spacing={1.5} sx={{ ...paneSx, p: 3, alignItems: 'flex-start', justifyContent: 'center' }}>
           <Typography sx={{ fontWeight: 700 }}>Tài liệu lớn — {formatBytes(new Blob([value]).size)}</Typography>

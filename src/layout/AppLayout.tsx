@@ -169,12 +169,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           >
             <MenuIcon />
           </IconButton>
-          <Box component="img" src="/favicon.svg" alt="" sx={{ width: 28, height: 28, mr: 1.5 }} />
+          <Box component="img" src="/favicon.svg" alt="" sx={{ width: 28, height: 28, mr: 1.5, flexShrink: 0 }} />
           <Typography
             variant="h6"
+            noWrap
             component={RouterLink}
             to="/"
-            sx={{ color: 'text.primary', textDecoration: 'none', flexGrow: 1 }}
+            sx={{ color: 'text.primary', textDecoration: 'none', flexGrow: 1, minWidth: 0 }}
           >
             Internet Stuff
           </Typography>

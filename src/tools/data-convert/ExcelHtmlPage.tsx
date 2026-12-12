@@ -128,7 +128,7 @@ export default function ExcelHtmlPage() {
                   display: 'grid',
                   gap: 2,
                   alignItems: 'center',
-                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+                  gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' },
                 }}
               >
                 {sheets.length > 1 && (

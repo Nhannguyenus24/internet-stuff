@@ -15,6 +15,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
 import { baseName, checkerboard, isImageFile } from './util.ts'
+import { MONO } from '../../theme.ts'
 
 type Kind = 'datauri' | 'raw' | 'css' | 'html'
 
@@ -144,7 +145,7 @@ export default function ImageToBase64Page() {
                   spellCheck: false,
                   'aria-label': 'Kết quả',
                   style: {
-                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                    fontFamily: MONO,
                     fontSize: '0.9375rem',
                     lineHeight: 1.5,
                     wordBreak: 'break-all',

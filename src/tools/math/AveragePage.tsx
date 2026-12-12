@@ -11,6 +11,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { Section, StatGrid } from '../text/ui.tsx'
 import { formatNumber } from './number.ts'
 import { computeStats, parseNumbers, weightedMean } from './stats.ts'
+import { MONO } from '../../theme.ts'
 
 const f = (n: number) => formatNumber(n, 10)
 
@@ -40,7 +41,7 @@ export default function AveragePage() {
         title="Tính trung bình"
         description="Dán một dãy số để xem trung bình cộng, trung vị, mode, độ lệch chuẩn và các thống kê cơ bản khác."
       />
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: weighted ? '1fr 1fr' : '1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: weighted ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' } }}>
         <CodeField
           label="Dãy số"
           value={text}
@@ -119,7 +120,7 @@ export default function AveragePage() {
             ]}
           />
           <Section title="Dãy đã sắp xếp">
-            <Typography sx={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: '0.9375rem', overflowWrap: 'anywhere' }}>
+            <Typography sx={{ fontFamily: MONO, fontSize: '0.9375rem', overflowWrap: 'anywhere' }}>
               {parsed.values
                 .toSorted((a, b) => a - b)
                 .slice(0, 500)

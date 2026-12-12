@@ -19,8 +19,8 @@ import {
   type HexSeparator,
 } from './codec.ts'
 import TransformPage, { type TransformMode } from './TransformPage.tsx'
+import { MONO } from '../../theme.ts'
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 
 function NumberBases() {
   // Ô đang gõ giữ nguyên chuỗi người dùng nhập; các ô khác tính lại từ giá trị
@@ -38,7 +38,7 @@ function NumberBases() {
             Gõ vào ô bất kỳ, các ô còn lại tự cập nhật. Số lớn tuỳ ý (BigInt), nhận cả số âm.
           </Typography>
         </Box>
-        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+        <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
           {BASES.map((b) => {
             const editing = edit.base === b.id
             const text = editing ? edit.text : value === null ? '' : formatInBase(value, b.id)

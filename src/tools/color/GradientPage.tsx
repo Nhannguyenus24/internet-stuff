@@ -117,7 +117,7 @@ export default function GradientPage() {
         })}
       </Stack>
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2.5}>
             <ToggleButtonGroup
@@ -174,7 +174,7 @@ export default function GradientPage() {
                         aria-label={`Vị trí màu ${i + 1}`}
                         onChange={(_, v) => patchStop(s.id, { pos: v as number })}
                       />
-                      <Typography variant="caption" sx={{ width: 36, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                      <Typography variant="caption" sx={{ minWidth: '3rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                         {s.pos}%
                       </Typography>
                     </Stack>
@@ -224,7 +224,7 @@ export default function GradientPage() {
                   }}
                 />
               ))}
-              <Button variant="contained" startIcon={<DownloadIcon />} disabled={!w || !h} onClick={downloadPng}>
+              <Button variant="contained" size="small" startIcon={<DownloadIcon />} disabled={!w || !h} onClick={downloadPng}>
                 Tải PNG
               </Button>
             </Stack>

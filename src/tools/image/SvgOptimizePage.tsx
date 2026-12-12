@@ -138,7 +138,7 @@ export default function SvgOptimizePage() {
         </Stack>
       </Paper>
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
           label={`SVG gốc${input ? ` · ${formatBytes(before)}` : ''}`}
           value={input}
@@ -205,7 +205,7 @@ export default function SvgOptimizePage() {
               <Chip label="Đã gọn sẵn" size="small" />
             )}
           </Stack>
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontWeight: 600 }}>
                 Trước

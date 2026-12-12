@@ -22,6 +22,7 @@ import Typography from '@mui/material/Typography'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import BuildIcon from '@mui/icons-material/Build'
 import CopyButton from '../../components/CopyButton.tsx'
+import FieldHeader from '../../components/FieldHeader.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
@@ -462,38 +463,35 @@ export default function JsonFormatPage() {
         />
 
         <Box sx={{ minWidth: 0 }}>
-          <Stack
-            direction="row"
-            useFlexGap
-            sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', mb: 0.5, minHeight: 44, gap: 0.5 }}
+          <FieldHeader
+            label={
+                <ToggleButtonGroup
+                  exclusive
+                  size="small"
+                  color="primary"
+                  value={view}
+                  onChange={(_, v: View | null) => v && setView(v)}
+                  aria-label="Cách xem kết quả"
+                >
+                  <ToggleButton value="text">Văn bản</ToggleButton>
+                  <ToggleButton value="tree">Cây</ToggleButton>
+                  <ToggleButton value="graph">Sơ đồ</ToggleButton>
+                </ToggleButtonGroup>
+            }
           >
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              color="primary"
-              value={view}
-              onChange={(_, v: View | null) => v && setView(v)}
-              aria-label="Cách xem kết quả"
-            >
-              <ToggleButton value="text">Văn bản</ToggleButton>
-              <ToggleButton value="tree">Cây</ToggleButton>
-              <ToggleButton value="graph">Sơ đồ</ToggleButton>
-            </ToggleButtonGroup>
-            <Stack direction="row" spacing={0.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-              <Button size="small" disabled={!output} onClick={() => downloadText(output, fileName, mime)}>
-                Tải về
-              </Button>
-              <Button size="small" disabled={!output} onClick={() => printText(output)}>
-                In
-              </Button>
-              <Button size="small" disabled={!input.trim() || !canShare} onClick={makeShare}>
-                Chia sẻ
-              </Button>
-              <CopyButton text={output} />
-            </Stack>
-          </Stack>
+            <Button size="small" disabled={!output} onClick={() => downloadText(output, fileName, mime)}>
+              Tải về
+            </Button>
+            <Button size="small" disabled={!output} onClick={() => printText(output)}>
+              In
+            </Button>
+            <Button size="small" disabled={!input.trim() || !canShare} onClick={makeShare}>
+              Chia sẻ
+            </Button>
+            <CopyButton text={output} />
+          </FieldHeader>
           {view === 'text' ? (
-            <Editor label={outputLabel} value={outputShown} actions={null} />
+            <Editor label={outputLabel} value={outputShown} header={null} />
           ) : (
             <Box sx={{ ...paneSx, overflow: 'hidden' }}>
               {value ? (

@@ -11,6 +11,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { Section } from '../text/ui.tsx'
 import { CalcError, evaluate, tidy } from './calc.ts'
 import { formatNumber, plainNumber } from './number.ts'
+import { MONO } from '../../theme.ts'
 
 type Key = { label: string; insert?: string; action?: 'clear' | 'back' | 'equals'; kind?: 'fn' | 'op' | 'eq' | 'danger'; aria?: string }
 
@@ -111,7 +112,7 @@ export default function CalculatorPage() {
         title="Máy tính khoa học"
         description="Gõ biểu thức bằng bàn phím hoặc bấm nút: lượng giác, logarit, luỹ thừa, căn, giai thừa, π, e."
       />
-      <Box sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.4fr) minmax(0, 1fr)' } }}>
+      <Box sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.4fr) minmax(0, 1fr)' } }}>
         <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
           <Stack spacing={1.5}>
             <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
@@ -165,7 +166,7 @@ export default function CalculatorPage() {
                   outline: 0,
                   bgcolor: 'transparent',
                   color: 'text.primary',
-                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                  fontFamily: MONO,
                   fontSize: { xs: 18, sm: 22 },
                 }}
               />
@@ -209,7 +210,7 @@ export default function CalculatorPage() {
                 variant="contained"
                 onClick={equals}
                 aria-label="Bằng"
-                sx={{ gridColumn: '1 / -1', height: { xs: 44, sm: 50 }, fontSize: 20 }}
+                sx={{ gridColumn: '1 / -1', height: { xs: 44, sm: 50 }, fontSize: '1.25rem' }}
               >
                 =
               </Button>
@@ -248,7 +249,7 @@ export default function CalculatorPage() {
                     sx={{ flexGrow: 1, minWidth: 0, justifyContent: 'flex-start', textAlign: 'left', fontWeight: 400 }}
                   >
                     <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ fontFamily: 'ui-monospace, Menlo, monospace' }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ fontFamily: MONO }}>
                         {h.expr}
                       </Typography>
                       <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>

@@ -130,7 +130,7 @@ export default function TrimPage() {
       {file && (
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2.5}>
-            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' } }}>
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' } }}>
               <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
                 <TimeField label="Điểm đầu" value={start} onChange={setStart} error={!!startError} helperText={startError} disabled={running} />
                 <Button size="small" disabled={running} onClick={() => setStart(current())}>

@@ -15,6 +15,7 @@ import DownloadIcon from '@mui/icons-material/Download'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadBlob, downloadText } from '../../lib/download.ts'
 import { FORMATS, validateBarcode } from './barcode.ts'
+import { MONO } from '../../theme.ts'
 
 export default function BarcodePage() {
   const [formatId, setFormatId] = useState(FORMATS[0].id)
@@ -91,7 +92,7 @@ export default function BarcodePage() {
         description="Tạo mã vạch Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14… — tải PNG hoặc SVG."
       />
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2.5}>
             <TextField
@@ -123,7 +124,7 @@ export default function BarcodePage() {
                 htmlInput: {
                   spellCheck: false,
                   'data-field': 'value',
-                  style: { fontFamily: 'ui-monospace, Menlo, Consolas, monospace' },
+                  style: { fontFamily: MONO },
                 },
               }}
             />

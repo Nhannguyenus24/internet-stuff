@@ -19,7 +19,7 @@ export const twoColumns = {
   alignItems: 'start',
 } as const
 
-export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+export { MONO } from '../../theme.ts'
 
 /** Văn bản dài hơn mức này không đưa vào ô soạn thảo (trình duyệt sẽ giật), chỉ hiện tóm tắt. */
 export const EDITOR_LIMIT = 1_500_000

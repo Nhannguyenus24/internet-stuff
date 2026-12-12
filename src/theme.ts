@@ -4,6 +4,19 @@ import { createTheme } from '@mui/material/styles'
  * Giao diện ưu tiên dễ nhìn: nền sáng ấm, chữ to và đậm nét, màu trầm, độ tương phản cao
  * (chữ chính ≥ 12:1, chữ phụ ≥ 7:1, màu nhấn ≥ 5.5:1 trên nền), vùng bấm tối thiểu 44px.
  */
+
+/** Font đơn cách dùng cho mọi chỗ hiện mã, số liệu thô, giá trị để chép. */
+export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+
+/**
+ * Chiều cao chung của mọi ô điều khiển — nút, ô nhập, ô chọn, nút bật/tắt — để khi đặt cạnh nhau
+ * trên một hàng chúng luôn cao bằng nhau. Dùng rem để phóng theo nút "Cỡ chữ".
+ */
+export const CONTROL = { md: '3rem', sm: '2.5rem' } as const
+
+/** Khoảng đệm bên trong của mọi khối có viền (Section, thẻ, form). */
+export const PANEL_PADDING = { xs: 2, sm: 3 } as const
+
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
@@ -36,9 +49,11 @@ export const theme = createTheme({
     fontSize: 16,
     fontFamily:
       '"Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif',
-    h4: { fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.25 },
-    h5: { fontWeight: 700, lineHeight: 1.3 },
-    h6: { fontWeight: 700, lineHeight: 1.35 },
+    // Tiêu đề trang co theo bề rộng màn hình để không chiếm 3 dòng trên điện thoại
+    h4: { fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(1.75rem, 1.35rem + 1.6vw, 2.25rem)' },
+    h5: { fontWeight: 700, lineHeight: 1.3, fontSize: '1.5rem' },
+    // Tiêu đề khối (Section)
+    h6: { fontWeight: 700, lineHeight: 1.35, fontSize: '1.25rem' },
     subtitle1: { fontWeight: 600 },
     subtitle2: { fontWeight: 700, fontSize: '1.0625rem' },
     body1: { lineHeight: 1.6 },
@@ -50,34 +65,86 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { minHeight: 44, paddingInline: 18 },
-        sizeSmall: { minHeight: 38, paddingInline: 14, fontSize: '0.9375rem' },
-        sizeLarge: { minHeight: 52, paddingInline: 26, fontSize: '1.125rem' },
+        root: { minHeight: CONTROL.md, paddingInline: 18, whiteSpace: 'nowrap', flexShrink: 0 },
+        sizeSmall: { minHeight: CONTROL.sm, paddingInline: 14, fontSize: '0.9375rem' },
+        // "large" chỉ để nhấn mạnh (chữ to, rộng hơn) — vẫn cao bằng ô nhập để đứng cùng hàng
+        sizeLarge: { minHeight: CONTROL.md, paddingInline: 28, fontSize: '1.125rem' },
         outlined: { borderWidth: 1.5 },
       },
     },
     MuiIconButton: {
       styleOverrides: {
-        root: { minWidth: 44, minHeight: 44 },
-        sizeSmall: { minWidth: 38, minHeight: 38 },
+        root: { minWidth: CONTROL.md, minHeight: CONTROL.md, flexShrink: 0 },
+        sizeSmall: { minWidth: CONTROL.sm, minHeight: CONTROL.sm },
       },
     },
     MuiToggleButton: {
       styleOverrides: {
         root: ({ theme }) => ({
-          minHeight: 46,
+          minHeight: CONTROL.md,
+          padding: '0 16px',
+          lineHeight: 1.25,
+          whiteSpace: 'nowrap',
+          flexShrink: 0,
           fontSize: '1rem',
           fontWeight: 600,
           color: theme.vars.palette.text.primary,
           borderColor: theme.vars.palette.divider,
           '&.Mui-selected': { fontWeight: 700 },
+          // nhóm nút cuộn ngang được nên viền focus phải nằm bên trong, không bị cắt
+          '&:focus-visible': { outlineOffset: -3 },
+          // Nhóm fullWidth chia đều bề rộng: nút được phép co và xuống dòng
+          '&.MuiToggleButton-fullWidth': { flexShrink: 1, minWidth: 0, whiteSpace: 'normal', paddingInline: 8 },
         }),
-        sizeSmall: { minHeight: 42, fontSize: '0.9375rem' },
+        sizeSmall: { minHeight: CONTROL.sm, padding: '0 12px', fontSize: '0.9375rem' },
+      },
+    },
+    MuiToggleButtonGroup: {
+      styleOverrides: {
+        // Màn hình hẹp: nhóm nút cuộn ngang trong khung của nó thay vì tràn ra ngoài
+        root: { maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'thin', flexShrink: 0 },
+        vertical: { overflowX: 'visible' },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
+        root: {
+          // Ô một dòng (kể cả Select) cao đúng bằng nút
+          '&:not(.MuiInputBase-multiline) .MuiOutlinedInput-input': {
+            height: CONTROL.md,
+            paddingBlock: 0,
+            boxSizing: 'border-box',
+          },
+          '&.MuiInputBase-sizeSmall:not(.MuiInputBase-multiline) .MuiOutlinedInput-input': { height: CONTROL.sm },
+          '& .MuiSelect-select.MuiOutlinedInput-input': { minHeight: 0, lineHeight: CONTROL.md },
+          '&.MuiInputBase-sizeSmall .MuiSelect-select.MuiOutlinedInput-input': { lineHeight: CONTROL.sm },
+        },
         notchedOutline: ({ theme }) => ({ borderColor: theme.vars.palette.text.disabled }),
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          // Nhãn chưa thu nhỏ nằm giữa ô theo chiều cao mới
+          '&.MuiInputLabel-outlined:not(.MuiInputLabel-shrink)': { transform: 'translate(14px, 0.68rem) scale(1)' },
+          '&.MuiInputLabel-outlined.MuiInputLabel-sizeSmall:not(.MuiInputLabel-shrink)': {
+            transform: 'translate(14px, 0.43rem) scale(1)',
+          },
+        },
+      },
+    },
+    MuiAutocomplete: {
+      styleOverrides: {
+        root: {
+          // Một lựa chọn: cao đúng bằng ô nhập thường
+          '& .MuiOutlinedInput-root, & .MuiOutlinedInput-root.MuiInputBase-sizeSmall': { paddingTop: 0, paddingBottom: 0 },
+          '& .MuiOutlinedInput-root .MuiAutocomplete-input, & .MuiOutlinedInput-root.MuiInputBase-sizeSmall .MuiAutocomplete-input': {
+            paddingBlock: 0,
+          },
+          // Nhiều lựa chọn (có chip): chừa đệm trên dưới để chip xuống dòng không đè lên nhãn
+          '& .MuiOutlinedInput-root:has(.MuiAutocomplete-tag)': { paddingTop: 8, paddingBottom: 6 },
+          '& .MuiOutlinedInput-root:has(.MuiAutocomplete-tag) .MuiAutocomplete-input': { height: `calc(${CONTROL.md} - 14px)` },
+        },
       },
     },
     MuiPaper: {
@@ -120,6 +187,7 @@ export const theme = createTheme({
       styleOverrides: (theme) => ({
         // Viền focus rõ ràng cho người dùng bàn phím
         ':focus-visible': { outline: `3px solid ${theme.vars.palette.primary.main}`, outlineOffset: 2 },
+        'pre, code, kbd, samp': { fontFamily: MONO },
       }),
     },
   },

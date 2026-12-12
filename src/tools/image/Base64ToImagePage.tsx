@@ -233,7 +233,6 @@ export default function Base64ToImagePage() {
 
             <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
               <TextField
-                size="small"
                 label="Tên file"
                 value={name}
                 onChange={(e) => setName(e.target.value)}

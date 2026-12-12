@@ -9,7 +9,9 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import type { ServerState } from './lib/api.ts'
 
-export const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+import { MONO, PANEL_PADDING } from '../../theme.ts'
+
+export { MONO }
 
 interface QueryFormProps {
   label: string
@@ -31,7 +33,7 @@ export function QueryForm(p: QueryFormProps) {
     if (!p.loading && !p.disabled) p.onSubmit()
   }
   return (
-    <Paper variant="outlined" component="form" onSubmit={submit} sx={{ p: { xs: 2, sm: 3 } }}>
+    <Paper variant="outlined" component="form" onSubmit={submit} sx={{ p: PANEL_PADDING }}>
       <Stack spacing={2}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
           <TextField
@@ -87,21 +89,7 @@ export function ServerGate({ server, children }: { server: ServerState; children
   return <>{children}</>
 }
 
-export function Section({ title, action, children }: { title?: ReactNode; action?: ReactNode; children: ReactNode }) {
-  return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, minWidth: 0 }}>
-      {(title || action) && (
-        <Stack direction="row" sx={{ mb: 1.5, alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-          <Typography variant="h6" component="h2" sx={{ fontSize: 17 }}>
-            {title}
-          </Typography>
-          {action}
-        </Stack>
-      )}
-      {children}
-    </Paper>
-  )
-}
+export { default as Section } from '../../components/Section.tsx'
 
 /** Danh sách nhãn → giá trị. */
 export function KV({ rows }: { rows: [string, ReactNode][] }) {
@@ -111,7 +99,7 @@ export function KV({ rows }: { rows: [string, ReactNode][] }) {
       sx={{
         m: 0,
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'minmax(140px, 220px) 1fr' },
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(140px, 220px) minmax(0, 1fr)' },
         columnGap: 2,
         rowGap: { xs: 0, sm: 1 },
       }}

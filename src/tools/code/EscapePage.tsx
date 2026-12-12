@@ -85,6 +85,7 @@ export default function EscapePage() {
               <ToggleButton value="unescape" sx={{ px: 2 }}>Unescape</ToggleButton>
             </ToggleButtonGroup>
             <Button
+              size="small"
               startIcon={<SwapHorizIcon />}
               disabled={!output}
               onClick={() => {

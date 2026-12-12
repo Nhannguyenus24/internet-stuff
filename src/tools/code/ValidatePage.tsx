@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography'
 import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { InputActions } from './parts.tsx'
+import FieldHeader from '../../components/FieldHeader.tsx'
 import { MONO } from './util.ts'
 import { validateCode, type Issue, type ValidateLang, type ValidationResult } from './validate.ts'
 
@@ -116,7 +117,7 @@ export default function ValidatePage() {
         </Stack>
       </Paper>
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <Box ref={boxRef} sx={{ minWidth: 0 }}>
           <CodeField
             label={`Nội dung ${lang.label}`}
@@ -131,9 +132,7 @@ export default function ValidatePage() {
         </Box>
 
         <Stack spacing={1.5} sx={{ minWidth: 0 }} aria-live="polite">
-          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, minHeight: 34, display: 'flex', alignItems: 'center' }}>
-            Kết quả
-          </Typography>
+          <FieldHeader label="Kết quả" />
           {!result && <Typography color="text.secondary">Chưa có nội dung để kiểm tra.</Typography>}
           {result && errors === 0 && (
             <Alert severity="success">
