@@ -18,20 +18,18 @@ import { Section } from '../text/ui.tsx'
 import { locale, t } from '../../i18n/index.ts'
 import { loadText, parseLines, saveText } from './lines.ts'
 import { celebrate, PARTY_COLORS, prefersReducedMotion } from './celebrate.ts'
-import { createRace, makeTracker, standings, type Race } from './race.ts'
+import { createRace, standings, type ObstacleKind, type Race } from './race.ts'
+import { RaceScene, sceneHeight, type SceneTheme } from './raceScene.ts'
 
 const STORAGE_KEY = 'random-race-names'
 const THEME_KEY = 'random-race-theme'
 const MAX_RACERS = 100
 const DEFAULT_NAMES = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khoa'].join('\n')
 
-interface Theme {
+interface Theme extends SceneTheme {
   id: string
-  emoji: string
+  icon: string
   label: string
-  lanes: [string, string]
-  /** emoji gốc quay mặt sang trái → lật lại cho chạy sang phải */
-  flip: boolean
 }
 
 // Hướng emoji khác nhau giữa các bộ font: đo trên Apple (ngựa, vịt, xe quay trái; người chạy, ốc, rùa quay phải).
@@ -39,12 +37,13 @@ interface Theme {
 const IS_APPLE = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
 
 const THEMES: Theme[] = [
-  { id: 'horse', emoji: '🏇', label: t('Đua ngựa'), lanes: ['#cfe8c4', '#bddfae'], flip: true },
-  { id: 'duck', emoji: '🦆', label: t('Đua vịt'), lanes: ['#bfe4f8', '#a6d7f2'], flip: true },
-  { id: 'car', emoji: '🏎️', label: t('Đua xe'), lanes: ['#dcdce2', '#cdcdd6'], flip: true },
-  { id: 'runner', emoji: '🏃', label: t('Chạy bộ'), lanes: ['#f6cfae', '#f0bf96'], flip: !IS_APPLE },
-  { id: 'snail', emoji: '🐌', label: t('Đua ốc sên'), lanes: ['#e5f3d3', '#d6ebbd'], flip: false },
-  { id: 'turtle', emoji: '🐢', label: t('Đua rùa'), lanes: ['#f4e4c1', '#ecd6a6'], flip: false },
+  { id: 'capybara', kind: 'capybara', icon: '🦫', label: t('Đua capybara') },
+  { id: 'horse', kind: 'emoji', emoji: '🏇', icon: '🏇', label: t('Đua ngựa'), flip: true },
+  { id: 'duck', kind: 'emoji', emoji: '🦆', icon: '🦆', label: t('Đua vịt'), flip: true },
+  { id: 'car', kind: 'emoji', emoji: '🏎️', icon: '🏎️', label: t('Đua xe'), flip: true },
+  { id: 'runner', kind: 'emoji', emoji: '🏃', icon: '🏃', label: t('Chạy bộ'), flip: !IS_APPLE },
+  { id: 'snail', kind: 'emoji', emoji: '🐌', icon: '🐌', label: t('Đua ốc sên'), flip: false },
+  { id: 'turtle', kind: 'emoji', emoji: '🐢', icon: '🐢', label: t('Đua rùa'), flip: false },
 ]
 
 const DURATIONS = [10, 20, 40]
@@ -52,11 +51,13 @@ const MEDALS = ['🥇', '🥈', '🥉']
 
 type Phase = 'idle' | 'countdown' | 'running' | 'done'
 
-const gallop = keyframes`
-  0%, 100% { transform: translateY(0) rotate(0); }
-  25% { transform: translateY(-3px) rotate(-4deg); }
-  75% { transform: translateY(1px) rotate(3deg); }
-`
+const EVENT_TEXT: Record<ObstacleKind, (name: string) => string> = {
+  rock: (name) => `💥 ${t('{name} húc phải tảng đá, choáng váng!', { name })}`,
+  puddle: (name) => `💦 ${t('{name} lội qua vũng nước!', { name })}`,
+  orange: (name) => `🍊 ${t('{name} dừng lại ăn quýt!', { name })}`,
+  onsen: (name) => `♨️ ${t('{name} ghé ngâm suối nước nóng!', { name })}`,
+}
+
 const zoom = keyframes`
   0% { transform: scale(2.2); opacity: 0; }
   30% { transform: scale(1); opacity: 1; }
@@ -67,22 +68,16 @@ const rise = keyframes`
   to { transform: scaleY(1); }
 `
 
-const laneHeight = (n: number) => (n <= 8 ? 54 : n <= 20 ? 42 : n <= 40 ? 32 : 26)
-const fmtSec = (ms: number) =>
-  (ms / 1000).toLocaleString(locale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+const fmtSec = (ms: number) => (ms / 1000).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 export default function RacePage() {
   const [text, setText] = useState(() => loadText(STORAGE_KEY, DEFAULT_NAMES))
-  const [themeId, setThemeId] = useState(() => loadText(THEME_KEY, 'horse'))
+  const [themeId, setThemeId] = useState(() => loadText(THEME_KEY, 'capybara'))
   const [duration, setDuration] = useState(20)
   const [phase, setPhase] = useState<Phase>('idle')
   const [race, setRace] = useState<Race | null>(null)
   const [count, setCount] = useState(3)
   const [board, setBoard] = useState<number[]>([])
-  const [finished, setFinished] = useState(0)
   const [comment, setComment] = useState('')
 
   useEffect(() => saveText(STORAGE_KEY, text), [text])
@@ -93,39 +88,29 @@ export default function RacePage() {
   const tooMany = names.length > MAX_RACERS
   const canStart = names.length >= 2 && !tooMany && (phase === 'idle' || phase === 'done')
 
-  // Tham chiếu tới từng tay đua để di chuyển trực tiếp mỗi khung hình (không render lại React 60 lần/giây)
-  const sprites = useRef<(HTMLDivElement | null)[]>([])
-  const trackRef = useRef<HTMLDivElement | null>(null)
-  const trackWidth = useRef(0)
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const wrapRef = useRef<HTMLDivElement | null>(null)
+  const scene = useRef<RaceScene | null>(null)
   const raf = useRef(0)
   const timers = useRef<number[]>([])
-  const skipTo = useRef<number | null>(null)
+  const skipTo = useRef(false)
   const arenaRef = useRef<HTMLDivElement | null>(null)
   const resultRef = useRef<HTMLDivElement | null>(null)
+  /** Thời điểm đang hiển thị trên đường đua (ms kể từ xuất phát) */
+  const clock = useRef(0)
+  const phaseRef = useRef<Phase>('idle')
+  useEffect(() => {
+    phaseRef.current = phase
+  }, [phase])
 
   /** Cuộn tới một khu vực (sau khi React vẽ xong), mượt nếu người dùng không tắt chuyển động. */
   const scrollTo = (ref: { current: HTMLElement | null }, block: ScrollLogicalPosition) =>
     timers.current.push(
       window.setTimeout(
-        () =>
-          ref.current?.scrollIntoView({
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-            block,
-          }),
+        () => ref.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block }),
         60,
       ),
     )
-
-  useEffect(() => {
-    const el = trackRef.current
-    if (!el) return
-    const ro = new ResizeObserver(() => {
-      trackWidth.current = el.clientWidth
-    })
-    ro.observe(el)
-    trackWidth.current = el.clientWidth
-    return () => ro.disconnect()
-  }, [race])
 
   const clearAll = () => {
     cancelAnimationFrame(raf.current)
@@ -134,69 +119,109 @@ export default function RacePage() {
   }
   useEffect(() => clearAll, [])
 
-  const spriteSize = race ? Math.round(laneHeight(race.racers.length) * 0.78) : 40
-
-  const place = (progress: readonly number[]) => {
-    const travel = Math.max(0, trackWidth.current - spriteSize - 14)
-    progress.forEach((p, i) => {
-      const el = sprites.current[i]
-      if (el) el.style.transform = `translateX(${(p * travel).toFixed(1)}px)`
-    })
+  const badgeFor = (r: Race) => (i: number) => {
+    const ms = clock.current
+    const racer = r.racers[i]
+    if (phaseRef.current === 'idle' || phaseRef.current === 'countdown') return null
+    if (ms >= racer.finishMs) return racer.rank <= 3 ? MEDALS[racer.rank - 1] : `#${racer.rank}`
+    return null
   }
 
-  const run = (r: Race) => {
-    const track = makeTracker(r)
-    const t0 = performance.now()
-    let lastBoard = 0
+  // Tạo cảnh vẽ cho mỗi cuộc đua mới, vẽ lại khi đổi kích thước
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const wrap = wrapRef.current
+    if (!race || !canvas || !wrap) return
+    const sc = new RaceScene(canvas, race, theme, prefersReducedMotion())
+    scene.current = sc
+    const draw = () => sc.render(clock.current, { rankBadge: badgeFor(race), showNames: true })
+    const ro = new ResizeObserver(() => {
+      sc.resize(wrap.clientWidth)
+      if (phaseRef.current !== 'running' && phaseRef.current !== 'countdown') draw()
+    })
+    ro.observe(wrap)
+    sc.resize(wrap.clientWidth)
+    draw()
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [race])
+
+  /** Vòng vẽ: chạy suốt lúc đếm ngược (mây trôi) và lúc đua */
+  const loop = (r: Race, startAt: number | null) => {
     let leader = -1
-    let done = 0
-    skipTo.current = null
+    let lastBoard = 0
+    let lastComment = 0
+    let announcedWinner = false
+    const seen = new Set<string>()
     const step = (now: number) => {
-      if (skipTo.current !== null) {
-        skipTo.current = null
-        // nhảy tới cuối: dịch mốc thời gian để mọi người về đích
-        const ms = r.durationMs + 1
-        const p = track(ms)
-        place(p)
-        finish(r, p, ms)
+      const sc = scene.current
+      if (!sc) return
+      if (startAt === null) {
+        // đếm ngược: đứng ở vạch xuất phát
+        clock.current = 0
+        sc.render(0, { rankBadge: () => null, showNames: true })
+        if (phaseRef.current === 'countdown') raf.current = requestAnimationFrame(step)
         return
       }
-      const ms = now - t0
-      const p = track(ms)
-      place(p)
-      const nowDone = r.racers.filter((x) => ms >= x.finishMs).length
-      if (nowDone !== done) {
-        if (done === 0 && nowDone > 0) {
-          const first = r.racers.find((x) => x.rank === 1)!
+      if (skipTo.current) {
+        skipTo.current = false
+        clock.current = r.durationMs + 1
+        sc.render(clock.current, { rankBadge: badgeFor(r), showNames: true })
+        finish(r)
+        return
+      }
+      const ms = now - startAt
+      clock.current = ms
+      const progress = sc.render(ms, { rankBadge: badgeFor(r), showNames: true }) ?? []
+
+      // bình luận: người về nhất > sự kiện chướng ngại > đổi người dẫn đầu
+      if (!announcedWinner) {
+        const first = r.racers.find((x) => x.rank === 1)!
+        if (ms >= first.finishMs) {
+          announcedWinner = true
           setComment(`🏁 ${t('{name} về nhất!', { name: first.name })}`)
+          lastComment = now
+        } else if (now - lastComment > 900) {
+          const ev = r.racers
+            .flatMap((x) => x.obstacles.map((ob) => ({ x, ob })))
+            .filter(({ ob }) => ms >= ob.startMs && ms < ob.startMs + 400 && !seen.has(`${ob.startMs}-${ob.x}`))
+            .sort((a, b) => a.x.rank - b.x.rank)[0]
+          if (ev) {
+            seen.add(`${ev.ob.startMs}-${ev.ob.x}`)
+            setComment(EVENT_TEXT[ev.ob.kind](ev.x.name))
+            lastComment = now
+          }
         }
-        done = nowDone
-        setFinished(nowDone)
       }
       if (now - lastBoard > 150) {
         lastBoard = now
-        const s = standings(r, p, ms)
+        const s = standings(r, progress, ms)
         setBoard(s)
-        if (done === 0 && s[0] !== leader) {
+        if (!announcedWinner && s[0] !== leader) {
           leader = s[0]
-          if (ms > 600) setComment(`🔥 ${t('{name} đang dẫn đầu!', { name: r.racers[leader].name })}`)
+          if (ms > 600 && now - lastComment > 1500) {
+            setComment(`🔥 ${t('{name} đang dẫn đầu!', { name: r.racers[leader].name })}`)
+            lastComment = now
+          }
         }
       }
-      if (ms >= r.durationMs + 250) finish(r, p, ms)
+      if (ms >= r.durationMs + 300) finish(r)
       else raf.current = requestAnimationFrame(step)
     }
     raf.current = requestAnimationFrame(step)
   }
 
-  const finish = (r: Race, p: readonly number[], ms: number) => {
-    setBoard(standings(r, p, ms))
-    setFinished(r.racers.length)
+  const finish = (r: Race) => {
+    const final = [...r.racers].sort((a, b) => a.rank - b.rank).map((x) => x.index)
+    setBoard(final)
+    phaseRef.current = 'done'
     setPhase('done')
     setComment(t('Cuộc đua kết thúc!'))
+    scene.current?.render(Math.max(clock.current, r.durationMs + 1), { rankBadge: badgeFor(r), showNames: true })
     const winner = r.racers.find((x) => x.rank === 1)!
     celebrate({ colors: [PARTY_COLORS[winner.index % PARTY_COLORS.length]] })
     // để người xem thấy cảnh về đích một chút rồi mới cuộn xuống bục trao giải
-    timers.current.push(window.setTimeout(() => scrollTo(resultRef, 'start'), 1200))
+    timers.current.push(window.setTimeout(() => scrollTo(resultRef, 'start'), 1400))
   }
 
   const start = () => {
@@ -204,61 +229,45 @@ export default function RacePage() {
     clearAll()
     const reduce = prefersReducedMotion()
     const r = createRace(names, (reduce ? Math.min(duration, 5) : duration) * 1000)
-    sprites.current = []
+    clock.current = 0
+    skipTo.current = false
     setRace(r)
     setBoard(r.racers.map((_, i) => i))
-    setFinished(0)
     scrollTo(arenaRef, r.racers.length <= 12 ? 'center' : 'start')
-    if (reduce) {
+    const go = () => {
+      phaseRef.current = 'running'
       setPhase('running')
-      setComment('')
-      timers.current.push(window.setTimeout(() => run(r), 50))
+      setComment(t('Xuất phát!'))
+      loop(r, performance.now())
+    }
+    if (reduce) {
+      timers.current.push(window.setTimeout(go, 100))
+      setPhase('running')
       return
     }
+    phaseRef.current = 'countdown'
     setPhase('countdown')
     setCount(3)
     setComment(t('Các tay đua vào vị trí…'))
+    timers.current.push(window.setTimeout(() => loop(r, null), 80))
     ;[2, 1].forEach((n, k) => timers.current.push(window.setTimeout(() => setCount(n), 800 * (k + 1))))
-    timers.current.push(
-      window.setTimeout(() => {
-        setCount(0)
-        setPhase('running')
-        setComment(t('Xuất phát!'))
-        run(r)
-      }, 2400),
-    )
+    timers.current.push(window.setTimeout(go, 2400))
   }
-
-  // vị trí ban đầu khi đổi cuộc đua
-  useEffect(() => {
-    if (race && phase !== 'running' && phase !== 'done') place(race.racers.map(() => 0))
-  })
 
   const ranking = race ? [...race.racers].sort((a, b) => a.rank - b.rank) : []
   const winnerMs = ranking[0]?.finishMs ?? 0
   const copyText = ranking.map((r) => `${r.rank}. ${r.name} — ${fmtSec(r.finishMs)} s`).join('\n')
-  const rankOf = (i: number) => (race && phase === 'done' ? race.racers[i].rank : board.indexOf(i) + 1)
-  const n = race?.racers.length ?? 0
-  const laneH = laneHeight(n)
   const running = phase === 'countdown' || phase === 'running'
 
   return (
     <Stack spacing={3}>
       <ToolHeader
         title={t('Đua ngẫu nhiên')}
-        description={t(
-          'Nhập danh sách tên, cho cả nhóm chạy đua rồi xem bảng xếp hạng — vui cho bốc thăm, chia thứ tự, mini game.',
-        )}
-        note={t(
-          'Kết quả được bốc ngẫu nhiên công bằng ngay khi xuất phát (dùng bộ sinh số ngẫu nhiên an toàn của trình duyệt), mọi người có cơ hội về nhất như nhau. Danh sách chỉ lưu trên máy này.',
-        )}
+        description={t('Nhập danh sách tên, cho cả nhóm chạy đua rồi xem bảng xếp hạng — vui cho bốc thăm, chia thứ tự, mini game.')}
+        note={t('Kết quả được bốc ngẫu nhiên công bằng ngay khi xuất phát (dùng bộ sinh số ngẫu nhiên an toàn của trình duyệt), mọi người có cơ hội về nhất như nhau. Danh sách chỉ lưu trên máy này.')}
       />
 
-      <Section
-        title={t('Danh sách tay đua ({count})', {
-          count: names.length.toLocaleString(locale()),
-        })}
-      >
+      <Section title={t('Danh sách tay đua ({count})', { count: names.length.toLocaleString(locale()) })}>
         <Stack spacing={2}>
           <TextField
             multiline
@@ -285,12 +294,12 @@ export default function RacePage() {
               value={theme.id}
               disabled={running}
               onChange={(e) => setThemeId(e.target.value)}
-              sx={{ minWidth: 200 }}
+              sx={{ minWidth: 220 }}
             >
               {THEMES.map((th) => (
                 <MenuItem key={th.id} value={th.id}>
                   <Box component="span" sx={{ mr: 1, fontSize: '1.25rem' }}>
-                    {th.emoji}
+                    {th.icon}
                   </Box>
                   {th.label}
                 </MenuItem>
@@ -320,11 +329,14 @@ export default function RacePage() {
               {phase === 'done' ? t('Đua lại') : t('Bắt đầu đua')}
             </Button>
             {phase === 'running' && (
-              <Button startIcon={<SkipNextIcon />} onClick={() => (skipTo.current = 1)}>
+              <Button startIcon={<SkipNextIcon />} onClick={() => (skipTo.current = true)}>
                 {t('Xem kết quả ngay')}
               </Button>
             )}
           </Stack>
+          <Typography color="text.secondary">
+            {t('Trên đường có chướng ngại: tảng đá (choáng một lúc), vũng nước, quả quýt và suối nước nóng — ai cũng có thể bị vướng!')}
+          </Typography>
           {names.length < 2 && <Typography color="text.secondary">{t('Cần ít nhất 2 tay đua.')}</Typography>}
         </Stack>
       </Section>
@@ -335,149 +347,26 @@ export default function RacePage() {
             <Typography
               role="status"
               aria-live="polite"
-              sx={{
-                fontSize: '1.25rem',
-                fontWeight: 800,
-                minHeight: '1.9rem',
-                mb: 1,
-                overflowWrap: 'anywhere',
-              }}
+              sx={{ fontSize: '1.25rem', fontWeight: 800, minHeight: '1.9rem', mb: 1, overflowWrap: 'anywhere' }}
             >
               {comment}
             </Typography>
             <Box
+              ref={wrapRef}
               sx={{
                 position: 'relative',
                 borderRadius: 2,
                 overflow: 'hidden',
                 border: '3px solid',
                 borderColor: 'divider',
-                color: '#1d232b',
+                minHeight: sceneHeight(race.racers.length),
               }}
             >
-              {race.racers.map((r, i) => {
-                const done = phase === 'done' || (finished > 0 && r.rank <= finished)
-                const pos = rankOf(i)
-                return (
-                  <Box
-                    key={i}
-                    sx={{
-                      position: 'relative',
-                      height: laneH,
-                      bgcolor: theme.lanes[i % 2],
-                      borderBottom: '2px dashed rgba(255,255,255,0.7)',
-                      '&:last-of-type': { borderBottom: 'none' },
-                    }}
-                  >
-                    {/* tên tay đua mờ ở nền làn */}
-                    <Typography
-                      sx={{
-                        position: 'absolute',
-                        left: 8,
-                        right: 70,
-                        top: 0,
-                        lineHeight: `${laneH}px`,
-                        fontSize: laneH > 36 ? '1rem' : '0.8125rem',
-                        fontWeight: 700,
-                        opacity: 0.45,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        pointerEvents: 'none',
-                        textAlign: 'right',
-                      }}
-                    >
-                      {r.name}
-                    </Typography>
-                    {/* vạch đích kẻ ô cờ */}
-                    <Box
-                      aria-hidden
-                      sx={{
-                        position: 'absolute',
-                        right: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: 14,
-                        background: 'repeating-conic-gradient(#222 0% 25%, #fff 0% 50%) 0 0 / 7px 7px',
-                      }}
-                    />
-                    <Box
-                      ref={(el: HTMLDivElement | null) => {
-                        sprites.current[i] = el
-                      }}
-                      sx={{
-                        position: 'absolute',
-                        left: 0,
-                        top: 0,
-                        height: laneH,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        willChange: 'transform',
-                      }}
-                    >
-                      <Box
-                        component="span"
-                        aria-hidden
-                        sx={{
-                          display: 'inline-block',
-                          fontSize: spriteSize * 0.82,
-                          lineHeight: 1,
-                          transform: theme.flip ? 'scaleX(-1)' : undefined,
-                        }}
-                      >
-                        <Box
-                          component="span"
-                          sx={{
-                            display: 'inline-block',
-                            animation:
-                              phase === 'running' && !done
-                                ? `${gallop} ${0.28 + (i % 4) * 0.04}s linear infinite`
-                                : 'none',
-                            '@media (prefers-reduced-motion: reduce)': {
-                              animation: 'none',
-                            },
-                          }}
-                        >
-                          {theme.emoji}
-                        </Box>
-                      </Box>
-                    </Box>
-                    {/* số thứ tự / huy chương ở cuối làn */}
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        right: 20,
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        minWidth: laneH > 36 ? 40 : 30,
-                        textAlign: 'center',
-                        px: 0.75,
-                        borderRadius: 5,
-                        fontWeight: 900,
-                        fontSize: laneH > 36 ? '1rem' : '0.75rem',
-                        bgcolor: done ? '#fff' : 'rgba(255,255,255,0.55)',
-                        boxShadow: done ? '0 1px 4px rgba(0,0,0,0.2)' : 'none',
-                        opacity: phase === 'idle' || phase === 'countdown' ? 0 : 1,
-                      }}
-                    >
-                      {done && race.racers[i].rank <= 3
-                        ? MEDALS[race.racers[i].rank - 1]
-                        : `#${done ? race.racers[i].rank : pos}`}
-                    </Box>
-                  </Box>
-                )
-              })}
-              <Box
-                ref={trackRef}
-                aria-hidden
-                sx={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  height: 0,
-                }}
+              <canvas
+                ref={canvasRef}
+                role="img"
+                aria-label={t('Đường đua với {count} tay đua', { count: race.racers.length })}
+                style={{ display: 'block' }}
               />
               {phase === 'countdown' && (
                 <Box
@@ -487,7 +376,7 @@ export default function RacePage() {
                     inset: 0,
                     display: 'grid',
                     placeItems: 'center',
-                    bgcolor: 'rgba(0,0,0,0.25)',
+                    bgcolor: 'rgba(0,0,0,0.2)',
                   }}
                 >
                   <Typography

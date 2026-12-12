@@ -3391,5 +3391,12 @@
  "Đua vịt": "Course de canards",
  "Đua xe": "Course de voitures",
  "Đua ốc sên": "Course d'escargots",
- "Đường đua": "Piste"
+ "Đường đua": "Piste",
+ "Trên đường có chướng ngại: tảng đá (choáng một lúc), vũng nước, quả quýt và suối nước nóng — ai cũng có thể bị vướng!": "La piste a des obstacles : rochers (un instant d'étourdissement), flaques, oranges et sources chaudes — tout le monde peut être retardé !",
+ "{name} dừng lại ăn quýt!": "{name} s'arrête pour manger une orange !",
+ "{name} ghé ngâm suối nước nóng!": "{name} fait une pause dans la source chaude !",
+ "{name} húc phải tảng đá, choáng váng!": "{name} percute un rocher et voit des étoiles !",
+ "{name} lội qua vũng nước!": "{name} traverse une flaque !",
+ "Đua capybara": "Course de capybaras",
+ "Đường đua với {count} tay đua": "Piste avec {count} concurrents"
 }

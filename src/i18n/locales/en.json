@@ -3391,5 +3391,12 @@
  "Đua vịt": "Duck race",
  "Đua xe": "Car race",
  "Đua ốc sên": "Snail race",
- "Đường đua": "Race track"
+ "Đường đua": "Race track",
+ "Trên đường có chướng ngại: tảng đá (choáng một lúc), vũng nước, quả quýt và suối nước nóng — ai cũng có thể bị vướng!": "The track has obstacles: rocks (a moment of dizziness), puddles, oranges and hot springs — anyone can get held up!",
+ "{name} dừng lại ăn quýt!": "{name} stops to eat an orange!",
+ "{name} ghé ngâm suối nước nóng!": "{name} stops for a soak in the hot spring!",
+ "{name} húc phải tảng đá, choáng váng!": "{name} bumps into a rock and sees stars!",
+ "{name} lội qua vũng nước!": "{name} wades through a puddle!",
+ "Đua capybara": "Capybara race",
+ "Đường đua với {count} tay đua": "Race track with {count} racers"
 }

@@ -3391,5 +3391,12 @@
  "Đua vịt": "Carrera de patos",
  "Đua xe": "Carrera de coches",
  "Đua ốc sên": "Carrera de caracoles",
- "Đường đua": "Pista"
+ "Đường đua": "Pista",
+ "Trên đường có chướng ngại: tảng đá (choáng một lúc), vũng nước, quả quýt và suối nước nóng — ai cũng có thể bị vướng!": "La pista tiene obstáculos: rocas (un momento de mareo), charcos, naranjas y aguas termales. ¡Cualquiera puede quedarse atrás!",
+ "{name} dừng lại ăn quýt!": "¡{name} se para a comer una naranja!",
+ "{name} ghé ngâm suối nước nóng!": "¡{name} se da un baño en las aguas termales!",
+ "{name} húc phải tảng đá, choáng váng!": "¡{name} choca con una roca y queda mareado!",
+ "{name} lội qua vũng nước!": "¡{name} cruza un charco!",
+ "Đua capybara": "Carrera de capibaras",
+ "Đường đua với {count} tay đua": "Pista con {count} corredores"
 }

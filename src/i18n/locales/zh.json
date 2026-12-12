@@ -3391,5 +3391,12 @@
  "Đua vịt": "鸭子赛跑",
  "Đua xe": "赛车",
  "Đua ốc sên": "蜗牛赛跑",
- "Đường đua": "赛道"
+ "Đường đua": "赛道",
+ "Trên đường có chướng ngại: tảng đá (choáng một lúc), vũng nước, quả quýt và suối nước nóng — ai cũng có thể bị vướng!": "赛道上有障碍：石头（晕一会儿）、水坑、橘子和温泉 — 谁都可能被耽搁！",
+ "{name} dừng lại ăn quýt!": "{name} 停下来吃橘子！",
+ "{name} ghé ngâm suối nước nóng!": "{name} 跑去泡温泉了！",
+ "{name} húc phải tảng đá, choáng váng!": "{name} 撞上石头，头晕眼花！",
+ "{name} lội qua vũng nước!": "{name} 蹚过水坑！",
+ "Đua capybara": "水豚赛跑",
+ "Đường đua với {count} tay đua": "有 {count} 名选手的赛道"
 }

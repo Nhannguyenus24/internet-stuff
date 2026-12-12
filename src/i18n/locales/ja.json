@@ -3391,5 +3391,12 @@
  "Đua vịt": "アヒルのレース",
  "Đua xe": "カーレース",
  "Đua ốc sên": "カタツムリのレース",
- "Đường đua": "レースコース"
+ "Đường đua": "レースコース",
+ "Trên đường có chướng ngại: tảng đá (choáng một lúc), vũng nước, quả quýt và suối nước nóng — ai cũng có thể bị vướng!": "コースには障害物があります：岩（少しフラフラ）、水たまり、みかん、温泉 — 誰でも足止めされるかも！",
+ "{name} dừng lại ăn quýt!": "{name}がみかんを食べるために止まった！",
+ "{name} ghé ngâm suối nước nóng!": "{name}が温泉でひと休み！",
+ "{name} húc phải tảng đá, choáng váng!": "{name}が岩にぶつかってフラフラ！",
+ "{name} lội qua vũng nước!": "{name}が水たまりをジャブジャブ！",
+ "Đua capybara": "カピバラレース",
+ "Đường đua với {count} tay đua": "{count}人が走るレースコース"
 }
