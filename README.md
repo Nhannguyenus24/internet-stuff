@@ -4,7 +4,7 @@
 
 # Internet Stuff
 
-**117 everyday tools in one web app — and almost all of them never leave your browser.**
+**118 everyday tools in one web app — and almost all of them never leave your browser.**
 
 Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
 check an SSL certificate, build a cron expression. No uploads, no accounts, no ads.
@@ -39,7 +39,7 @@ your JWTs stay where they are.
 | 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
 | 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
 | 🔐 **Encode / decode** (9) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator |
-| ✍️ **Text** (7) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff |
+| ✍️ **Text** (8) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · Typing speed test |
 | 🕒 **Date & time** (4) | Unix timestamp · Timezone converter · Date calculator · Age calculator |
 | 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
 | 🎨 **Color** (4) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker |

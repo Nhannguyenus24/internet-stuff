@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import FindReplaceIcon from '@mui/icons-material/FindReplace'
+import KeyboardIcon from '@mui/icons-material/Keyboard'
 import DifferenceIcon from '@mui/icons-material/Difference'
 import NotesIcon from '@mui/icons-material/Notes'
 import PinIcon from '@mui/icons-material/Pin'
@@ -80,5 +81,14 @@ export const tools: ToolDef[] = [
     keywords: ['diff checker', 'text diff', 'compare text', 'diff', 'so sanh van ban', 'so sanh hai van ban', 'tim khac biet'],
     component: lazy(() => import('./TextDiffPage.tsx')),
   },
-
+  {
+    id: 'typing-test',
+    path: '/text/typing-test',
+    name: t('Kiểm tra tốc độ gõ phím'),
+    description: t('Đo WPM và độ chính xác, 15–120 giây, có đề tiếng Việt.'),
+    category: 'Văn bản',
+    icon: <KeyboardIcon />,
+    keywords: ['typing test', 'typing speed', 'wpm', 'toc do go phim', 'luyen go phim', 'go 10 ngon', 'keyboard speed'],
+    component: lazy(() => import('./TypingTestPage.tsx')),
+  },
 ]
