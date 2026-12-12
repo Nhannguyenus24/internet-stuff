@@ -15,6 +15,7 @@ import { downloadText } from '../../lib/download.ts'
 import { jumpTo, MONO, twoColumns } from './helpers.ts'
 import { parseValue } from './lib.ts'
 import { ErrorAlert, OpenFileButton } from './parts.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 
 const SAMPLE = `{
   "store": {
@@ -28,14 +29,14 @@ const SAMPLE = `{
 }`
 
 const EXAMPLES: { path: string; label: string }[] = [
-  { path: '$.store.book[*].title', label: 'Tên mọi cuốn sách' },
-  { path: '$..author', label: 'Mọi tác giả (tìm ở mọi cấp)' },
-  { path: '$.store.book[0]', label: 'Cuốn đầu tiên' },
-  { path: '$.store.book[-1:]', label: 'Cuốn cuối cùng' },
-  { path: '$.store.book[?(@.price < 100000)]', label: 'Sách giá dưới 100.000' },
-  { path: '$.store.book[?(@.isbn)]', label: 'Sách có mã ISBN' },
-  { path: '$..price', label: 'Mọi mức giá' },
-  { path: '$.store.*', label: 'Mọi thứ trong cửa hàng' },
+  { path: '$.store.book[*].title', label: t('Tên mọi cuốn sách') },
+  { path: '$..author', label: t('Mọi tác giả (tìm ở mọi cấp)') },
+  { path: '$.store.book[0]', label: t('Cuốn đầu tiên') },
+  { path: '$.store.book[-1:]', label: t('Cuốn cuối cùng') },
+  { path: '$.store.book[?(@.price < 100000)]', label: t('Sách giá dưới 100.000') },
+  { path: '$.store.book[?(@.isbn)]', label: t('Sách có mã ISBN') },
+  { path: '$..price', label: t('Mọi mức giá') },
+  { path: '$.store.*', label: t('Mọi thứ trong cửa hàng') },
 ]
 
 type ResultType = 'value' | 'path'
@@ -72,18 +73,18 @@ export default function JsonQueryPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="JSON Filter / Query"
-        description="Lọc và trích dữ liệu từ JSON bằng biểu thức JSONPath — ví dụ lấy mọi tên, hoặc những phần tử thoả điều kiện."
+        title={t('JSON Filter / Query')}
+        description={t('Lọc và trích dữ liệu từ JSON bằng biểu thức JSONPath — ví dụ lấy mọi tên, hoặc những phần tử thoả điều kiện.')}
       />
       <Stack spacing={1.5}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'flex-start' } }}>
           <TextField
             fullWidth
-            label="Biểu thức JSONPath"
+            label={t('Biểu thức JSONPath')}
             value={path}
             onChange={(e) => setPath(e.target.value)}
             error={result?.ok === false}
-            helperText={result?.ok === false ? `Biểu thức không hợp lệ: ${result.message}` : undefined}
+            helperText={result?.ok === false ? t('Biểu thức không hợp lệ: {message}', { message: result.message }) : undefined}
             slotProps={{ htmlInput: { spellCheck: false, style: { fontFamily: MONO } } }}
           />
           <ToggleButtonGroup
@@ -91,11 +92,11 @@ export default function JsonQueryPage() {
             color="primary"
             value={resultType}
             onChange={(_, v: ResultType | null) => v && setResultType(v)}
-            aria-label="Kiểu kết quả"
+            aria-label={t('Kiểu kết quả')}
             sx={{ flexShrink: 0 }}
           >
-            <ToggleButton value="value">Giá trị</ToggleButton>
-            <ToggleButton value="path">Đường dẫn</ToggleButton>
+            <ToggleButton value="value">{t('Giá trị@@plural')}</ToggleButton>
+            <ToggleButton value="path">{t('Đường dẫn@@plural')}</ToggleButton>
           </ToggleButtonGroup>
         </Stack>
         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
@@ -113,14 +114,16 @@ export default function JsonQueryPage() {
           ))}
         </Stack>
         <Typography variant="body2" color="text.secondary">
-          Các ví dụ viết cho dữ liệu mẫu. Cú pháp: <code>$</code> gốc, <code>.khoá</code>, <code>[n]</code>, <code>[*]</code> mọi phần tử,{' '}
-          <code>..</code> tìm ở mọi cấp, <code>[?(@.khoá &gt; 1)]</code> lọc theo điều kiện.
+          {tRich(
+            'Các ví dụ viết cho dữ liệu mẫu. Cú pháp: <code>$</code> gốc, <code>.khoá</code>, <code>[n]</code>, <code>[*]</code> mọi phần tử, <code>..</code> tìm ở mọi cấp, <code>[?(@.khoá > 1)]</code> lọc theo điều kiện.',
+            { code: (c) => <code>{c}</code> },
+          )}
         </Typography>
       </Stack>
       <Box sx={twoColumns}>
         <Box ref={wrap}>
           <CodeField
-            label="JSON đầu vào"
+            label={t('JSON đầu vào')}
             value={input}
             onChange={setInput}
             placeholder='{"a": [1, 2, 3]}'
@@ -131,7 +134,7 @@ export default function JsonQueryPage() {
             actions={
               <>
                 <Button size="small" onClick={() => setInput(SAMPLE)}>
-                  Dán mẫu
+                  {t('Dán mẫu')}
                 </Button>
                 <OpenFileButton accept=".json,.txt,application/json,text/plain" onText={setInput} />
               </>
@@ -139,14 +142,14 @@ export default function JsonQueryPage() {
           />
         </Box>
         <CodeField
-          label={result?.ok ? `Kết quả — ${result.list.length} mục khớp` : 'Kết quả'}
+          label={result?.ok ? t('Kết quả — {count} mục khớp', { count: result.list.length }) : t('Kết quả')}
           value={output}
           minRows={14}
           maxRows={24}
           noWrap
           actions={
             <Button size="small" disabled={!output} onClick={() => downloadText(output, 'query-result.json', 'application/json')}>
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />
@@ -154,7 +157,7 @@ export default function JsonQueryPage() {
       {parsed?.ok === false && (
         <ErrorAlert text={text} error={parsed.error} onJump={() => jumpTo(wrap, parsed.error.offset)} />
       )}
-      {result?.ok && result.list.length === 0 && <Alert severity="info">Không có mục nào khớp với biểu thức này.</Alert>}
+      {result?.ok && result.list.length === 0 && <Alert severity="info">{t('Không có mục nào khớp với biểu thức này.')}</Alert>}
     </Stack>
   )
 }

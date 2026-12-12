@@ -4,6 +4,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import type { OutputFormat } from '../image-convert/convert.ts'
+import { t, tRich } from '../../i18n/index.ts'
 
 interface FormatQualityProps {
   formats: OutputFormat[]
@@ -23,7 +24,7 @@ export function FormatQuality({
   quality,
   onQuality,
   disabled,
-  label = 'Định dạng xuất',
+  label = t('Định dạng xuất'),
 }: FormatQualityProps) {
   const format = formats.find((f) => f.id === formatId) ?? formats[0]
   return (
@@ -50,7 +51,7 @@ export function FormatQuality({
       {format?.lossy && (
         <Box sx={{ mt: 2 }}>
           <Typography variant="body2" id={`quality-${label}`}>
-            Chất lượng: <b>{quality}%</b>
+            {tRich('Chất lượng: <b>{quality}%</b>', { b: (c) => <b>{c}</b>, quality })}
           </Typography>
           <Slider
             aria-labelledby={`quality-${label}`}

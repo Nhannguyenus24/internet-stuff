@@ -1,6 +1,7 @@
 import { FFmpeg, FFFSType } from '@ffmpeg/ffmpeg'
 import coreURL from '@ffmpeg/core?url'
 import wasmURL from '@ffmpeg/core/wasm?url'
+import { t } from '../../i18n/index.ts'
 
 /** Thông tin đọc được từ file nguồn (ffmpeg -i). */
 export interface MediaInfo {
@@ -49,7 +50,7 @@ export interface JobCallbacks {
 
 export class CancelledError extends Error {
   constructor() {
-    super('Đã huỷ')
+    super(t('Đã huỷ'))
   }
 }
 
@@ -119,21 +120,21 @@ function parseInfo(lines: string[]): MediaInfo {
 function friendly(log: string[]): string {
   const text = log.join('\n')
   if (/Invalid data found|moov atom not found|could not find codec parameters/i.test(text)) {
-    return 'Không đọc được file này — định dạng không hỗ trợ hoặc file hỏng.'
+    return t('Không đọc được file này — định dạng không hỗ trợ hoặc file hỏng.')
   }
   if (/does not contain any stream|Output file #0 does not contain|matches no streams/i.test(text)) {
-    return 'File không có luồng âm thanh/hình ảnh phù hợp cho thao tác này.'
+    return t('File không có luồng âm thanh/hình ảnh phù hợp cho thao tác này.')
   }
   if (/Unknown encoder|Encoder .* not found/i.test(text)) {
-    return 'Bộ xử lý không có bộ mã hoá cho định dạng đích này.'
+    return t('Bộ xử lý không có bộ mã hoá cho định dạng đích này.')
   }
   if (/out of memory|Cannot enlarge memory|abort\(OOM\)/i.test(text)) {
-    return 'Hết bộ nhớ — file quá lớn so với khả năng của trình duyệt.'
+    return t('Hết bộ nhớ — file quá lớn so với khả năng của trình duyệt.')
   }
   if (/memory access out of bounds|unreachable|RuntimeError/i.test(text)) {
-    return 'Bộ xử lý gặp sự cố với file này (có thể do hết bộ nhớ hoặc định dạng không được hỗ trợ tốt).'
+    return t('Bộ xử lý gặp sự cố với file này (có thể do hết bộ nhớ hoặc định dạng không được hỗ trợ tốt).')
   }
-  return 'ffmpeg báo lỗi khi xử lý file.'
+  return t('ffmpeg báo lỗi khi xử lý file.')
 }
 
 function extOf(name: string): string {
@@ -150,7 +151,7 @@ export async function runJob(
   plan: (ctx: JobContext) => JobPlan,
   { onStage, onProgress }: JobCallbacks = {},
 ): Promise<JobOutput[]> {
-  if (busy) throw new Error('Đang có một việc khác chạy — hãy chờ hoặc huỷ nó trước.')
+  if (busy) throw new Error(t('Đang có một việc khác chạy — hãy chờ hoặc huỷ nó trước.'))
   busy = true
   cancelled = false
   const log: string[] = []
@@ -166,7 +167,7 @@ export async function runJob(
     const inName = `input${extOf(file.name)}`
     await ff.createDir('/in').catch(() => {}) // có thể còn sót từ lần chạy lỗi trước
     mounted = await ff.mount(FFFSType.WORKERFS, { files: [new File([file], inName)] }, '/in')
-    if (!mounted) throw new Error('Không gắn được file vào bộ xử lý.')
+    if (!mounted) throw new Error(t('Không gắn được file vào bộ xử lý.'))
     const input = `/in/${inName}`
 
     // Đọc thông tin nguồn: `ffmpeg -i` không có đầu ra sẽ thoát mã 1 nhưng đã in đủ thông tin
@@ -184,9 +185,9 @@ export async function runJob(
       onLog = (line) => {
         log.push(line)
         if (log.length > 400) log.splice(0, 200)
-        const t = /time=(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(line)
-        if (t && total > 0) {
-          const sec = Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3])
+        const tm = /time=(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(line)
+        if (tm && total > 0) {
+          const sec = Number(tm[1]) * 3600 + Number(tm[2]) * 60 + Number(tm[3])
           onProgress?.((i + Math.min(1, sec / total)) / commands.length)
         }
       }
@@ -206,7 +207,7 @@ export async function runJob(
       if (typeof data === 'string' || data.length === 0) continue
       results.push({ ...spec, blob: new Blob([data.slice()], { type: spec.mime }) })
     }
-    if (results.length === 0) throw new MediaError('Không tạo được file kết quả.', log)
+    if (results.length === 0) throw new MediaError(t('Không tạo được file kết quả.'), log)
     return results
   } catch (e) {
     if (cancelled) throw new CancelledError()
@@ -217,7 +218,7 @@ export async function runJob(
     ffmpeg = null
     const message = e instanceof Error ? e.message : String(e)
     if (/memory|OOM|RuntimeError|unreachable/i.test(message)) throw new MediaError(friendly([message]), [...log, message])
-    throw new MediaError(message || 'Lỗi không rõ', log)
+    throw new MediaError(message || t('Lỗi không rõ'), log)
   } finally {
     onLog = null
     if (ff && !cancelled && ffmpeg === ff) {

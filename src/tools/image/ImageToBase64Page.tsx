@@ -14,6 +14,7 @@ import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
+import { locale, t } from '../../i18n/index.ts'
 import { baseName, checkerboard, isImageFile } from './util.ts'
 import { MONO } from '../../theme.ts'
 
@@ -21,7 +22,7 @@ type Kind = 'datauri' | 'raw' | 'css' | 'html'
 
 const KINDS: { id: Kind; label: string }[] = [
   { id: 'datauri', label: 'Data URI' },
-  { id: 'raw', label: 'Base64 thuần' },
+  { id: 'raw', label: t('Base64 thuần') },
   { id: 'css', label: 'CSS' },
   { id: 'html', label: 'HTML' },
 ]
@@ -33,7 +34,7 @@ function readDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(new Error('Không đọc được file.'))
+    reader.onerror = () => reject(new Error(t('Không đọc được file.')))
     reader.readAsDataURL(file)
   })
 }
@@ -83,15 +84,15 @@ export default function ImageToBase64Page() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Ảnh sang Base64"
-        description="Chuyển ảnh thành chuỗi Base64 để nhúng thẳng vào HTML, CSS hoặc JSON."
+        title={t('Ảnh sang Base64')}
+        description={t('Chuyển ảnh thành chuỗi Base64 để nhúng thẳng vào HTML, CSS hoặc JSON.')}
       />
 
       <FileDropzone
         accept="image/*"
         multiple={false}
-        title={file ? 'Chọn ảnh khác' : 'Kéo thả một ảnh vào đây'}
-        subtitle="hoặc bấm để chọn — mọi định dạng ảnh"
+        title={file ? t('Chọn ảnh khác') : t('Kéo thả một ảnh vào đây')}
+        subtitle={t('hoặc bấm để chọn — mọi định dạng ảnh')}
         onFiles={open}
       />
       {error && <Alert severity="error">{error}</Alert>}
@@ -111,8 +112,11 @@ export default function ImageToBase64Page() {
                   {file.name}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                  File gốc {formatBytes(file.size)} → Base64 {formatBytes(raw.length)} (
-                  {raw.length.toLocaleString('vi-VN')} ký tự, lớn hơn khoảng 33%)
+                  {t('File gốc {size} → Base64 {encoded} ({count} ký tự, lớn hơn khoảng 33%)', {
+                    size: formatBytes(file.size),
+                    encoded: formatBytes(raw.length),
+                    count: raw.length.toLocaleString(locale()),
+                  })}
                 </Typography>
               </Box>
             </Stack>
@@ -124,7 +128,7 @@ export default function ImageToBase64Page() {
               color="primary"
               value={kind}
               onChange={(_, k: Kind | null) => k && setKind(k)}
-              aria-label="Dạng kết quả"
+              aria-label={t('Dạng kết quả')}
             >
               {KINDS.map((k) => (
                 <ToggleButton key={k.id} value={k.id}>
@@ -143,7 +147,7 @@ export default function ImageToBase64Page() {
                 htmlInput: {
                   readOnly: true,
                   spellCheck: false,
-                  'aria-label': 'Kết quả',
+                  'aria-label': t('Kết quả'),
                   style: {
                     fontFamily: MONO,
                     fontSize: '0.9375rem',
@@ -155,17 +159,17 @@ export default function ImageToBase64Page() {
             />
             {truncated && (
               <Typography variant="body2" color="text.secondary">
-                Chuỗi rất dài nên ô trên chỉ hiện phần đầu — nút Chép và Tải về vẫn lấy đầy đủ.
+                {t('Chuỗi rất dài nên ô trên chỉ hiện phần đầu — nút Chép và Tải về vẫn lấy đầy đủ.')}
               </Typography>
             )}
 
             <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
-              <CopyButton text={text} label="Chép kết quả" size="medium" />
+              <CopyButton text={text} label={t('Chép kết quả')} size="medium" />
               <Button
                 startIcon={<DownloadIcon />}
                 onClick={() => downloadText(text, `${baseName(file.name)}-base64.txt`)}
               >
-                Tải file .txt
+                {t('Tải file .txt')}
               </Button>
             </Stack>
           </Stack>

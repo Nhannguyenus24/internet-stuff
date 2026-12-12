@@ -16,6 +16,7 @@ import DownloadIcon from '@mui/icons-material/Download'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 import { cancelJob, CancelledError, renameWith, runJob } from './ffmpeg.ts'
 import { audioArgs, audioFormat, AUDIO_FORMATS, BITRATES } from './formats.ts'
 import { AUDIO_ACCEPT, VIDEO_ACCEPT } from './accept.ts'
@@ -126,14 +127,14 @@ export default function AudioConvertPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Đổi định dạng âm thanh"
-        description="Chuyển file nhạc, ghi âm (hoặc tiếng trong video) sang MP3, M4A, OGG, Opus, WAV, FLAC — nhiều file một lượt."
+        title={t('Đổi định dạng âm thanh')}
+        description={t('Chuyển file nhạc, ghi âm (hoặc tiếng trong video) sang MP3, M4A, OGG, Opus, WAV, FLAC — nhiều file một lượt.')}
       />
 
       <FileDropzone
         accept={`${AUDIO_ACCEPT},${VIDEO_ACCEPT}`}
-        title="Kéo thả file âm thanh vào đây"
-        subtitle="hoặc bấm để chọn — MP3, WAV, M4A, FLAC, OGG, WMA… và cả video"
+        title={t('Kéo thả file âm thanh vào đây')}
+        subtitle={t('hoặc bấm để chọn — MP3, WAV, M4A, FLAC, OGG, WMA… và cả video')}
         onFiles={addFiles}
       />
 
@@ -141,7 +142,7 @@ export default function AudioConvertPage() {
         <Stack spacing={2.5}>
           <Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              Đổi sang
+              {t('Đổi sang')}
             </Typography>
             <ToggleButtonGroup
               exclusive
@@ -150,7 +151,7 @@ export default function AudioConvertPage() {
               value={formatId}
               disabled={running}
               onChange={(_, id: string | null) => id && setFormatId(id)}
-              aria-label="Định dạng đích"
+              aria-label={t('Định dạng đích')}
               sx={{ flexWrap: 'wrap' }}
             >
               {AUDIO_FORMATS.map((f) => (
@@ -163,7 +164,7 @@ export default function AudioConvertPage() {
           {format.lossy ? (
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Bitrate (kbps) — càng cao càng hay, file càng lớn
+                {t('Bitrate (kbps) — càng cao càng hay, file càng lớn')}
               </Typography>
               <ToggleButtonGroup
                 exclusive
@@ -172,7 +173,7 @@ export default function AudioConvertPage() {
                 value={bitrate}
                 disabled={running}
                 onChange={(_, v: number | null) => v && setBitrate(v)}
-                aria-label="Bitrate"
+                aria-label={t('Bitrate')}
                 sx={{ flexWrap: 'wrap' }}
               >
                 {BITRATES.map((b) => (
@@ -184,7 +185,7 @@ export default function AudioConvertPage() {
             </Box>
           ) : (
             <Typography variant="body2" color="text.secondary">
-              {format.label} không mất dữ liệu nên không cần chọn bitrate — file sẽ lớn hơn MP3/M4A nhiều.
+              {t('{format} không mất dữ liệu nên không cần chọn bitrate — file sẽ lớn hơn MP3/M4A nhiều.', { format: format.label })}
             </Typography>
           )}
         </Stack>
@@ -209,7 +210,7 @@ export default function AudioConvertPage() {
                       </>
                     )}
                     {it.status === 'working' &&
-                      (it.progress < 0 ? ' · đang nạp bộ xử lý (khoảng 32 MB, chỉ lần đầu)…' : ` · ${Math.round(it.progress * 100)}%`)}
+                      (it.progress < 0 ? ` · ${t('đang nạp bộ xử lý (khoảng 32 MB, chỉ lần đầu)…')}` : ` · ${Math.round(it.progress * 100)}%`)}
                   </Typography>
                 </Box>
                 {it.result && (
@@ -222,15 +223,15 @@ export default function AudioConvertPage() {
                     startIcon={<DownloadIcon />}
                     sx={{ flexShrink: 0 }}
                   >
-                    Tải về
+                    {t('Tải về')}
                   </Button>
                 )}
-                <Tooltip title="Bỏ file này">
+                <Tooltip title={t('Bỏ file này')}>
                   <span>
                     <IconButton
                       size="small"
                       disabled={running}
-                      aria-label={`Bỏ ${it.file.name}`}
+                      aria-label={t('Bỏ {name}', { name: it.file.name })}
                       onClick={() => {
                         release(it)
                         setItems((list) => list.filter((x) => x.id !== it.id))
@@ -263,27 +264,29 @@ export default function AudioConvertPage() {
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {running ? (
             <Button variant="outlined" color="inherit" onClick={cancelJob}>
-              Huỷ
+              {t('Huỷ')}
             </Button>
           ) : (
             <>
               {queued > 0 && (
                 <Button variant="contained" size="large" onClick={start}>
-                  Đổi {queued > 1 ? `${queued} file ` : ''}sang {format.label}
+                  {queued > 1
+                    ? t('Đổi {count} file sang {format}', { count: queued, format: format.label })
+                    : t('Đổi sang {format}', { format: format.label })}
                 </Button>
               )}
               {done > 1 && (
                 <Button variant="contained" startIcon={<DownloadIcon />} onClick={downloadAll}>
-                  Tải tất cả
+                  {t('Tải tất cả')}
                 </Button>
               )}
               {finished > 0 && (
                 <Button variant="outlined" onClick={requeue}>
-                  Đổi lại với thiết lập hiện tại
+                  {t('Đổi lại với thiết lập hiện tại')}
                 </Button>
               )}
               <Button color="inherit" onClick={clearAll}>
-                Xoá hết
+                {t('Xoá hết')}
               </Button>
             </>
           )}

@@ -7,6 +7,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t } from '../../i18n/index.ts'
 import { PlanError, renameWith } from './ffmpeg.ts'
 import { audioArgs, AUDIO_FORMATS } from './formats.ts'
 import { AUDIO_ACCEPT, VIDEO_ACCEPT } from './accept.ts'
@@ -45,11 +46,11 @@ export default function TrimPage() {
   const startSec = parseTime(start)
   // Bỏ trống điểm cuối = cắt đến hết file
   const endSec = end.trim() === '' ? Infinity : parseTime(end)
-  const startError = Number.isNaN(startSec) ? 'Mốc không hợp lệ' : undefined
+  const startError = Number.isNaN(startSec) ? t('Mốc không hợp lệ') : undefined
   const endError = Number.isNaN(endSec)
-    ? 'Mốc không hợp lệ'
+    ? t('Mốc không hợp lệ')
     : !startError && endSec <= startSec
-      ? 'Phải sau điểm đầu'
+      ? t('Phải sau điểm đầu')
       : undefined
   const invalid = !!startError || !!endError
 
@@ -59,7 +60,7 @@ export default function TrimPage() {
     if (!file || invalid) return
     void run(file, ({ input, info }) => {
       const stop = Math.min(endSec, info.duration > 0 ? info.duration : Infinity)
-      if (info.duration > 0 && startSec >= info.duration) throw new PlanError('Điểm đầu nằm ngoài độ dài file.')
+      if (info.duration > 0 && startSec >= info.duration) throw new PlanError(t('Điểm đầu nằm ngoài độ dài file.'))
       const length = stop - startSec
       const cut = ['-ss', String(startSec), '-i', input, ...(Number.isFinite(length) ? ['-t', String(length)] : [])]
       const srcExt = (/\.([a-z0-9]+)$/i.exec(file.name)?.[1] ?? '').toLowerCase()
@@ -103,7 +104,7 @@ export default function TrimPage() {
 
   return (
     <Stack spacing={3}>
-      <ToolHeader title="Cắt âm thanh / video" description="Giữ lại một đoạn của file nhạc hoặc video, bỏ phần đầu và phần cuối." />
+      <ToolHeader title={t('Cắt âm thanh / video')} description={t('Giữ lại một đoạn của file nhạc hoặc video, bỏ phần đầu và phần cuối.')} />
 
       <MediaPicker
         file={file}
@@ -115,8 +116,8 @@ export default function TrimPage() {
           setFile(f)
         }}
         accept={`${VIDEO_ACCEPT},${AUDIO_ACCEPT}`}
-        title="Kéo thả video hoặc file âm thanh vào đây"
-        subtitle="hoặc bấm để chọn"
+        title={t('Kéo thả video hoặc file âm thanh vào đây')}
+        subtitle={t('hoặc bấm để chọn')}
         onMediaEl={(el) => {
           mediaRef.current = el
         }}
@@ -132,24 +133,28 @@ export default function TrimPage() {
           <Stack spacing={2.5}>
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' } }}>
               <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
-                <TimeField label="Điểm đầu" value={start} onChange={setStart} error={!!startError} helperText={startError} disabled={running} />
+                <TimeField label={t('Điểm đầu')} value={start} onChange={setStart} error={!!startError} helperText={startError} disabled={running} />
                 <Button size="small" disabled={running} onClick={() => setStart(current())}>
-                  Đặt điểm đầu từ vị trí đang phát
+                  {t('Đặt điểm đầu từ vị trí đang phát')}
                 </Button>
               </Stack>
               <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
-                <TimeField label="Điểm cuối" value={end} onChange={setEnd} error={!!endError} helperText={endError ?? (end.trim() === '' ? 'Bỏ trống = đến hết file' : undefined)} disabled={running} />
+                <TimeField label={t('Điểm cuối')} value={end} onChange={setEnd} error={!!endError} helperText={endError ?? (end.trim() === '' ? t('Bỏ trống = đến hết file') : undefined)} disabled={running} />
                 <Button size="small" disabled={running} onClick={() => setEnd(current())}>
-                  Đặt điểm cuối từ vị trí đang phát
+                  {t('Đặt điểm cuối từ vị trí đang phát')}
                 </Button>
               </Stack>
             </Box>
             {!invalid && (
               <Typography variant="body2" color="text.secondary">
                 {Number.isFinite(endSec)
-                  ? `Đoạn giữ lại dài ${formatTime(endSec - startSec)}`
-                  : `Giữ từ ${formatTime(startSec)} đến hết file`}
-                {sourceDuration > 0 ? ` (file gốc dài ${formatTime(sourceDuration)})` : ''}. Nhập dạng phút:giây, ví dụ 1:23.5.
+                  ? sourceDuration > 0
+                    ? t('Đoạn giữ lại dài {length} (file gốc dài {total}).', { length: formatTime(endSec - startSec), total: formatTime(sourceDuration) })
+                    : t('Đoạn giữ lại dài {length}.', { length: formatTime(endSec - startSec) })
+                  : sourceDuration > 0
+                    ? t('Giữ từ {start} đến hết file (file gốc dài {total}).', { start: formatTime(startSec), total: formatTime(sourceDuration) })
+                    : t('Giữ từ {start} đến hết file.', { start: formatTime(startSec) })}{' '}
+                {t('Nhập dạng phút:giây, ví dụ 1:23.5.')}
               </Typography>
             )}
             <Box>
@@ -160,21 +165,21 @@ export default function TrimPage() {
                 value={mode}
                 disabled={running}
                 onChange={(_, v: Mode | null) => v && setMode(v)}
-                aria-label="Cách cắt"
+                aria-label={t('Cách cắt')}
               >
-                <ToggleButton value="fast" sx={{ px: 2 }}>Nhanh</ToggleButton>
-                <ToggleButton value="accurate" sx={{ px: 2 }}>Chính xác</ToggleButton>
+                <ToggleButton value="fast" sx={{ px: 2 }}>{t('Nhanh')}</ToggleButton>
+                <ToggleButton value="accurate" sx={{ px: 2 }}>{t('Chính xác')}</ToggleButton>
               </ToggleButtonGroup>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                 {mode === 'fast'
-                  ? 'Sao chép nguyên dữ liệu, không giảm chất lượng, xong gần như tức thì. Với video, điểm đầu có thể lệch tới khung hình khoá gần nhất (thường trong vòng vài giây).'
-                  : 'Mã hoá lại để cắt đúng từng khung hình. Chậm hơn nhiều và video được xuất ra MP4 (H.264).'}
+                  ? t('Sao chép nguyên dữ liệu, không giảm chất lượng, xong gần như tức thì. Với video, điểm đầu có thể lệch tới khung hình khoá gần nhất (thường trong vòng vài giây).')
+                  : t('Mã hoá lại để cắt đúng từng khung hình. Chậm hơn nhiều và video được xuất ra MP4 (H.264).')}
               </Typography>
             </Box>
             {!running && (
               <Box>
                 <Button variant="contained" size="large" disabled={invalid} onClick={trim}>
-                  Cắt
+                  {t('Cắt')}
                 </Button>
               </Box>
             )}

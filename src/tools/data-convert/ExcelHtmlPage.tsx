@@ -17,6 +17,7 @@ import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 import { rowsToHtml } from './convert.ts'
 import { tablePreviewDocument } from './htmlPreview.ts'
 import { readXlsx, type Sheet } from './xlsx.ts'
@@ -59,17 +60,19 @@ export default function ExcelHtmlPage() {
     setIndex(0)
     setFile(f)
     if (/\.xls$/i.test(f.name)) {
-      setError('Đây là file .xls đời cũ — hãy mở bằng Excel rồi lưu lại dạng .xlsx.')
+      setError(t('Đây là file .xls đời cũ — hãy mở bằng Excel rồi lưu lại dạng .xlsx.'))
       return
     }
     setLoading(true)
     try {
       const loaded = await readXlsx(await f.arrayBuffer())
-      if (loaded.length === 0) throw new Error('File không có trang tính nào.')
+      if (loaded.length === 0) throw new Error(t('File không có trang tính nào.'))
       setSheets(loaded)
     } catch (e) {
       setError(
-        `Không đọc được file này — có thể không phải .xlsx hợp lệ hoặc đang đặt mật khẩu. (${e instanceof Error ? e.message : e})`,
+        t('Không đọc được file này — có thể không phải .xlsx hợp lệ hoặc đang đặt mật khẩu. ({message})', {
+          message: e instanceof Error ? e.message : String(e),
+        }),
       )
     } finally {
       setLoading(false)
@@ -79,7 +82,7 @@ export default function ExcelHtmlPage() {
   const sheet = sheets[index]
   const rows = useMemo(() => (sheet ? trimSheet(sheet.rows) : []), [sheet])
   const table = useMemo(() => (rows.length > 0 ? rowsToHtml(rows, { headerRow, indent: 2 }) : ''), [rows, headerRow])
-  const title = sheet?.name ?? 'Bảng dữ liệu'
+  const title = sheet?.name ?? t('Bảng dữ liệu')
   const code = useMemo(
     () => (table && fullPage ? tablePreviewDocument(table, title) : table),
     [table, fullPage, title],
@@ -99,15 +102,15 @@ export default function ExcelHtmlPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Excel sang bảng HTML"
-        description="Lấy một trang tính trong file .xlsx và xuất mã <table> sạch, sẵn sàng dán vào trang web hay email."
+        title={t('Excel sang bảng HTML')}
+        description={t('Lấy một trang tính trong file .xlsx và xuất mã <table> sạch, sẵn sàng dán vào trang web hay email.')}
       />
 
       <FileDropzone
         accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         multiple={false}
-        title="Kéo thả file Excel (.xlsx) vào đây"
-        subtitle="hoặc bấm để chọn một file"
+        title={t('Kéo thả file Excel (.xlsx) vào đây')}
+        subtitle={t('hoặc bấm để chọn một file')}
         onFiles={(f) => void load(f)}
       />
       {loading && <LinearProgress />}
@@ -120,7 +123,7 @@ export default function ExcelHtmlPage() {
               <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
                 {file?.name}{' '}
                 <Typography component="span" variant="body2" color="text.secondary">
-                  · {file ? formatBytes(file.size) : ''} · {dataRows} dòng dữ liệu × {columns} cột
+                  · {file ? formatBytes(file.size) : ''} · {t('{rows} dòng dữ liệu × {columns} cột', { rows: dataRows, columns })}
                 </Typography>
               </Typography>
               <Box
@@ -135,7 +138,7 @@ export default function ExcelHtmlPage() {
                   <TextField
                     select
                     size="small"
-                    label="Trang tính"
+                    label={t('Trang tính')}
                     value={index}
                     onChange={(e) => setIndex(Number(e.target.value))}
                   >
@@ -148,22 +151,23 @@ export default function ExcelHtmlPage() {
                 )}
                 <FormControlLabel
                   control={<Switch checked={headerRow} onChange={(e) => setHeaderRow(e.target.checked)} />}
-                  label="Dòng đầu là tiêu đề (<th>)"
+                  label={t('Dòng đầu là tiêu đề (<th>)')}
                 />
                 <FormControlLabel
                   control={<Switch checked={fullPage} onChange={(e) => setFullPage(e.target.checked)} />}
-                  label="Xuất cả trang HTML kèm CSS kẻ bảng"
+                  label={t('Xuất cả trang HTML kèm CSS kẻ bảng')}
                 />
               </Box>
               <Typography variant="body2" color="text.secondary">
-                Chỉ lấy giá trị các ô (công thức lấy kết quả đã tính). Màu sắc, ô gộp, độ rộng cột và hình ảnh trong
-                Excel không được giữ lại.
+                {t(
+                  'Chỉ lấy giá trị các ô (công thức lấy kết quả đã tính). Màu sắc, ô gộp, độ rộng cột và hình ảnh trong Excel không được giữ lại.',
+                )}
               </Typography>
             </Stack>
           </Paper>
 
           {rows.length === 0 ? (
-            <Alert severity="info">Trang tính này trống.</Alert>
+            <Alert severity="info">{t('Trang tính này trống.')}</Alert>
           ) : (
             <>
               {tooBig ? (
@@ -171,23 +175,25 @@ export default function ExcelHtmlPage() {
                   severity="info"
                   action={
                     <Stack direction="row" spacing={1}>
-                      <CopyButton text={code} label="Chép mã" />
+                      <CopyButton text={code} label={t('Chép mã')} />
                       <Button
                         size="small"
                         startIcon={<DownloadIcon />}
                         onClick={() => downloadText(code, outName, 'text/html;charset=utf-8')}
                       >
-                        Tải về
+                        {t('Tải về')}
                       </Button>
                     </Stack>
                   }
                 >
-                  Mã HTML dài {formatBytes(code.length)} — không hiện trong ô văn bản để trình duyệt khỏi bị đơ. Hãy chép
-                  hoặc tải về.
+                  {t(
+                    'Mã HTML dài {size} — không hiện trong ô văn bản để trình duyệt khỏi bị đơ. Hãy chép hoặc tải về.',
+                    { size: formatBytes(code.length) },
+                  )}
                 </Alert>
               ) : (
                 <CodeField
-                  label="Mã HTML"
+                  label={t('Mã HTML')}
                   value={code}
                   noWrap
                   minRows={10}
@@ -198,19 +204,19 @@ export default function ExcelHtmlPage() {
                       startIcon={<DownloadIcon />}
                       onClick={() => downloadText(code, outName, 'text/html;charset=utf-8')}
                     >
-                      Tải về
+                      {t('Tải về')}
                     </Button>
                   }
                 />
               )}
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5 }}>
-                  Xem trước{dataRows > PREVIEW_ROWS ? ` (${PREVIEW_ROWS} dòng đầu)` : ''}
+                  {dataRows > PREVIEW_ROWS ? t('Xem trước ({count} dòng đầu)', { count: PREVIEW_ROWS }) : t('Xem trước')}
                 </Typography>
                 {/* sandbox rỗng: nội dung từ file không chạy được script và không đụng được vào trang này */}
                 <Box
                   component="iframe"
-                  title="Xem trước bảng HTML"
+                  title={t('Xem trước bảng HTML')}
                   sandbox=""
                   srcDoc={preview}
                   sx={{ width: '100%', height: 420, border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: '#fff' }}

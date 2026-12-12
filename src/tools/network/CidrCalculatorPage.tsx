@@ -14,6 +14,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { Code, KV, MONO, Section, TableWrap } from './common.tsx'
 import { contains, describeCidr, expandIp6, formatCount, parseCidr, parseIp, splitCidr } from './lib/cidr.ts'
 
@@ -38,19 +39,19 @@ export default function CidrCalculatorPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="CIDR Calculator"
-        description="Tính dải địa chỉ của một subnet IPv4 hoặc IPv6: địa chỉ mạng, broadcast, host đầu/cuối, mặt nạ, số host — và chia thành subnet con."
+        title={t('CIDR Calculator')}
+        description={t('Tính dải địa chỉ của một subnet IPv4 hoặc IPv6: địa chỉ mạng, broadcast, host đầu/cuối, mặt nạ, số host — và chia thành subnet con.')}
       />
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Stack spacing={1.5}>
           <TextField
             fullWidth
-            label="Dải CIDR"
+            label={t('Dải CIDR')}
             placeholder="192.168.1.0/24"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             error={!ok && Boolean(input.trim())}
-            helperText={!ok ? cidr : 'Nhận cả dạng "IP/tiền tố", "IP subnet-mask" hoặc một IP đơn lẻ.'}
+            helperText={!ok ? cidr : t('Nhận cả dạng "IP/tiền tố", "IP subnet-mask" hoặc một IP đơn lẻ.')}
             autoComplete="off"
             slotProps={{ htmlInput: { spellCheck: false, style: { fontFamily: MONO } }, inputLabel: { shrink: true } }}
           />
@@ -66,43 +67,46 @@ export default function CidrCalculatorPage() {
         <>
           {info.hasHostBits && (
             <Alert severity="info">
-              <Code>{info.address}</Code> là một địa chỉ nằm trong dải, không phải địa chỉ mạng. Dải chuẩn là{' '}
-              <Code>{info.canonical}</Code>.
+              {tRich('<code>{address}</code> là một địa chỉ nằm trong dải, không phải địa chỉ mạng. Dải chuẩn là <code>{canonical}</code>.', {
+                code: (c) => <Code>{c}</Code>,
+                address: info.address,
+                canonical: info.canonical,
+              })}
             </Alert>
           )}
-          <Section title={<Code>{info.canonical}</Code>} action={<CopyButton label="Chép" text={info.canonical} />}>
+          <Section title={<Code>{info.canonical}</Code>} action={<CopyButton label={t('Chép')} text={info.canonical} />}>
             <KV
               rows={[
-                ['Địa chỉ mạng', <Code key="n">{info.network}</Code>],
-                [info.family === 4 ? 'Broadcast' : 'Địa chỉ cuối', <Code key="l">{info.last}</Code>],
-                ['Host đầu tiên', <Code key="f">{info.firstHost}</Code>],
-                ['Host cuối cùng', <Code key="lh">{info.lastHost}</Code>],
+                [t('Địa chỉ mạng'), <Code key="n">{info.network}</Code>],
+                [info.family === 4 ? t('Broadcast') : t('Địa chỉ cuối'), <Code key="l">{info.last}</Code>],
+                [t('Host đầu tiên'), <Code key="f">{info.firstHost}</Code>],
+                [t('Host cuối cùng'), <Code key="lh">{info.lastHost}</Code>],
                 [
-                  'Số host dùng được',
+                  t('Số host dùng được'),
                   <span key="u">
                     <b>{formatCount(info.usable)}</b>
-                    {info.usable !== info.total ? ` (tổng ${formatCount(info.total)} địa chỉ, trừ địa chỉ mạng và broadcast)` : ''}
-                    {info.family === 4 && info.prefix === 31 ? ' — liên kết điểm-điểm (RFC 3021)' : ''}
+                    {info.usable !== info.total ? ` ${t('(tổng {total} địa chỉ, trừ địa chỉ mạng và broadcast)', { total: formatCount(info.total) })}` : ''}
+                    {info.family === 4 && info.prefix === 31 ? ` ${t('— liên kết điểm-điểm (RFC 3021)')}` : ''}
                   </span>,
                 ],
-                ['Subnet mask', <Code key="m">{info.mask}</Code>],
+                [t('Subnet mask'), <Code key="m">{info.mask}</Code>],
                 ...(info.wildcard
                   ? ([
-                      ['Wildcard mask', <Code key="w">{info.wildcard}</Code>],
-                      ['Mask dạng nhị phân', <Code key="b">{info.maskBinary}</Code>],
-                      ['Lớp địa chỉ', info.ipClass],
+                      [t('Wildcard mask'), <Code key="w">{info.wildcard}</Code>],
+                      [t('Mask dạng nhị phân'), <Code key="b">{info.maskBinary}</Code>],
+                      [t('Lớp địa chỉ'), info.ipClass],
                     ] as [string, ReactNode][])
-                  : ([['Dạng đầy đủ', <Code key="e">{expandIp6(parseIp(info.network)!.value)}</Code>]] as [string, ReactNode][])),
-                ['Loại', info.kind],
+                  : ([[t('Dạng đầy đủ'), <Code key="e">{expandIp6(parseIp(info.network)!.value)}</Code>]] as [string, ReactNode][])),
+                [t('Loại'), info.kind],
               ]}
             />
           </Section>
 
-          <Section title="IP có thuộc dải này không?">
+          <Section title={t('IP có thuộc dải này không?')}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
               <TextField
                 size="small"
-                label="Địa chỉ IP"
+                label={t('Địa chỉ IP')}
                 placeholder={info.firstHost}
                 value={probe}
                 onChange={(e) => setProbe(e.target.value)}
@@ -110,17 +114,21 @@ export default function CidrCalculatorPage() {
                 autoComplete="off"
                 slotProps={{ htmlInput: { spellCheck: false, style: { fontFamily: MONO } }, inputLabel: { shrink: true } }}
               />
-              {probeResult === 'in' && <Chip color="success" label={`Có — nằm trong ${info.canonical}`} />}
-              {probeResult === 'out' && <Chip color="error" label={`Không — nằm ngoài ${info.canonical}`} />}
-              {probeResult === 'invalid' && <Chip label="Địa chỉ IP không hợp lệ" />}
+              {probeResult === 'in' && <Chip color="success" label={t('Có — nằm trong {range}', { range: info.canonical })} />}
+              {probeResult === 'out' && <Chip color="error" label={t('Không — nằm ngoài {range}', { range: info.canonical })} />}
+              {probeResult === 'invalid' && <Chip label={t('Địa chỉ IP không hợp lệ')} />}
             </Stack>
           </Section>
 
           {parts && (
-            <Section title="Chia thành subnet con">
+            <Section title={t('Chia thành subnet con')}>
               <Typography variant="body2" id="split-label" gutterBottom>
-                Tiền tố mới: <b>/{splitPrefix}</b> → <b>{formatCount(parts.count)}</b> subnet, mỗi subnet{' '}
-                <b>{formatCount(parts.subnets[0]?.usable ?? 0n)}</b> host dùng được
+                {tRich('Tiền tố mới: <b>/{prefix}</b> → <b>{count}</b> subnet, mỗi subnet <b>{hosts}</b> host dùng được', {
+                  b: (c) => <b>{c}</b>,
+                  prefix: splitPrefix,
+                  count: formatCount(parts.count),
+                  hosts: formatCount(parts.subnets[0]?.usable ?? 0n),
+                })}
               </Typography>
               <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1 }}>
                 <Slider
@@ -136,7 +144,7 @@ export default function CidrCalculatorPage() {
                   sx={{ maxWidth: 420 }}
                 />
                 <Button size="small" onClick={() => setSplit(null)}>
-                  Chia đôi
+                  {t('Chia đôi')}
                 </Button>
               </Stack>
               <TableWrap>
@@ -145,8 +153,8 @@ export default function CidrCalculatorPage() {
                     <TableRow>
                       <TableCell>#</TableCell>
                       <TableCell>Subnet</TableCell>
-                      <TableCell>Dải host</TableCell>
-                      {info.family === 4 && <TableCell>Broadcast</TableCell>}
+                      <TableCell>{t('Dải host')}</TableCell>
+                      {info.family === 4 && <TableCell>{t('Broadcast')}</TableCell>}
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -163,7 +171,7 @@ export default function CidrCalculatorPage() {
               </TableWrap>
               {parts.count > BigInt(parts.subnets.length) && (
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                  Chỉ hiện {parts.subnets.length} subnet đầu trong tổng số {formatCount(parts.count)}.
+                  {t('Chỉ hiện {shown} subnet đầu trong tổng số {total}.', { shown: parts.subnets.length, total: formatCount(parts.count) })}
                 </Typography>
               )}
             </Section>

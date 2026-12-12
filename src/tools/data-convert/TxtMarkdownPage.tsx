@@ -4,6 +4,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import DownloadIcon from '@mui/icons-material/Download'
 import { downloadText } from '../../lib/download.ts'
+import { t } from '../../i18n/index.ts'
 import TransformPage, { type TransformMode } from '../encode/TransformPage.tsx'
 import { htmlDocument, markdownToHtml, markdownToText, textToMarkdown } from './markdown.ts'
 
@@ -44,7 +45,7 @@ const modes: TransformMode[] = [
     id: 'md-txt',
     label: 'Markdown → TXT',
     inputLabel: 'Markdown',
-    outputLabel: 'Văn bản thuần',
+    outputLabel: t('Văn bản thuần'),
     sample: SAMPLE_MD,
     reverse: 'txt-md',
     accept: '.md,.markdown,.txt,text/markdown,text/plain',
@@ -55,7 +56,7 @@ const modes: TransformMode[] = [
     id: 'md-html',
     label: 'Markdown → HTML',
     inputLabel: 'Markdown',
-    outputLabel: 'Mã HTML',
+    outputLabel: t('Mã HTML'),
     sample: SAMPLE_MD,
     accept: '.md,.markdown,.txt,text/markdown,text/plain',
     run: markdownToHtml,
@@ -63,7 +64,7 @@ const modes: TransformMode[] = [
   {
     id: 'txt-md',
     label: 'TXT → Markdown',
-    inputLabel: 'Văn bản thuần',
+    inputLabel: t('Văn bản thuần'),
     outputLabel: 'Markdown',
     sample: SAMPLE_TXT,
     reverse: 'md-txt',
@@ -74,17 +75,17 @@ const modes: TransformMode[] = [
 ]
 
 const HINTS: Record<string, string> = {
-  'md-txt': 'Bỏ hết ký hiệu định dạng (#, **, [](), bảng…) và giữ lại nội dung; liên kết được ghi kèm địa chỉ.',
-  'md-html': 'Tạo mã HTML từ Markdown (chuẩn GitHub: bảng, gạch ngang, danh sách việc). Có xem trước bên dưới.',
+  'md-txt': t('Bỏ hết ký hiệu định dạng (#, **, [](), bảng…) và giữ lại nội dung; liên kết được ghi kèm địa chỉ.'),
+  'md-html': t('Tạo mã HTML từ Markdown (chuẩn GitHub: bảng, gạch ngang, danh sách việc). Có xem trước bên dưới.'),
   'txt-md':
-    'Thoát các ký tự đặc biệt (* _ # < > …) và giữ nguyên đoạn, chỗ xuống dòng — để văn bản hiển thị y như cũ khi dán vào nơi dùng Markdown.',
+    t('Thoát các ký tự đặc biệt (* _ # < > …) và giữ nguyên đoạn, chỗ xuống dòng — để văn bản hiển thị y như cũ khi dán vào nơi dùng Markdown.'),
 }
 
 export default function TxtMarkdownPage() {
   return (
     <TransformPage
-      title="TXT ↔ Markdown"
-      description="Đổi Markdown thành văn bản thuần hoặc HTML, và biến văn bản thuần thành Markdown an toàn."
+      title={t('TXT ↔ Markdown')}
+      description={t('Đổi Markdown thành văn bản thuần hoặc HTML, và biến văn bản thuần thành Markdown an toàn.')}
       modes={modes}
       options={(modeId) => (
         <Typography variant="body2" color="text.secondary">
@@ -96,20 +97,20 @@ export default function TxtMarkdownPage() {
           <Stack spacing={1.5}>
             <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
               <Typography variant="h6" component="h2" sx={{ flexGrow: 1 }}>
-                Xem trước
+                {t('Xem trước')}
               </Typography>
               <Button
                 variant="contained"
                 startIcon={<DownloadIcon />}
                 onClick={() => downloadText(htmlDocument(output), 'tai-lieu.html', 'text/html;charset=utf-8')}
               >
-                Tải trang HTML
+                {t('Tải trang HTML')}
               </Button>
             </Stack>
             {/* sandbox rỗng: HTML từ người dùng không chạy được script, không đụng được vào trang này */}
             <Box
               component="iframe"
-              title="Xem trước HTML"
+              title={t('Xem trước HTML')}
               sandbox=""
               srcDoc={htmlDocument(output)}
               sx={{

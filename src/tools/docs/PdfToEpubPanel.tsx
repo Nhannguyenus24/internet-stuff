@@ -14,6 +14,7 @@ import DownloadIcon from '@mui/icons-material/Download'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import { downloadBlob } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 import { buildEpub, splitChapters, type EpubOptions } from './epub.ts'
 import type { PdfText } from './pdfText.ts'
 
@@ -45,7 +46,7 @@ export default function PdfToEpubPanel() {
       if (job !== jobRef.current) return
       if (pdf.chars === 0) {
         throw new Error(
-          'PDF này không có lớp chữ (nhiều khả năng là bản scan/ảnh chụp). Công cụ không nhận dạng chữ trong ảnh (OCR) nên không chuyển được.',
+          t('PDF này không có lớp chữ (nhiều khả năng là bản scan/ảnh chụp). Công cụ không nhận dạng chữ trong ảnh (OCR) nên không chuyển được.'),
         )
       }
       const name = file.name.replace(/\.pdf$/i, '')
@@ -64,7 +65,7 @@ export default function PdfToEpubPanel() {
     [source, split, perChapterInvalid, perChapterValue],
   )
   const headingsUnavailable =
-    source !== null && split === 'headings' && chapters.length > 0 && chapters[0].title.startsWith('Trang ')
+    source !== null && split === 'headings' && chapters.length > 0 && chapters[0].byPages === true
 
   const create = () => {
     if (!source) return
@@ -81,15 +82,15 @@ export default function PdfToEpubPanel() {
     <Stack spacing={3}>
       <FileDropzone
         accept="application/pdf,.pdf"
-        title="Kéo thả PDF vào đây"
-        subtitle="hoặc bấm để chọn một file"
+        title={t('Kéo thả PDF vào đây')}
+        subtitle={t('hoặc bấm để chọn một file')}
         multiple={false}
         onFiles={load}
       />
       {progress && (
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-            {determinate ? `Đang đọc trang ${progress.page}/${progress.total}…` : 'Đang mở PDF…'}
+            {determinate ? t('Đang đọc trang {page}/{total}…', { page: progress.page, total: progress.total }) : t('Đang mở PDF…')}
           </Typography>
           <LinearProgress
             variant={determinate ? 'determinate' : 'indeterminate'}
@@ -103,21 +104,23 @@ export default function PdfToEpubPanel() {
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2.5}>
             <Typography variant="body2" color="text.secondary">
-              <b>{source.name}.pdf</b> · {formatBytes(source.size)} · {source.pdf.pages.length} trang
+              <b>{source.name}.pdf</b> · {formatBytes(source.size)} · {t('{count} trang', { count: source.pdf.pages.length })}
             </Typography>
             {source.pdf.emptyPages > 0 && (
               <Alert severity="warning">
-                {source.pdf.emptyPages}/{source.pdf.pages.length} trang không có lớp chữ (ảnh scan) nên sẽ
-                không có trong EPUB.
+                {t('{empty}/{total} trang không có lớp chữ (ảnh scan) nên sẽ không có trong EPUB.', {
+                  empty: source.pdf.emptyPages,
+                  total: source.pdf.pages.length,
+                })}
               </Alert>
             )}
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
-              <TextField label="Tên sách" value={title} onChange={(e) => setTitle(e.target.value)} />
-              <TextField label="Tác giả" value={author} onChange={(e) => setAuthor(e.target.value)} />
+              <TextField label={t('Tên sách')} value={title} onChange={(e) => setTitle(e.target.value)} />
+              <TextField label={t('Tác giả')} value={author} onChange={(e) => setAuthor(e.target.value)} />
             </Box>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Chia chương
+                {t('Chia chương')}
               </Typography>
               <ToggleButtonGroup
                 exclusive
@@ -126,29 +129,29 @@ export default function PdfToEpubPanel() {
                 color="primary"
                 value={split}
                 onChange={(_, v: EpubOptions['split'] | null) => v && setSplit(v)}
-                aria-label="Cách chia chương"
+                aria-label={t('Cách chia chương')}
               >
-                <ToggleButton value="headings">Theo tiêu đề lớn</ToggleButton>
-                <ToggleButton value="pages">Theo số trang</ToggleButton>
+                <ToggleButton value="headings">{t('Theo tiêu đề lớn')}</ToggleButton>
+                <ToggleButton value="pages">{t('Theo số trang')}</ToggleButton>
               </ToggleButtonGroup>
             </Box>
             {(split === 'pages' || headingsUnavailable) && (
               <Stack spacing={1}>
                 {headingsUnavailable && (
                   <Typography variant="body2" color="text.secondary">
-                    Không tìm thấy đủ tiêu đề lớn trong PDF này — đang chia theo số trang.
+                    {t('Không tìm thấy đủ tiêu đề lớn trong PDF này — đang chia theo số trang.')}
                   </Typography>
                 )}
                 <TextField
-                  label="Mỗi chương gồm"
+                  label={t('Mỗi chương gồm')}
                   value={perChapter}
                   error={perChapterInvalid}
-                  helperText={perChapterInvalid ? 'Nhập số nguyên từ 1 trở lên' : undefined}
+                  helperText={perChapterInvalid ? t('Nhập số nguyên từ 1 trở lên') : undefined}
                   onChange={(e) => setPerChapter(e.target.value)}
                   sx={{ maxWidth: 200 }}
                   slotProps={{
                     htmlInput: { inputMode: 'numeric' },
-                    input: { endAdornment: <InputAdornment position="end">trang</InputAdornment> },
+                    input: { endAdornment: <InputAdornment position="end">{t('trang')}</InputAdornment> },
                   }}
                 />
               </Stack>
@@ -161,10 +164,10 @@ export default function PdfToEpubPanel() {
                 disabled={perChapterInvalid || chapters.length === 0}
                 onClick={create}
               >
-                Tạo EPUB
+                {t('Tạo EPUB')}
               </Button>
               <Typography variant="body2" color="text.secondary">
-                {chapters.length} chương
+                {t('{count} chương', { count: chapters.length })}
               </Typography>
             </Stack>
           </Stack>

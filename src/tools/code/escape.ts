@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 export type EscapeLang = 'html' | 'xml' | 'javascript' | 'java' | 'csharp' | 'json' | 'csv' | 'sql'
 
 export interface EscapeOptions {
@@ -115,7 +117,7 @@ function unescapeCStyle(s: string, lang: 'javascript' | 'java' | 'csharp'): stri
   let out = ''
   let i = 0
   const fail = (what: string): never => {
-    throw new EscapeError(`Dãy thoát không hợp lệ ở vị trí ${i + 1}: ${what}`)
+    throw new EscapeError(t('Dãy thoát không hợp lệ ở vị trí {position}: {what}', { position: i + 1, what }))
   }
   const readHex = (from: number, min: number, max: number): [number, number] => {
     let j = from
@@ -131,7 +133,7 @@ function unescapeCStyle(s: string, lang: 'javascript' | 'java' | 'csharp'): stri
       continue
     }
     const next = s[i + 1]
-    if (next === undefined) fail('dấu \\ đứng cuối chuỗi')
+    if (next === undefined) fail(t('dấu \\ đứng cuối chuỗi'))
     if (SIMPLE_UNESCAPE[next] !== undefined) {
       out += SIMPLE_UNESCAPE[next]
       i += 2
@@ -207,11 +209,11 @@ function unescapeJson(s: string): string {
   const body = (quoted ? trimmed.slice(1, -1) : s).replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\t/g, '\\t')
   try {
     const v: unknown = JSON.parse(`"${body}"`)
-    if (typeof v !== 'string') throw new Error('không phải chuỗi')
+    if (typeof v !== 'string') throw new Error(t('không phải chuỗi'))
     return v
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
-    throw new EscapeError(`Không phải nội dung chuỗi JSON hợp lệ (${msg}). Dấu " và \\ phải được thoát.`)
+    throw new EscapeError(t('Không phải nội dung chuỗi JSON hợp lệ ({message}). Dấu " và \\ phải được thoát.', { message: msg }))
   }
 }
 
@@ -223,12 +225,12 @@ function escapeCsv(s: string): string {
 
 function unescapeCsv(s: string): string {
   if (!s.startsWith('"')) {
-    if (s.includes('"')) throw new EscapeError('Ô CSV chứa dấu " thì cả ô phải nằm trong cặp nháy kép.')
+    if (s.includes('"')) throw new EscapeError(t('Ô CSV chứa dấu " thì cả ô phải nằm trong cặp nháy kép.'))
     return s
   }
-  if (s.length < 2 || !s.endsWith('"')) throw new EscapeError('Ô CSV mở bằng " nhưng không đóng bằng ".')
+  if (s.length < 2 || !s.endsWith('"')) throw new EscapeError(t('Ô CSV mở bằng " nhưng không đóng bằng ".'))
   const body = s.slice(1, -1)
-  if (/(^|[^"])"(?:"")*([^"]|$)/.test(body)) throw new EscapeError('Dấu " bên trong ô phải được viết đôi thành "".')
+  if (/(^|[^"])"(?:"")*([^"]|$)/.test(body)) throw new EscapeError(t('Dấu " bên trong ô phải được viết đôi thành "".'))
   return body.replace(/""/g, '"')
 }
 
@@ -240,7 +242,7 @@ function unescapeSql(s: string): string {
   // Ưu tiên hiểu cả chuỗi là nội dung đã thoát; nếu không hợp lệ mới thử coi cặp nháy ngoài cùng là dấu bao chuỗi
   if (!hasLoneQuote(s)) return s.replace(/''/g, "'")
   const inner = s.length >= 2 && s.startsWith("'") && s.endsWith("'") ? s.slice(1, -1) : null
-  if (inner === null || hasLoneQuote(inner)) throw new EscapeError("Dấu ' bên trong chuỗi SQL phải được viết đôi thành ''.")
+  if (inner === null || hasLoneQuote(inner)) throw new EscapeError(t("Dấu ' bên trong chuỗi SQL phải được viết đôi thành ''."))
   return inner.replace(/''/g, "'")
 }
 

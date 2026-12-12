@@ -11,13 +11,14 @@ import NumbersIcon from '@mui/icons-material/Numbers'
 import SortByAlphaIcon from '@mui/icons-material/SortByAlpha'
 import UnfoldLessIcon from '@mui/icons-material/UnfoldLess'
 import type { ToolDef } from '../types.ts'
+import { t } from '../../i18n/index.ts'
 
 export const tools: ToolDef[] = [
   {
     id: 'json-format',
     path: '/json/format',
-    name: 'JSON Formatter',
-    description: 'Trình soạn JSON đầy đủ: làm đẹp, sửa lỗi, xem cây/sơ đồ, đổi sang XML, CSV, YAML.',
+    name: t('JSON Formatter'),
+    description: t('Trình soạn JSON đầy đủ: làm đẹp, sửa lỗi, xem cây/sơ đồ, đổi sang XML, CSV, YAML.'),
     category: 'JSON',
     icon: <DataObjectIcon />,
     keywords: [
@@ -30,8 +31,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-validate',
     path: '/json/validate',
-    name: 'JSON Validator',
-    description: 'Kiểm tra JSON hợp lệ, chỉ đúng dòng và cột bị lỗi.',
+    name: t('JSON Validator'),
+    description: t('Kiểm tra JSON hợp lệ, chỉ đúng dòng và cột bị lỗi.'),
     category: 'JSON',
     icon: <FactCheckIcon />,
     keywords: ['json validator', 'json lint', 'check', 'json parser', 'kiem tra json', 'loi cu phap'],
@@ -40,8 +41,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-minify',
     path: '/json/minify',
-    name: 'JSON Minifier',
-    description: 'Thu gọn JSON, bỏ khoảng trắng thừa.',
+    name: t('JSON Minifier'),
+    description: t('Thu gọn JSON, bỏ khoảng trắng thừa.'),
     category: 'JSON',
     icon: <UnfoldLessIcon />,
     keywords: ['json minifier', 'json minify', 'compact', 'json to one line', 'thu gon json', 'nen json', 'mot dong'],
@@ -50,8 +51,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-sort',
     path: '/json/sort',
-    name: 'JSON Sorter',
-    description: 'Sắp xếp khoá A→Z, sắp mảng theo giá trị hoặc theo một khoá.',
+    name: t('JSON Sorter'),
+    description: t('Sắp xếp khoá A→Z, sắp mảng theo giá trị hoặc theo một khoá.'),
     category: 'JSON',
     icon: <SortByAlphaIcon />,
     keywords: ['json sorter', 'sort keys', 'sap xep json', 'sap xep khoa'],
@@ -60,8 +61,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-query',
     path: '/json/query',
-    name: 'JSON Filter / Query',
-    description: 'Lọc và trích dữ liệu bằng biểu thức JSONPath.',
+    name: t('JSON Filter / Query'),
+    description: t('Lọc và trích dữ liệu bằng biểu thức JSONPath.'),
     category: 'JSON',
     icon: <FilterAltIcon />,
     keywords: ['json filter', 'json query', 'jsonpath', 'json path', 'loc json', 'truy van json', 'trich du lieu'],
@@ -70,8 +71,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-counter',
     path: '/json/counter',
-    name: 'JSON Counter',
-    description: 'Đếm khoá, giá trị theo kiểu, độ sâu, mảng dài nhất, dung lượng.',
+    name: t('JSON Counter'),
+    description: t('Đếm khoá, giá trị theo kiểu, độ sâu, mảng dài nhất, dung lượng.'),
     category: 'JSON',
     icon: <NumbersIcon />,
     keywords: ['json counter', 'count keys', 'json size', 'statistics', 'dem json', 'dem khoa', 'thong ke json'],
@@ -80,8 +81,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-stringify',
     path: '/json/stringify',
-    name: 'JSON Stringify / Escape',
-    description: 'JSON ↔ chuỗi đã thoát ký tự, hoặc gộp về một dòng.',
+    name: t('JSON Stringify / Escape'),
+    description: t('JSON ↔ chuỗi đã thoát ký tự, hoặc gộp về một dòng.'),
     category: 'JSON',
     icon: <FormatQuoteIcon />,
     keywords: [
@@ -93,8 +94,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json5',
     path: '/json/json5',
-    name: 'JSON5 Formatter & Validator',
-    description: 'Kiểm tra, làm đẹp JSON5 và đổi sang JSON chuẩn.',
+    name: t('JSON5 Formatter & Validator'),
+    description: t('Kiểm tra, làm đẹp JSON5 và đổi sang JSON chuẩn.'),
     category: 'JSON',
     icon: <Looks5Icon />,
     keywords: ['json5 formatter', 'json5 validator', 'json5 to json', 'dinh dang json5', 'kiem tra json5'],
@@ -103,8 +104,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-to-typescript',
     path: '/json/to-typescript',
-    name: 'JSON to TypeScript',
-    description: 'Sinh interface/type TypeScript từ JSON mẫu.',
+    name: t('JSON to TypeScript'),
+    description: t('Sinh interface/type TypeScript từ JSON mẫu.'),
     category: 'JSON',
     icon: <CodeIcon />,
     keywords: ['json to typescript', 'ts', 'interface', 'type', 'sinh kieu', 'chuyen json sang typescript'],
@@ -113,8 +114,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-diff',
     path: '/json/diff',
-    name: 'JSON Diff',
-    description: 'So sánh hai JSON, liệt kê chỗ thêm, xoá, đổi.',
+    name: t('JSON Diff'),
+    description: t('So sánh hai JSON, liệt kê chỗ thêm, xoá, đổi.'),
     category: 'JSON',
     icon: <DifferenceIcon />,
     keywords: ['json diff', 'json compare', 'compare', 'so sanh json', 'khac nhau'],
@@ -123,8 +124,8 @@ export const tools: ToolDef[] = [
   {
     id: 'csv-viewer',
     path: '/json/csv-viewer',
-    name: 'CSV Viewer',
-    description: 'Xem CSV dạng bảng: sắp xếp, lọc, phân trang.',
+    name: t('CSV Viewer'),
+    description: t('Xem CSV dạng bảng: sắp xếp, lọc, phân trang.'),
     category: 'JSON',
     icon: <TableChartIcon />,
     keywords: ['csv viewer', 'table', 'tsv', 'xem csv', 'bang', 'excel'],

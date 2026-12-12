@@ -24,6 +24,7 @@ import {
 } from './languages.ts'
 import { CodeBlock, IoPanel } from './parts.tsx'
 import { byteLength } from './util.ts'
+import { locale, t, tRich } from '../../i18n/index.ts'
 
 /** Các đường dẫn tắt /code/format/<lang> đăng ký trong index.tsx */
 const PATH_LANG = /^\/code\/format\/([a-z0-9-]+)$/
@@ -87,14 +88,14 @@ function Formatter({ initialLang, pinned }: { initialLang: string; pinned: boole
 
   const set = (p: Partial<FormatOptions>) => setOptions((o) => ({ ...o, ...p }))
   const indent = options.useTabs ? 'tab' : String(options.tabWidth)
-  const title = pinned ? `${lang.label.replace(/ \(.*\)$/, '')} Formatter` : 'Code Formatter'
-  const sorted = useMemo(() => [...LANGUAGES].sort((a, b) => a.group.localeCompare(b.group, 'vi')), [])
+  const title = pinned ? t('{lang} Formatter', { lang: lang.label.replace(/ \(.*\)$/, '') }) : t('Code Formatter')
+  const sorted = useMemo(() => [...LANGUAGES].sort((a, b) => a.group.localeCompare(b.group, locale())), [])
 
   return (
     <Stack spacing={3}>
       <ToolHeader
         title={title}
-        description="Làm đẹp mã nguồn bằng Prettier: thụt lề, xuống dòng, dấu nháy thống nhất. Chọn ngôn ngữ, dán mã, kết quả hiện ngay."
+        description={t('Làm đẹp mã nguồn bằng Prettier: thụt lề, xuống dòng, dấu nháy thống nhất. Chọn ngôn ngữ, dán mã, kết quả hiện ngay.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
@@ -113,18 +114,18 @@ function Formatter({ initialLang, pinned }: { initialLang: string; pinned: boole
               if (pinned) navigate(`/code/format?lang=${v.id}`, { replace: true })
             }}
             sx={{ width: { xs: '100%', sm: 280 } }}
-            renderInput={(p) => <TextField {...p} label="Ngôn ngữ" size="small" />}
+            renderInput={(p) => <TextField {...p} label={t('Ngôn ngữ')} size="small" />}
           />
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <Typography variant="body2" color="text.secondary">
-              Thụt lề
+              {t('Thụt lề')}
             </Typography>
             <ToggleButtonGroup
               exclusive
               size="small"
               color="primary"
               value={indent}
-              aria-label="Thụt lề"
+              aria-label={t('Thụt lề')}
               onChange={(_, v: string | null) => {
                 if (!v) return
                 if (v === 'tab') set({ useTabs: true })
@@ -138,7 +139,7 @@ function Formatter({ initialLang, pinned }: { initialLang: string; pinned: boole
             </ToggleButtonGroup>
           </Stack>
           <TextField
-            label="Độ rộng dòng"
+            label={t('Độ rộng dòng')}
             size="small"
             value={options.printWidth}
             onChange={(e) => {
@@ -152,18 +153,18 @@ function Formatter({ initialLang, pinned }: { initialLang: string; pinned: boole
           {lang.whitespace && (
             <FormControlLabel
               control={<Switch checked={options.keepWhitespace} onChange={(e) => set({ keepWhitespace: e.target.checked })} />}
-              label="Giữ khoảng trắng có nghĩa"
+              label={t('Giữ khoảng trắng có nghĩa')}
             />
           )}
           {lang.jsLike && (
             <>
               <FormControlLabel
                 control={<Switch checked={options.singleQuote} onChange={(e) => set({ singleQuote: e.target.checked })} />}
-                label="Nháy đơn"
+                label={t('Nháy đơn')}
               />
               <FormControlLabel
                 control={<Switch checked={options.semi} onChange={(e) => set({ semi: e.target.checked })} />}
-                label="Chấm phẩy"
+                label={t('Chấm phẩy')}
               />
             </>
           )}
@@ -173,8 +174,8 @@ function Formatter({ initialLang, pinned }: { initialLang: string; pinned: boole
       {lang.whitespace && (
         <Typography variant="body2" color="text.secondary">
           {options.keepWhitespace
-            ? 'Đang giữ khoảng trắng giữa các thẻ đúng như hiển thị, nên có chỗ dấu ">" bị đẩy xuống dòng. Tắt đi để kết quả gọn hơn.'
-            : 'Đang cho phép xuống dòng tự do giữa các thẻ — gọn, dễ đọc, nhưng có thể thêm/bớt khoảng trắng quanh văn bản nội dòng.'}
+            ? t('Đang giữ khoảng trắng giữa các thẻ đúng như hiển thị, nên có chỗ dấu ">" bị đẩy xuống dòng. Tắt đi để kết quả gọn hơn.')
+            : t('Đang cho phép xuống dòng tự do giữa các thẻ — gọn, dễ đọc, nhưng có thể thêm/bớt khoảng trắng quanh văn bản nội dòng.')}
         </Typography>
       )}
 
@@ -184,9 +185,9 @@ function Formatter({ initialLang, pinned }: { initialLang: string; pinned: boole
         input={input}
         onInput={setInput}
         output={output}
-        inputLabel={`Mã ${lang.label}`}
-        outputLabel="Đã định dạng"
-        placeholder={`Dán mã ${lang.label} vào đây…`}
+        inputLabel={t('Mã {lang}', { lang: lang.label })}
+        outputLabel={t('Đã định dạng')}
+        placeholder={t('Dán mã {lang} vào đây…', { lang: lang.label })}
         sample={lang.sample}
         downloadName={`formatted.${lang.ext}`}
         noWrap
@@ -194,14 +195,27 @@ function Formatter({ initialLang, pinned }: { initialLang: string; pinned: boole
           error && (
             <Stack spacing={1}>
               <span>
-                <b>Lỗi cú pháp{error.line ? ` ở dòng ${error.line}, cột ${error.column ?? 1}` : ''}:</b> {error.message}
+                {error.line
+                  ? tRich('<b>Lỗi cú pháp ở dòng {line}, cột {column}:</b> {message}', {
+                      b: (c) => <b>{c}</b>,
+                      line: error.line,
+                      column: error.column ?? 1,
+                      message: error.message,
+                    })
+                  : tRich('<b>Lỗi cú pháp:</b> {message}', { b: (c) => <b>{c}</b>, message: error.message })}
               </span>
               {error.frame && <CodeBlock>{error.frame}</CodeBlock>}
             </Stack>
           )
         }
         footer={
-          output ? `${formatBytes(byteLength(input))} → ${formatBytes(byteLength(output))} · ${output.split('\n').length - 1} dòng` : undefined
+          output
+            ? t('{before} → {after} · {lines} dòng', {
+                before: formatBytes(byteLength(input)),
+                after: formatBytes(byteLength(output)),
+                lines: output.split('\n').length - 1,
+              })
+            : undefined
         }
       />
     </Stack>

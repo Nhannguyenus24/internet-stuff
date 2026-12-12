@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography'
 import type { ServerState } from './lib/api.ts'
 
 import { MONO, PANEL_PADDING } from '../../theme.ts'
+import { t, tRich } from '../../i18n/index.ts'
 
 export { MONO }
 
@@ -56,7 +57,7 @@ export function QueryForm(p: QueryFormProps) {
             disabled={p.disabled || !p.value.trim()}
             sx={{ flexShrink: 0, minWidth: 120 }}
           >
-            {p.button ?? 'Kiểm tra'}
+            {p.button ?? t('Kiểm tra@@check')}
           </Button>
         </Stack>
         {p.children}
@@ -71,18 +72,24 @@ export function ServerGate({ server, children }: { server: ServerState; children
   if (server.state === 'missing') {
     return (
       <Alert severity="warning">
-        <b>Công cụ này cần chạy app bằng <code>npm run dev</code> hoặc <code>vite preview</code>.</b>
+        <b>
+          {tRich('Công cụ này cần chạy app bằng <code>npm run dev</code> hoặc <code>vite preview</code>.', {
+            code: (c) => <code>{c}</code>,
+          })}
+        </b>
         <br />
-        Trình duyệt không tự mở được kết nối TLS, đọc header hay theo dõi chuyển hướng của trang khác, nên phần
-        này do một API nhỏ đi kèm dev server đảm nhận. Bản đang mở là trang tĩnh nên không có API đó.
+        {t('Trình duyệt không tự mở được kết nối TLS, đọc header hay theo dõi chuyển hướng của trang khác, nên phần này do một API nhỏ đi kèm dev server đảm nhận. Bản đang mở là trang tĩnh nên không có API đó.')}
       </Alert>
     )
   }
   if (server.state === 'forbidden') {
     return (
       <Alert severity="warning">
-        {server.message || 'API của app từ chối yêu cầu.'} Hãy mở app bằng địa chỉ <code>http://localhost:…</code>{' '}
-        trên chính máy đang chạy dev server.
+        {tRich('{message} Hãy mở app bằng địa chỉ <code>http://localhost:…</code> trên chính máy đang chạy dev server.', {
+          // thông báo do server trả về giữ nguyên văn
+          message: server.message || t('API của app từ chối yêu cầu.'),
+          code: (c) => <code>{c}</code>,
+        })}
       </Alert>
     )
   }

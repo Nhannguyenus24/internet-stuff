@@ -1,4 +1,5 @@
 import { toBlob } from '../image-convert/convert.ts'
+import { t } from '../../i18n/index.ts'
 
 export const ICO_SIZES = [16, 32, 48, 64, 128, 256] as const
 
@@ -12,7 +13,7 @@ export async function renderIcon(img: HTMLImageElement, size: number): Promise<I
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Không tạo được canvas.')
+  if (!ctx) throw new Error(t('Không tạo được canvas.'))
   const srcW = img.naturalWidth || size
   const srcH = img.naturalHeight || size
   const scale = Math.min(size / srcW, size / srcH)
@@ -21,7 +22,7 @@ export async function renderIcon(img: HTMLImageElement, size: number): Promise<I
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(img, Math.round((size - w) / 2), Math.round((size - h) / 2), w, h)
   const blob = await toBlob(canvas, 'image/png')
-  if (!blob) throw new Error(`Không xuất được biểu tượng ${size}px.`)
+  if (!blob) throw new Error(t('Không xuất được biểu tượng {size}px.', { size }))
   return { size, png: new Uint8Array(await blob.arrayBuffer()) }
 }
 

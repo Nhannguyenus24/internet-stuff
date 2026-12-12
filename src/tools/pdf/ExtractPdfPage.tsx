@@ -18,6 +18,7 @@ import {
 } from './lib.ts'
 import { PageGrid, ResultCard, SinglePdfInput, type OutputFile } from './parts.tsx'
 import { useThumbnails } from './thumbs.ts'
+import { t } from '../../i18n/index.ts'
 
 export default function ExtractPdfPage() {
   const [pdf, setPdf] = useState<LoadedPdf | null>(null)
@@ -68,7 +69,7 @@ export default function ExtractPdfPage() {
       setOutput({
         name: `${baseName(pdf.file.name)}-trich.pdf`,
         blob: pdfBlob(await pickPages(pdf.bytes, selected)),
-        detail: `${selected.length} trang: ${formatPages(selected)}`,
+        detail: t('{count} trang: {pages}', { count: selected.length, pages: formatPages(selected) }),
       })
     } catch (e) {
       setError(errorMessage(e))
@@ -82,8 +83,8 @@ export default function ExtractPdfPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Trích trang PDF"
-        description="Chọn những trang cần giữ và xuất thành một PDF mới, theo đúng thứ tự bạn chọn."
+        title={t('Trích trang PDF')}
+        description={t('Chọn những trang cần giữ và xuất thành một PDF mới, theo đúng thứ tự bạn chọn.')}
       />
       <SinglePdfInput
         pdf={pdf}
@@ -101,17 +102,19 @@ export default function ExtractPdfPage() {
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2}>
             <TextField
-              label="Trang cần lấy"
-              placeholder="vd: 1-3, 5, 8-10"
+              label={t('Trang cần lấy')}
+              placeholder={t('vd: 1-3, 5, 8-10')}
               value={text}
               disabled={busy}
               error={Boolean(textError)}
               helperText={
                 textError ||
-                `Gõ số trang hoặc bấm vào ảnh bên dưới. Thứ tự gõ/bấm là thứ tự trong file mới (có ${pdf.pageCount} trang).`
+                t('Gõ số trang hoặc bấm vào ảnh bên dưới. Thứ tự gõ/bấm là thứ tự trong file mới (có {count} trang).', {
+                  count: pdf.pageCount,
+                })
               }
               onChange={(e) => onText(e.target.value)}
-              slotProps={{ htmlInput: { 'aria-label': 'Trang cần lấy' } }}
+              slotProps={{ htmlInput: { 'aria-label': t('Trang cần lấy') } }}
             />
             <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
               <Button
@@ -119,17 +122,17 @@ export default function ExtractPdfPage() {
                 disabled={busy}
                 onClick={() => select(Array.from({ length: pdf.pageCount }, (_, i) => i))}
               >
-                Chọn tất cả
+                {t('Chọn tất cả')}
               </Button>
               <Button size="small" disabled={busy || selected.length === 0} onClick={() => select([])}>
-                Bỏ chọn
+                {t('Bỏ chọn')}
               </Button>
               <Button
                 size="small"
                 disabled={busy || sorted}
                 onClick={() => select([...selected].sort((a, b) => a - b))}
               >
-                Sắp theo thứ tự gốc
+                {t('Sắp theo thứ tự gốc')}
               </Button>
             </Stack>
             <PageGrid
@@ -147,7 +150,7 @@ export default function ExtractPdfPage() {
       )}
 
       {busy && <LinearProgress />}
-      {error && <Alert severity="error">Không trích được. {error}</Alert>}
+      {error && <Alert severity="error">{t('Không trích được. {error}', { error })}</Alert>}
 
       {pdf && (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
@@ -157,11 +160,11 @@ export default function ExtractPdfPage() {
             disabled={busy || selected.length === 0 || Boolean(textError)}
             onClick={extract}
           >
-            Trích {selected.length > 0 ? `${selected.length} trang` : 'trang'}
+            {selected.length > 0 ? t('Trích {count} trang', { count: selected.length }) : t('Trích trang')}
           </Button>
           {selected.length === 0 && (
             <Typography variant="body2" color="text.secondary">
-              Chưa chọn trang nào.
+              {t('Chưa chọn trang nào.')}
             </Typography>
           )}
         </Stack>

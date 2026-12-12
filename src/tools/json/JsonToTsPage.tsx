@@ -14,6 +14,7 @@ import { parseValue, SAMPLE } from './lib.ts'
 import { jumpTo, twoColumns } from './helpers.ts'
 import { ErrorAlert, OpenFileButton } from './parts.tsx'
 import { jsonToTypescript, type TsOptions } from './toTypescript.ts'
+import { t } from '../../i18n/index.ts'
 
 export default function JsonToTsPage() {
   const [input, setInput] = useState('')
@@ -32,14 +33,14 @@ export default function JsonToTsPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="JSON to TypeScript"
-        description="Sinh interface/type TypeScript từ dữ liệu JSON mẫu: tách kiểu lồng nhau, gộp các phần tử mảng, tự đánh dấu trường tuỳ chọn."
+        title={t('JSON to TypeScript')}
+        description={t('Sinh interface/type TypeScript từ dữ liệu JSON mẫu: tách kiểu lồng nhau, gộp các phần tử mảng, tự đánh dấu trường tuỳ chọn.')}
       />
 
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <TextField
           size="small"
-          label="Tên kiểu gốc"
+          label={t('Tên kiểu gốc')}
           value={rootName}
           onChange={(e) => setRootName(e.target.value)}
           sx={{ width: 180 }}
@@ -50,21 +51,21 @@ export default function JsonToTsPage() {
           color="primary"
           value={kind}
           onChange={(_, v: TsOptions['kind'] | null) => v && setKind(v)}
-          aria-label="Kiểu khai báo"
+          aria-label={t('Kiểu khai báo')}
         >
           <ToggleButton value="interface">interface</ToggleButton>
           <ToggleButton value="type">type</ToggleButton>
         </ToggleButtonGroup>
         <FormControlLabel
           control={<Switch checked={exportTypes} onChange={(e) => setExportTypes(e.target.checked)} />}
-          label="Thêm export"
+          label={t('Thêm export')}
         />
       </Stack>
 
       <Box sx={twoColumns}>
         <Box ref={inputWrap}>
           <CodeField
-            label="JSON mẫu"
+            label={t('JSON mẫu')}
             value={input}
             onChange={setInput}
             placeholder='{"id": 1, "name": "A"}'
@@ -75,7 +76,7 @@ export default function JsonToTsPage() {
             actions={
               <>
                 <Button size="small" onClick={() => setInput(SAMPLE)}>
-                  Dán mẫu
+                  {t('Dán mẫu')}
                 </Button>
                 <OpenFileButton accept=".json,.txt,application/json,text/plain" onText={setInput} />
               </>
@@ -90,7 +91,7 @@ export default function JsonToTsPage() {
           noWrap
           actions={
             <Button size="small" disabled={!output} onClick={() => downloadText(output, 'types.ts')}>
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />

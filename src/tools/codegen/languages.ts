@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.ts'
 export type LangOption =
   | { name: string; label: string; kind: 'bool'; default: boolean }
   | { name: string; label: string; kind: 'text'; default: string }
@@ -16,7 +17,7 @@ export interface LangDef {
 
 const arrayType: LangOption = {
   name: 'array-type',
-  label: 'Kiểu mảng',
+  label: t('Kiểu mảng'),
   kind: 'enum',
   default: 'list',
   values: [
@@ -35,7 +36,7 @@ export const LANGUAGES: LangDef[] = [
     options: [
       { name: 'package', label: 'Package', kind: 'text', default: 'com.example' },
       arrayType,
-      { name: 'lombok', label: 'Dùng Lombok', kind: 'bool', default: false },
+      { name: 'lombok', label: t('Dùng Lombok'), kind: 'bool', default: false },
     ],
   },
   {
@@ -46,12 +47,12 @@ export const LANGUAGES: LangDef[] = [
     options: [
       {
         name: 'python-version',
-        label: 'Phiên bản Python',
+        label: t('Phiên bản Python'),
         kind: 'enum',
         default: '3.10',
         values: ['3.5', '3.6', '3.7', '3.9', '3.10'].map((v) => ({ value: v, label: v })),
       },
-      { name: 'pydantic-base-model', label: 'Dùng pydantic BaseModel', kind: 'bool', default: false },
+      { name: 'pydantic-base-model', label: t('Dùng pydantic BaseModel'), kind: 'bool', default: false },
     ],
   },
   {
@@ -59,7 +60,7 @@ export const LANGUAGES: LangDef[] = [
     label: 'Objective-C',
     ext: 'm',
     justTypes: true,
-    options: [{ name: 'class-prefix', label: 'Tiền tố lớp', kind: 'text', default: 'QT' }],
+    options: [{ name: 'class-prefix', label: t('Tiền tố lớp'), kind: 'text', default: 'QT' }],
   },
   { id: 'schema', label: 'JSON Schema', ext: 'schema.json', justTypes: false, options: [] },
   {
@@ -70,7 +71,7 @@ export const LANGUAGES: LangDef[] = [
     options: [
       {
         name: 'struct-or-class',
-        label: 'Khai báo bằng',
+        label: t('Khai báo bằng'),
         kind: 'enum',
         default: 'struct',
         values: [
@@ -80,7 +81,7 @@ export const LANGUAGES: LangDef[] = [
       },
       {
         name: 'access-level',
-        label: 'Mức truy cập',
+        label: t('Mức truy cập'),
         kind: 'enum',
         default: 'internal',
         values: [
@@ -99,7 +100,7 @@ export const LANGUAGES: LangDef[] = [
       { name: 'namespace', label: 'Namespace', kind: 'text', default: 'QuickType' },
       {
         name: 'framework',
-        label: 'Thư viện JSON',
+        label: t('Thư viện JSON'),
         kind: 'enum',
         default: 'SystemTextJson',
         values: [
@@ -117,7 +118,7 @@ export const LANGUAGES: LangDef[] = [
     justTypes: true,
     options: [
       { name: 'package', label: 'Package', kind: 'text', default: 'main' },
-      { name: 'omit-empty', label: 'Thêm omitempty cho mọi trường', kind: 'bool', default: false },
+      { name: 'omit-empty', label: t('Thêm omitempty cho mọi trường'), kind: 'bool', default: false },
     ],
   },
   {
@@ -128,7 +129,7 @@ export const LANGUAGES: LangDef[] = [
     options: [
       {
         name: 'visibility',
-        label: 'Phạm vi trường',
+        label: t('Phạm vi trường'),
         kind: 'enum',
         default: 'public',
         values: [
@@ -151,7 +152,7 @@ export const LANGUAGES: LangDef[] = [
       { name: 'namespace', label: 'Namespace', kind: 'text', default: 'quicktype' },
       {
         name: 'code-format',
-        label: 'Kiểu mã',
+        label: t('Kiểu mã'),
         kind: 'enum',
         default: 'with-getter-setter',
         values: [
@@ -167,8 +168,8 @@ export const LANGUAGES: LangDef[] = [
     ext: 'ts',
     justTypes: true,
     options: [
-      { name: 'prefer-types', label: 'Dùng type thay cho interface', kind: 'bool', default: false },
-      { name: 'readonly', label: 'Trường readonly', kind: 'bool', default: false },
+      { name: 'prefer-types', label: t('Dùng type thay cho interface'), kind: 'bool', default: false },
+      { name: 'readonly', label: t('Trường readonly'), kind: 'bool', default: false },
     ],
   },
   {
@@ -179,7 +180,7 @@ export const LANGUAGES: LangDef[] = [
     options: [
       {
         name: 'module-system',
-        label: 'Kiểu module',
+        label: t('Kiểu module'),
         kind: 'enum',
         default: 'es6',
         values: [
@@ -199,7 +200,7 @@ export const LANGUAGES: LangDef[] = [
       { name: 'package', label: 'Package', kind: 'text', default: 'com.example' },
       {
         name: 'framework',
-        label: 'Thư viện JSON',
+        label: t('Thư viện JSON'),
         kind: 'enum',
         default: 'jackson',
         values: [
@@ -225,13 +226,13 @@ export const LANGUAGES: LangDef[] = [
     options: [
       {
         name: 'strictness',
-        label: 'Kiểm tra kiểu',
+        label: t('Kiểm tra kiểu'),
         kind: 'enum',
         default: 'strict',
         values: [
-          { value: 'strict', label: 'Chặt (strict)' },
-          { value: 'coercible', label: 'Tự ép kiểu (coercible)' },
-          { value: 'none', label: 'Không kiểm tra' },
+          { value: 'strict', label: t('Chặt (strict)') },
+          { value: 'coercible', label: t('Tự ép kiểu (coercible)') },
+          { value: 'none', label: t('Không kiểm tra') },
         ],
       },
     ],
@@ -242,9 +243,9 @@ export const LANGUAGES: LangDef[] = [
     ext: 'dart',
     justTypes: true,
     options: [
-      { name: 'final-props', label: 'Trường final', kind: 'bool', default: true },
-      { name: 'required-props', label: 'Mọi trường bắt buộc', kind: 'bool', default: false },
-      { name: 'copy-with', label: 'Sinh copyWith', kind: 'bool', default: false },
+      { name: 'final-props', label: t('Trường final'), kind: 'bool', default: true },
+      { name: 'required-props', label: t('Mọi trường bắt buộc'), kind: 'bool', default: false },
+      { name: 'copy-with', label: t('Sinh copyWith'), kind: 'bool', default: false },
     ],
   },
   { id: 'pike', label: 'Pike', ext: 'pmod', justTypes: false, options: [] },
@@ -294,9 +295,12 @@ export interface GenerateRequest {
   inferSpecial: boolean
 }
 
+// Worker không có từ điển dịch: nó chỉ trả mã `code` + chi tiết thô, trang mới dựng câu thông báo.
+export type GenerateErrorCode = 'xml-invalid' | 'xml-empty' | 'json-invalid' | 'generate-failed'
+
 export type GenerateResult =
   | { ok: true; code: string }
-  | { ok: false; message: string; line?: number; column?: number }
+  | { ok: false; message: string; line?: number; column?: number; code?: GenerateErrorCode }
 
 /** Đoán định dạng đầu vào: bắt đầu bằng "<" thì coi là XML. */
 export function detectFormat(source: string): 'json' | 'xml' {

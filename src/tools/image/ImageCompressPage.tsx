@@ -21,6 +21,7 @@ import DownloadIcon from '@mui/icons-material/Download'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { t, tRich } from '../../i18n/index.ts'
 import { convertImage, detectFormats, type OutputFormat } from '../image-convert/convert.ts'
 import { baseName, isImageFile } from './util.ts'
 
@@ -132,7 +133,7 @@ export default function ImageCompressPage() {
         patch(it.id, { status: 'working' })
         try {
           const format = pickFormat(it.file, target, formats)
-          if (!format) throw new Error('Trình duyệt này không xuất được định dạng đã chọn.')
+          if (!format) throw new Error(t('Trình duyệt này không xuất được định dạng đã chọn.'))
           const r = await convertImage(it.file, {
             format,
             quality,
@@ -183,14 +184,14 @@ export default function ImageCompressPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Nén ảnh"
-        description="Giảm dung lượng ảnh bằng cách nén lại với chất lượng bạn chọn — nhiều ảnh một lượt."
+        title={t('Nén ảnh')}
+        description={t('Giảm dung lượng ảnh bằng cách nén lại với chất lượng bạn chọn — nhiều ảnh một lượt.')}
       />
 
       <FileDropzone
         accept="image/*"
-        title="Kéo thả ảnh vào đây"
-        subtitle="hoặc bấm để chọn — JPG, PNG, WebP, GIF, BMP…"
+        title={t('Kéo thả ảnh vào đây')}
+        subtitle={t('hoặc bấm để chọn — JPG, PNG, WebP, GIF, BMP…')}
         onFiles={addFiles}
       />
 
@@ -198,7 +199,7 @@ export default function ImageCompressPage() {
         <Stack spacing={2.5}>
           <Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              Định dạng sau khi nén
+              {t('Định dạng sau khi nén')}
             </Typography>
             <ToggleButtonGroup
               exclusive
@@ -207,24 +208,26 @@ export default function ImageCompressPage() {
               color="primary"
               value={target}
               disabled={running}
-              onChange={(_, t: Target | null) => t && setTarget(t)}
-              aria-label="Định dạng sau khi nén"
+              onChange={(_, next: Target | null) => next && setTarget(next)}
+              aria-label={t('Định dạng sau khi nén')}
             >
-              <ToggleButton value="auto">Tự động</ToggleButton>
+              <ToggleButton value="auto">{t('Tự động')}</ToggleButton>
               <ToggleButton value="jpg">JPG</ToggleButton>
               {hasWebp && <ToggleButton value="webp">WebP</ToggleButton>}
             </ToggleButtonGroup>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               {target === 'auto' &&
-                'Tự động: JPG vẫn là JPG, WebP vẫn là WebP; PNG và các loại khác chuyển sang WebP để giữ được nền trong suốt.'}
-              {target === 'jpg' && 'Mọi ảnh thành JPG — vùng trong suốt sẽ thành nền trắng.'}
-              {target === 'webp' && 'Mọi ảnh thành WebP — nhỏ nhất, giữ được nền trong suốt.'}
+                t(
+                  'Tự động: JPG vẫn là JPG, WebP vẫn là WebP; PNG và các loại khác chuyển sang WebP để giữ được nền trong suốt.',
+                )}
+              {target === 'jpg' && t('Mọi ảnh thành JPG — vùng trong suốt sẽ thành nền trắng.')}
+              {target === 'webp' && t('Mọi ảnh thành WebP — nhỏ nhất, giữ được nền trong suốt.')}
             </Typography>
           </Box>
 
           <Box>
             <Typography variant="body2" id="compress-quality-label">
-              Chất lượng: <b>{quality}%</b>
+              {tRich('Chất lượng: <b>{quality}%</b>', { b: (c) => <b>{c}</b>, quality })}
             </Typography>
             <Slider
               aria-labelledby="compress-quality-label"
@@ -233,14 +236,14 @@ export default function ImageCompressPage() {
               max={95}
               disabled={running}
               onChange={(_, v) => setQuality(v as number)}
-              marks={[{ value: 40, label: 'Nhỏ' }, { value: 75, label: 'Cân bằng' }, { value: 90, label: 'Đẹp' }]}
+              marks={[{ value: 40, label: t('Nhỏ') }, { value: 75, label: t('Cân bằng') }, { value: 90, label: t('Đẹp') }]}
             />
           </Box>
 
           <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <FormControlLabel
               control={<Switch checked={resize} disabled={running} onChange={(e) => setResize(e.target.checked)} />}
-              label="Thu nhỏ nếu cạnh dài vượt quá"
+              label={t('Thu nhỏ nếu cạnh dài vượt quá')}
             />
             {resize && (
               <TextField
@@ -248,11 +251,11 @@ export default function ImageCompressPage() {
                 value={maxSide}
                 disabled={running}
                 error={maxSideInvalid}
-                helperText={maxSideInvalid ? 'Số nguyên từ 1 đến 16384' : undefined}
+                helperText={maxSideInvalid ? t('Số nguyên từ 1 đến 16384') : undefined}
                 onChange={(e) => setMaxSide(e.target.value)}
                 sx={{ width: 140 }}
                 slotProps={{
-                  htmlInput: { inputMode: 'numeric', 'aria-label': 'Cạnh dài tối đa (px)' },
+                  htmlInput: { inputMode: 'numeric', 'aria-label': t('Cạnh dài tối đa (px)') },
                   input: { endAdornment: <InputAdornment position="end">px</InputAdornment> },
                 }}
               />
@@ -260,8 +263,9 @@ export default function ImageCompressPage() {
           </Stack>
 
           <Alert severity="info" variant="outlined">
-            Không có chế độ nén PNG giữ nguyên là PNG: trình duyệt chỉ ghi PNG không mất dữ liệu nên file gần như không
-            nhỏ đi. Muốn nhỏ hơn mà vẫn trong suốt, hãy dùng WebP. Ảnh GIF động chỉ giữ khung hình đầu.
+            {t(
+              'Không có chế độ nén PNG giữ nguyên là PNG: trình duyệt chỉ ghi PNG không mất dữ liệu nên file gần như không nhỏ đi. Muốn nhỏ hơn mà vẫn trong suốt, hãy dùng WebP. Ảnh GIF động chỉ giữ khung hình đầu.',
+            )}
           </Alert>
         </Stack>
       </Paper>
@@ -276,7 +280,11 @@ export default function ImageCompressPage() {
 
       {done.length > 1 && after < before && (
         <Alert severity="success" variant="outlined">
-          Tổng cộng {formatBytes(before)} → {formatBytes(after)}, tiết kiệm {Math.round((1 - after / before) * 100)}%.
+          {t('Tổng cộng {before} → {after}, tiết kiệm {percent}%.', {
+            before: formatBytes(before),
+            after: formatBytes(after),
+            percent: Math.round((1 - after / before) * 100),
+          })}
         </Alert>
       )}
 
@@ -284,27 +292,27 @@ export default function ImageCompressPage() {
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {running ? (
             <Button variant="outlined" color="inherit" onClick={() => (cancelRef.current = true)}>
-              Huỷ
+              {t('Huỷ')}
             </Button>
           ) : (
             <>
               {queued > 0 && (
                 <Button variant="contained" size="large" disabled={formats.length === 0 || maxSideInvalid} onClick={start}>
-                  Nén {queued > 1 ? `${queued} ảnh` : 'ngay'}
+                  {queued > 1 ? t('Nén {count} ảnh', { count: queued }) : t('Nén ngay')}
                 </Button>
               )}
               {done.length > 1 && (
                 <Button variant="contained" startIcon={<DownloadIcon />} onClick={downloadAll}>
-                  Tải tất cả
+                  {t('Tải tất cả')}
                 </Button>
               )}
               {finished > 0 && (
                 <Button variant="outlined" disabled={maxSideInvalid} onClick={requeue}>
-                  Nén lại với thiết lập hiện tại
+                  {t('Nén lại với thiết lập hiện tại')}
                 </Button>
               )}
               <Button color="inherit" onClick={clearAll}>
-                Xoá hết
+                {t('Xoá hết')}
               </Button>
             </>
           )}
@@ -352,12 +360,12 @@ function Row({ item, disabled, onRemove }: { item: Item; disabled: boolean; onRe
             startIcon={<DownloadIcon />}
             sx={{ flexShrink: 0 }}
           >
-            Tải về
+            {t('Tải về')}
           </Button>
         )}
-        <Tooltip title="Bỏ ảnh này">
+        <Tooltip title={t('Bỏ ảnh này')}>
           <span>
-            <IconButton size="small" disabled={disabled} onClick={onRemove} aria-label={`Bỏ ${file.name}`}>
+            <IconButton size="small" disabled={disabled} onClick={onRemove} aria-label={t('Bỏ {name}', { name: file.name })}>
               <CloseIcon fontSize="small" />
             </IconButton>
           </span>
@@ -370,7 +378,7 @@ function Row({ item, disabled, onRemove }: { item: Item; disabled: boolean; onRe
       )}
       {result?.keptOriginal && (
         <Alert severity="info" sx={{ mt: 1.5 }}>
-          Ảnh đã được tối ưu sẵn, nén lại không nhỏ hơn — giữ nguyên bản gốc.
+          {t('Ảnh đã được tối ưu sẵn, nén lại không nhỏ hơn — giữ nguyên bản gốc.')}
         </Alert>
       )}
     </Paper>

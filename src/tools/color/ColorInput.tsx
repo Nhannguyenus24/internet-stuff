@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { parseColor, toHex } from './colorMath.ts'
+import { t } from '../../i18n/index.ts'
 import { MONO } from '../../theme.ts'
 
 interface Props {
@@ -28,7 +29,7 @@ export default function ColorInput({ label, value, onChange, alpha = false, size
         type="color"
         value={value.slice(0, 7)}
         disabled={disabled}
-        aria-label={`${label} — bảng chọn màu`}
+        aria-label={t('{label} — bảng chọn màu', { label })}
         onChange={(e) => {
           setDraft(null)
           onChange(e.target.value + (alpha ? value.slice(7) : ''))
@@ -52,7 +53,7 @@ export default function ColorInput({ label, value, onChange, alpha = false, size
         disabled={disabled}
         value={draft ?? value}
         error={invalid}
-        helperText={invalid ? 'Mã màu không hợp lệ' : undefined}
+        helperText={invalid ? t('Mã màu không hợp lệ') : undefined}
         onChange={(e) => {
           const text = e.target.value
           const c = parseColor(text)

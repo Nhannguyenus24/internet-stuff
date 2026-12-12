@@ -5,6 +5,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 import type { EpubContent } from './epub.ts'
 import PrintPreview from './PrintPreview.tsx'
 
@@ -44,8 +45,8 @@ export default function EpubToPdfPanel() {
     <Stack spacing={3}>
       <FileDropzone
         accept=".epub,application/epub+zip"
-        title="Kéo thả sách EPUB vào đây"
-        subtitle="hoặc bấm để chọn một file"
+        title={t('Kéo thả sách EPUB vào đây')}
+        subtitle={t('hoặc bấm để chọn một file')}
         multiple={false}
         onFiles={load}
       />
@@ -55,8 +56,8 @@ export default function EpubToPdfPanel() {
         <>
           <Typography variant="body2" color="text.secondary">
             <b>{book.title || book.fileName}</b>
-            {book.author && ` — ${book.author}`} · {formatBytes(book.size)} · {book.chapters} chương ·{' '}
-            {book.resources} ảnh/font nhúng
+            {book.author && ` — ${book.author}`} · {formatBytes(book.size)} ·{' '}
+            {t('{count} chương', { count: book.chapters })} · {t('{count} ảnh/font nhúng', { count: book.resources })}
           </Typography>
           <PrintPreview title={book.title || book.fileName} body={book.body} css={book.css} />
         </>

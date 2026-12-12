@@ -14,6 +14,7 @@ import FileDropzone from '../../components/FileDropzone.tsx'
 import { downloadBlob } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
 import { errorMessage, readPdf, type LoadedPdf } from './lib.ts'
+import { t } from '../../i18n/index.ts'
 
 /** Chọn MỘT file PDF: chưa có → vùng kéo thả; có rồi → thẻ tóm tắt + nút đổi file. */
 export function SinglePdfInput({
@@ -52,11 +53,11 @@ export function SinglePdfInput({
               {pdf.file.name}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {pdf.pageCount} trang · {formatBytes(pdf.file.size)}
+              {t('{count} trang', { count: pdf.pageCount })} · {formatBytes(pdf.file.size)}
             </Typography>
           </Box>
           <Button color="inherit" disabled={disabled} onClick={() => onChange(null)} sx={{ flexShrink: 0 }}>
-            Chọn file khác
+            {t('Chọn file khác')}
           </Button>
         </Stack>
       </Paper>
@@ -67,8 +68,8 @@ export function SinglePdfInput({
       <FileDropzone
         accept="application/pdf,.pdf"
         multiple={false}
-        title="Kéo thả PDF vào đây"
-        subtitle="hoặc bấm để chọn một file"
+        title={t('Kéo thả PDF vào đây')}
+        subtitle={t('hoặc bấm để chọn một file')}
         onFiles={load}
       />
       {loading && <LinearProgress />}
@@ -116,7 +117,7 @@ export function PageGrid({
             disabled={disabled}
             onClick={() => onToggle(i)}
             aria-pressed={isSelected}
-            aria-label={`Trang ${i + 1}`}
+            aria-label={t('Trang {n}', { n: i + 1 })}
             sx={{
               display: 'block',
               p: 1,
@@ -147,7 +148,7 @@ export function PageGrid({
               )}
             </Box>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              Trang {i + 1}
+              {t('Trang {n}', { n: i + 1 })}
               {angle !== 0 && ` · ${angle}°`}
             </Typography>
             {isSelected && (
@@ -207,7 +208,7 @@ export function ResultCard({ output, action }: { output: OutputFile; action?: Re
           onClick={() => downloadBlob(output.blob, output.name)}
           sx={{ flexShrink: 0 }}
         >
-          Tải về
+          {t('Tải về')}
         </Button>
       </Stack>
     </Paper>

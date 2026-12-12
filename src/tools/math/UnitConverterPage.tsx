@@ -12,6 +12,7 @@ import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { ResultRow, Section } from '../text/ui.tsx'
+import { t } from '../../i18n/index.ts'
 import { formatNumber, parseNumber, plainNumber } from './number.ts'
 import { convertUnit, UNIT_CATEGORIES } from './units.ts'
 
@@ -32,8 +33,8 @@ export default function UnitConverterPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Đổi đơn vị"
-        description="Chiều dài, khối lượng, nhiệt độ, diện tích, thể tích, tốc độ, thời gian, dữ liệu, áp suất, năng lượng."
+        title={t('Đổi đơn vị')}
+        description={t('Chiều dài, khối lượng, nhiệt độ, diện tích, thể tích, tốc độ, thời gian, dữ liệu, áp suất, năng lượng.')}
       />
       <Tabs
         value={cat.id}
@@ -41,7 +42,7 @@ export default function UnitConverterPage() {
         variant="scrollable"
         scrollButtons="auto"
         allowScrollButtonsMobile
-        aria-label="Nhóm đơn vị"
+        aria-label={t('Nhóm đơn vị')}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
       >
         {UNIT_CATEGORIES.map((c) => (
@@ -60,30 +61,30 @@ export default function UnitConverterPage() {
             }}
           >
             <TextField
-              label="Giá trị"
+              label={t('Giá trị')}
               value={value}
               error={invalid}
-              helperText={invalid ? 'Số không hợp lệ' : undefined}
+              helperText={invalid ? t('Số không hợp lệ') : undefined}
               onChange={(e) => setValue(e.target.value)}
               slotProps={{ htmlInput: { inputMode: 'decimal' } }}
             />
-            <TextField select label="Từ" value={from} onChange={(e) => setPair([e.target.value, to])}>
+            <TextField select label={t('Từ')} value={from} onChange={(e) => setPair([e.target.value, to])}>
               {cat.units.map((u) => (
                 <MenuItem key={u.id} value={u.id}>
                   {u.label}
                 </MenuItem>
               ))}
             </TextField>
-            <Tooltip title="Đổi chiều">
+            <Tooltip title={t('Đổi chiều')}>
               <IconButton
                 onClick={() => setPair([to, from])}
-                aria-label="Đổi chiều hai đơn vị"
+                aria-label={t('Đổi chiều hai đơn vị')}
                 sx={{ mt: { md: 1 }, justifySelf: 'center' }}
               >
                 <SwapHorizIcon />
               </IconButton>
             </Tooltip>
-            <TextField select label="Sang" value={to} onChange={(e) => setPair([from, e.target.value])}>
+            <TextField select label={t('Sang')} value={to} onChange={(e) => setPair([from, e.target.value])}>
               {cat.units.map((u) => (
                 <MenuItem key={u.id} value={u.id}>
                   {u.label}
@@ -94,12 +95,12 @@ export default function UnitConverterPage() {
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center', minHeight: 48 }}>
             <Typography
               role="status"
-              aria-label="Kết quả"
+              aria-label={t('Kết quả')}
               sx={{ fontSize: { xs: 20, sm: 26 }, fontWeight: 700, overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' }}
             >
               {Number.isNaN(result) ? (
                 <Box component="span" sx={{ color: 'text.disabled' }}>
-                  Nhập một số để đổi
+                  {t('Nhập một số để đổi')}
                 </Box>
               ) : (
                 <>
@@ -119,7 +120,7 @@ export default function UnitConverterPage() {
       </Section>
 
       {!Number.isNaN(n) && (
-        <Section title={`${formatNumber(n)} ${label(from)} bằng`}>
+        <Section title={t('{value} {unit} bằng', { value: formatNumber(n), unit: label(from) })}>
           {cat.units
             .filter((u) => u.id !== from)
             .map((u) => {

@@ -15,6 +15,7 @@ import DescriptionIcon from '@mui/icons-material/Description'
 import DownloadIcon from '@mui/icons-material/Download'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 
 interface Result {
   url: string
@@ -83,7 +84,7 @@ export default function PdfToWordPanel() {
           const pdf = await extractPdfText(it.file, (page, total) => patch(it.id, { progress: { page, total } }))
           if (pdf.chars === 0) {
             throw new Error(
-              'PDF này không có lớp chữ (nhiều khả năng là bản scan/ảnh chụp). Công cụ không nhận dạng chữ trong ảnh (OCR) nên không chuyển được.',
+              t('PDF này không có lớp chữ (nhiều khả năng là bản scan/ảnh chụp). Công cụ không nhận dạng chữ trong ảnh (OCR) nên không chuyển được.'),
             )
           }
           const blob = await buildDocx(pdf, { keepPageBreaks })
@@ -121,8 +122,8 @@ export default function PdfToWordPanel() {
     <Stack spacing={3}>
       <FileDropzone
         accept="application/pdf,.pdf"
-        title="Kéo thả PDF vào đây"
-        subtitle="hoặc bấm để chọn — có thể chọn nhiều file"
+        title={t('Kéo thả PDF vào đây')}
+        subtitle={t('hoặc bấm để chọn — có thể chọn nhiều file')}
         onFiles={addFiles}
       />
 
@@ -134,7 +135,7 @@ export default function PdfToWordPanel() {
             onChange={(e) => setKeepPageBreaks(e.target.checked)}
           />
         }
-        label="Giữ ngắt trang như trong PDF"
+        label={t('Giữ ngắt trang như trong PDF')}
       />
 
       {items.length > 0 && (
@@ -152,9 +153,9 @@ export default function PdfToWordPanel() {
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                       {formatBytes(it.file.size)}
-                      {it.result && ` → ${formatBytes(it.result.size)} · ${it.result.pages} trang`}
+                      {it.result && ` → ${formatBytes(it.result.size)} · ${t('{count} trang', { count: it.result.pages })}`}
                       {it.status === 'working' &&
-                        ` · ${determinate ? `đọc trang ${p.page}/${p.total}` : 'đang chuẩn bị…'}`}
+                        ` · ${determinate ? t('đọc trang {page}/{total}', { page: p.page, total: p.total }) : t('đang chuẩn bị…')}`}
                     </Typography>
                   </Box>
                   {it.result && (
@@ -167,15 +168,15 @@ export default function PdfToWordPanel() {
                       startIcon={<DownloadIcon />}
                       sx={{ flexShrink: 0 }}
                     >
-                      Tải .docx
+                      {t('Tải .docx')}
                     </Button>
                   )}
-                  <Tooltip title="Bỏ file này">
+                  <Tooltip title={t('Bỏ file này')}>
                     <span>
                       <IconButton
                         size="small"
                         disabled={running}
-                        aria-label={`Bỏ ${it.file.name}`}
+                        aria-label={t('Bỏ {name}', { name: it.file.name })}
                         onClick={() => {
                           release(it)
                           setItems((list) => list.filter((x) => x.id !== it.id))
@@ -200,8 +201,10 @@ export default function PdfToWordPanel() {
                 )}
                 {it.result && it.result.emptyPages > 0 && (
                   <Alert severity="warning" sx={{ mt: 1.5 }}>
-                    {it.result.emptyPages}/{it.result.pages} trang không có lớp chữ (ảnh scan) nên bị bỏ trống
-                    trong file Word.
+                    {t('{empty}/{total} trang không có lớp chữ (ảnh scan) nên bị bỏ trống trong file Word.', {
+                      empty: it.result.emptyPages,
+                      total: it.result.pages,
+                    })}
                   </Alert>
                 )}
               </Paper>
@@ -214,7 +217,7 @@ export default function PdfToWordPanel() {
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {queued > 0 && (
             <Button variant="contained" size="large" loading={running} onClick={start}>
-              Chuyển {queued > 1 ? `${queued} file ` : ''}sang Word
+              {queued > 1 ? t('Chuyển {count} file sang Word', { count: queued }) : t('Chuyển sang Word')}
             </Button>
           )}
           {!running && finished > 0 && (
@@ -225,7 +228,7 @@ export default function PdfToWordPanel() {
                 setItems((list) => list.map(({ id, file }) => ({ id, file, status: 'queued' })))
               }}
             >
-              Chuyển lại với thiết lập hiện tại
+              {t('Chuyển lại với thiết lập hiện tại')}
             </Button>
           )}
           {!running && (
@@ -236,7 +239,7 @@ export default function PdfToWordPanel() {
                 setItems([])
               }}
             >
-              Xoá hết
+              {t('Xoá hết')}
             </Button>
           )}
         </Stack>

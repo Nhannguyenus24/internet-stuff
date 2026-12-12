@@ -10,22 +10,23 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { Section, StatGrid } from '../text/ui.tsx'
+import { locale, t } from '../../i18n/index.ts'
 import {
   addDays,
   addDuration,
   calendarDiff,
   compareYMD,
   countWeekdays,
-  formatVi,
+  durationText,
+  formatLongDate,
   formatYMD,
   parseYMD,
   todayYMD,
-  weekday,
-  WEEKDAYS_VI,
+  unitText,
   ymdText,
 } from './lib.ts'
 
-const nf = new Intl.NumberFormat('vi-VN')
+const nf = new Intl.NumberFormat(locale())
 
 const dateProps = { inputLabel: { shrink: true } } as const
 
@@ -36,7 +37,7 @@ function DiffSection() {
   const a0 = parseYMD(from)
   const b0 = parseYMD(to)
 
-  let body = <Typography color="text.secondary">Chọn đủ hai ngày để tính.</Typography>
+  let body = <Typography color="text.secondary">{t('Chọn đủ hai ngày để tính.')}</Typography>
   if (a0 && b0) {
     const swapped = compareYMD(a0, b0) > 0
     const [a, b] = swapped ? [b0, a0] : [a0, b0]
@@ -45,38 +46,43 @@ function DiffSection() {
     const working = countWeekdays(a, diff.totalDays)
     body = (
       <Stack spacing={2}>
-        {swapped && <Alert severity="info">Ngày bắt đầu sau ngày kết thúc — đã tự đổi chỗ để tính.</Alert>}
+        {swapped && <Alert severity="info">{t('Ngày bắt đầu sau ngày kết thúc — đã tự đổi chỗ để tính.')}</Alert>}
         <StatGrid
           items={[
-            { label: 'Khoảng cách', value: ymdText(diff.years, diff.months, diff.days), primary: true },
-            { label: 'Tổng số ngày', value: nf.format(diff.totalDays) },
+            { label: t('Khoảng cách'), value: ymdText(diff.years, diff.months, diff.days), primary: true },
+            { label: t('Tổng số ngày'), value: nf.format(diff.totalDays) },
             {
-              label: 'Tuần',
-              value: `${nf.format(Math.floor(diff.totalDays / 7))} tuần${diff.totalDays % 7 ? ` ${diff.totalDays % 7} ngày` : ''}`,
+              label: t('Tuần'),
+              value: durationText(
+                diff.totalDays % 7
+                  ? [[Math.floor(diff.totalDays / 7), 'week'], [diff.totalDays % 7, 'day']]
+                  : [[Math.floor(diff.totalDays / 7), 'week']],
+              ),
             },
-            { label: 'Ngày làm việc (T2–T6)', value: nf.format(working), hint: 'chưa trừ ngày lễ' },
-            { label: 'Ngày cuối tuần', value: nf.format(diff.totalDays - working) },
-            { label: 'Tổng số tháng', value: nf.format(diff.totalMonths), hint: diff.days ? `lẻ ${diff.days} ngày` : undefined },
-            { label: 'Giờ', value: nf.format(diff.totalDays * 24) },
+            { label: t('Ngày làm việc (T2–T6)'), value: nf.format(working), hint: t('chưa trừ ngày lễ') },
+            { label: t('Ngày cuối tuần'), value: nf.format(diff.totalDays - working) },
+            { label: t('Tổng số tháng'), value: nf.format(diff.totalMonths), hint: diff.days ? t('lẻ {duration}', { duration: unitText(diff.days, 'day') }) : undefined },
+            { label: t('Giờ'), value: nf.format(diff.totalDays * 24) },
           ]}
         />
         <Typography variant="body2" color="text.secondary">
-          Từ {WEEKDAYS_VI[weekday(a)]}, {formatVi(a)} đến {WEEKDAYS_VI[weekday(b)]}, {formatVi(b)}
-          {includeEnd ? ' (tính cả ngày kết thúc)' : ''}.
+          {includeEnd
+            ? t('Từ {from} đến {to} (tính cả ngày kết thúc).', { from: formatLongDate(a), to: formatLongDate(b) })
+            : t('Từ {from} đến {to}.', { from: formatLongDate(a), to: formatLongDate(b) })}
         </Typography>
       </Stack>
     )
   }
 
   return (
-    <Section title="Khoảng cách giữa hai ngày">
+    <Section title={t('Khoảng cách giữa hai ngày')}>
       <Stack spacing={2}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'center' } }}>
-          <TextField label="Từ ngày" type="date" value={from} onChange={(e) => setFrom(e.target.value)} slotProps={dateProps} sx={{ flex: 1 }} />
-          <TextField label="Đến ngày" type="date" value={to} onChange={(e) => setTo(e.target.value)} slotProps={dateProps} sx={{ flex: 1 }} />
+          <TextField label={t('Từ ngày')} type="date" value={from} onChange={(e) => setFrom(e.target.value)} slotProps={dateProps} sx={{ flex: 1 }} />
+          <TextField label={t('Đến ngày')} type="date" value={to} onChange={(e) => setTo(e.target.value)} slotProps={dateProps} sx={{ flex: 1 }} />
           <FormControlLabel
             control={<Checkbox checked={includeEnd} onChange={(e) => setIncludeEnd(e.target.checked)} />}
-            label="Tính cả ngày kết thúc"
+            label={t('Tính cả ngày kết thúc')}
           />
         </Stack>
         {body}
@@ -86,10 +92,10 @@ function DiffSection() {
 }
 
 const FIELDS = [
-  ['years', 'Năm'],
-  ['months', 'Tháng'],
-  ['weeks', 'Tuần'],
-  ['days', 'Ngày'],
+  ['years', t('Năm')],
+  ['months', t('Tháng')],
+  ['weeks', t('Tuần')],
+  ['days', t('Ngày')],
 ] as const
 
 function AddSection() {
@@ -108,19 +114,19 @@ function AddSection() {
   const inRange = result && result.y >= 1 && result.y <= 9999
 
   return (
-    <Section title="Cộng / trừ ngày">
+    <Section title={t('Cộng / trừ ngày')}>
       <Stack spacing={2}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'center' } }}>
-          <TextField label="Ngày bắt đầu" type="date" value={start} onChange={(e) => setStart(e.target.value)} slotProps={dateProps} sx={{ flex: 1 }} />
+          <TextField label={t('Ngày bắt đầu')} type="date" value={start} onChange={(e) => setStart(e.target.value)} slotProps={dateProps} sx={{ flex: 1 }} />
           <ToggleButtonGroup
             exclusive
             color="primary"
             value={sign}
             onChange={(_, v: 1 | -1 | null) => v && setSign(v)}
-            aria-label="Cộng hay trừ"
+            aria-label={t('Cộng hay trừ')}
           >
-            <ToggleButton value={1}>Cộng thêm</ToggleButton>
-            <ToggleButton value={-1}>Trừ đi</ToggleButton>
+            <ToggleButton value={1}>{t('Cộng thêm')}</ToggleButton>
+            <ToggleButton value={-1}>{t('Trừ đi')}</ToggleButton>
           </ToggleButtonGroup>
         </Stack>
         <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, minmax(0, 1fr))' } }}>
@@ -135,17 +141,17 @@ function AddSection() {
             />
           ))}
         </Box>
-        {!a && <Typography color="text.secondary">Chọn ngày bắt đầu để tính.</Typography>}
-        {a && (invalid || !inRange) && <Alert severity="error">Khoảng thời gian quá lớn — kết quả nằm ngoài lịch.</Alert>}
+        {!a && <Typography color="text.secondary">{t('Chọn ngày bắt đầu để tính.')}</Typography>}
+        {a && (invalid || !inRange) && <Alert severity="error">{t('Khoảng thời gian quá lớn — kết quả nằm ngoài lịch.')}</Alert>}
         {result && inRange && (
           <StatGrid
             min={220}
             items={[
               {
-                label: 'Kết quả',
-                value: `${WEEKDAYS_VI[weekday(result)]}, ${formatVi(result)}`,
+                label: t('Kết quả'),
+                value: formatLongDate(result),
                 primary: true,
-                hint: 'Năm và tháng được cộng trước, rồi đến tuần và ngày',
+                hint: t('Năm và tháng được cộng trước, rồi đến tuần và ngày'),
               },
             ]}
           />
@@ -159,8 +165,8 @@ export default function DateCalcPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tính ngày"
-        description="Đếm số ngày giữa hai mốc thời gian, hoặc cộng/trừ một khoảng thời gian từ một ngày."
+        title={t('Tính ngày')}
+        description={t('Đếm số ngày giữa hai mốc thời gian, hoặc cộng/trừ một khoảng thời gian từ một ngày.')}
       />
       <DiffSection />
       <AddSection />

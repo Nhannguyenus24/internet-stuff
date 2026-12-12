@@ -15,6 +15,7 @@ import DownloadIcon from '@mui/icons-material/Download'
 import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
+import { t, tRich } from '../../i18n/index.ts'
 import { normalizeFeed, parseFeedRaw, type Feed } from './rss.ts'
 
 const MAX_BYTES = 10 * 1024 * 1024
@@ -73,9 +74,9 @@ export default function RssJsonPage() {
   if (url.trim() !== '') {
     try {
       const u = new URL(url.trim())
-      if (u.protocol !== 'http:' && u.protocol !== 'https:') urlProblem = 'Chỉ nhận địa chỉ http:// hoặc https://'
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') urlProblem = t('Chỉ nhận địa chỉ http:// hoặc https://')
     } catch {
-      urlProblem = 'Địa chỉ chưa đúng dạng, ví dụ https://example.com/feed.xml'
+      urlProblem = t('Địa chỉ chưa đúng dạng, ví dụ https://example.com/feed.xml')
     }
   }
 
@@ -90,20 +91,23 @@ export default function RssJsonPage() {
     setFetchError('')
     try {
       const res = await fetch(target, { credentials: 'omit', signal: ctrl.signal })
-      if (!res.ok) throw new Error(`Máy chủ trả về lỗi ${res.status}${res.statusText ? ` ${res.statusText}` : ''}.`)
+      if (!res.ok) throw new Error(
+          t('Máy chủ trả về lỗi {status}.', { status: `${res.status}${res.statusText ? ` ${res.statusText}` : ''}` }),
+        )
       const length = Number(res.headers.get('content-length'))
-      if (length > MAX_BYTES) throw new Error('Feed lớn hơn 10 MB — hãy tải file về rồi mở bằng nút "Mở file".')
+      if (length > MAX_BYTES) throw new Error(t('Feed lớn hơn 10 MB — hãy tải file về rồi mở bằng nút "Mở file".'))
       const body = await res.text()
-      if (body.length > MAX_BYTES) throw new Error('Feed lớn hơn 10 MB — hãy tải file về rồi mở bằng nút "Mở file".')
+      if (body.length > MAX_BYTES) throw new Error(t('Feed lớn hơn 10 MB — hãy tải file về rồi mở bằng nút "Mở file".'))
       setInput(body)
     } catch (e) {
       if (ctrl.signal.aborted) {
-        setFetchError('Quá 15 giây mà máy chủ chưa trả lời — đã dừng.')
+        setFetchError(t('Quá 15 giây mà máy chủ chưa trả lời — đã dừng.'))
       } else if (e instanceof TypeError) {
         // fetch ném TypeError cho cả lỗi mạng lẫn bị chặn CORS; trình duyệt không cho biết là cái nào
         setFetchError(
-          'Trình duyệt không lấy được địa chỉ này. Thường là do trang đó không cho phép trang web khác đọc dữ liệu của họ (CORS), ' +
-            'hoặc địa chỉ sai / mất mạng. Cách chắc chắn: mở địa chỉ feed trong một thẻ mới, chép toàn bộ nội dung rồi dán vào ô bên dưới.',
+          t(
+            'Trình duyệt không lấy được địa chỉ này. Thường là do trang đó không cho phép trang web khác đọc dữ liệu của họ (CORS), hoặc địa chỉ sai / mất mạng. Cách chắc chắn: mở địa chỉ feed trong một thẻ mới, chép toàn bộ nội dung rồi dán vào ô bên dưới.',
+          ),
         )
       } else {
         setFetchError(e instanceof Error ? e.message : String(e))
@@ -118,7 +122,7 @@ export default function RssJsonPage() {
     if (!file) return
     setFetchError('')
     if (file.size > MAX_BYTES) {
-      setFetchError('File lớn hơn 10 MB.')
+      setFetchError(t('File lớn hơn 10 MB.'))
       return
     }
     setInput(await file.text())
@@ -129,10 +133,10 @@ export default function RssJsonPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="RSS / Atom sang JSON"
-        description="Đọc feed RSS 2.0, RSS 1.0 hoặc Atom và xuất JSON gọn gàng: thông tin kênh và danh sách bài."
+        title={t('RSS / Atom sang JSON')}
+        description={t('Đọc feed RSS 2.0, RSS 1.0 hoặc Atom và xuất JSON gọn gàng: thông tin kênh và danh sách bài.')}
         privacy="online"
-        note="Dán XML thì xử lý ngay trên máy bạn. Chỉ khi bấm “Tải feed”, trình duyệt mới gọi thẳng tới địa chỉ bạn nhập — không qua máy chủ trung gian nào."
+        note={t('Dán XML thì xử lý ngay trên máy bạn. Chỉ khi bấm “Tải feed”, trình duyệt mới gọi thẳng tới địa chỉ bạn nhập — không qua máy chủ trung gian nào.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -140,7 +144,7 @@ export default function RssJsonPage() {
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'flex-start' } }}>
             <TextField
               fullWidth
-              label="Địa chỉ feed (không bắt buộc)"
+              label={t('Địa chỉ feed (không bắt buộc)')}
               placeholder="https://example.com/feed.xml"
               value={url}
               error={!!urlProblem}
@@ -158,13 +162,13 @@ export default function RssJsonPage() {
               startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <CloudDownloadIcon />}
               onClick={() => void load()}
             >
-              {loading ? 'Đang tải…' : 'Tải feed'}
+              {loading ? t('Đang tải…') : t('Tải feed')}
             </Button>
           </Stack>
           {fetchError && <Alert severity="error">{fetchError}</Alert>}
           <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <Typography variant="body2" id="rss-view">
-              Kết quả
+              {t('Kết quả')}
             </Typography>
             <ToggleButtonGroup
               exclusive
@@ -174,14 +178,15 @@ export default function RssJsonPage() {
               value={view}
               onChange={(_, v: View | null) => v && setView(v)}
             >
-              <ToggleButton value="normalized">Đã chuẩn hoá</ToggleButton>
-              <ToggleButton value="raw">Nguyên bản (mọi thẻ)</ToggleButton>
+              <ToggleButton value="normalized">{t('Đã chuẩn hoá')}</ToggleButton>
+              <ToggleButton value="raw">{t('Nguyên bản (mọi thẻ)')}</ToggleButton>
             </ToggleButtonGroup>
           </Stack>
           <Typography variant="body2" color="text.secondary">
-            Bản chuẩn hoá dùng chung một bộ khoá cho mọi loại feed (title, link, published, author, summary, content,
-            categories, enclosures) và đổi ngày giờ về ISO 8601. Bản nguyên bản giữ mọi thẻ và thuộc tính (
-            <code>@_</code>) của XML gốc.
+            {tRich(
+              'Bản chuẩn hoá dùng chung một bộ khoá cho mọi loại feed (title, link, published, author, summary, content, categories, enclosures) và đổi ngày giờ về ISO 8601. Bản nguyên bản giữ mọi thẻ và thuộc tính (<code>@_</code>) của XML gốc.',
+              { code: (c) => <code>{c}</code> },
+            )}
           </Typography>
         </Stack>
       </Paper>
@@ -189,7 +194,7 @@ export default function RssJsonPage() {
       {feed && (
         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
           <Chip label={feed.format} color="primary" />
-          <Chip label={`${feed.itemCount} bài`} variant="outlined" />
+          <Chip label={t('{count} bài', { count: feed.itemCount })} variant="outlined" />
           {feed.title && (
             <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{feed.title}</Typography>
           )}
@@ -198,23 +203,23 @@ export default function RssJsonPage() {
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
         <CodeField
-          label="XML của feed"
+          label={t('XML của feed')}
           value={input}
           onChange={setInput}
-          placeholder="Dán nội dung RSS / Atom vào đây…"
+          placeholder={t('Dán nội dung RSS / Atom vào đây…')}
           noWrap
           minRows={14}
           maxRows={24}
           actions={
             <>
               <Button size="small" onClick={() => setInput(SAMPLE)}>
-                Mẫu
+                {t('Mẫu')}
               </Button>
               <Button size="small" onClick={() => fileRef.current?.click()}>
-                Mở file
+                {t('Mở file')}
               </Button>
               <Button size="small" color="inherit" disabled={!input} onClick={() => setInput('')}>
-                Xoá
+                {t('Xoá')}
               </Button>
             </>
           }
@@ -225,7 +230,7 @@ export default function RssJsonPage() {
           noWrap
           minRows={14}
           maxRows={24}
-          placeholder="Kết quả hiện ở đây"
+          placeholder={t('Kết quả hiện ở đây')}
           actions={
             <Button
               size="small"
@@ -233,7 +238,7 @@ export default function RssJsonPage() {
               disabled={!result.output}
               onClick={() => downloadText(result.output, 'feed.json', 'application/json;charset=utf-8')}
             >
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />

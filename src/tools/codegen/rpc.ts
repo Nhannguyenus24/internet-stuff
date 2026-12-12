@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 /**
  * Gọi Web Worker kiểu hỏi–đáp: mỗi yêu cầu có id, worker trả lời đúng id đó.
  * Worker chỉ được tạo khi gọi lần đầu (thư viện nặng nên không tải sớm).
@@ -32,7 +34,7 @@ export class RpcWorker<Req extends object, Res> {
     })
     worker.addEventListener('error', (ev) => {
       // Worker hỏng (không tải được mã…): báo lỗi cho mọi yêu cầu đang chờ rồi bỏ worker để lần sau tạo lại
-      const error = new Error(ev.message || 'Không khởi chạy được bộ xử lý.')
+      const error = new Error(ev.message || t('Không khởi chạy được bộ xử lý.'))
       for (const waiting of this.pending.values()) waiting.reject(error)
       this.pending.clear()
       this.dispose()

@@ -33,6 +33,15 @@ import { sendFiles } from '../../lib/handoff.ts'
 import { imageToPdf, isImageFile } from './imageToPdf.ts'
 import { CancelledError, Compressor } from './client.ts'
 import { LEVELS, TARGET_LADDER, type CompressOptions } from './engine.ts'
+import { t, tRich } from '../../i18n/index.ts'
+
+/** Tên và mô tả các mức nén (để ở đây vì engine.ts còn được nạp trong worker, nơi không có từ điển) */
+const LEVEL_TEXT: Record<string, { label: string; hint: string }> = {
+  light: { label: t('Nhẹ'), hint: t('Gần như không đổi, hợp để in') },
+  balanced: { label: t('Cân bằng'), hint: t('Khuyên dùng — đọc trên màn hình rất nét') },
+  strong: { label: t('Mạnh'), hint: t('Nhỏ hơn nhiều, ảnh hơi mềm') },
+  extreme: { label: t('Tối đa'), hint: t('Nhỏ nhất, ảnh giảm chất lượng rõ') },
+}
 
 type Mode = 'preset' | 'target' | 'custom'
 
@@ -81,12 +90,12 @@ const isDocx = (f: File) => /\.docx$/i.test(f.name)
 
 /** Các công cụ nhận tiếp file PDF vừa nén */
 const NEXT_TOOLS = [
-  { path: '/pdf/merge', label: 'Gộp PDF' },
-  { path: '/pdf/split', label: 'Tách PDF' },
-  { path: '/pdf/rotate', label: 'Xoay PDF' },
-  { path: '/pdf/extract', label: 'Trích trang' },
-  { path: '/pdf/watermark', label: 'Chèn watermark' },
-  { path: '/pdf/to-word', label: 'PDF sang Word' },
+  { path: '/pdf/merge', label: t('Gộp PDF') },
+  { path: '/pdf/split', label: t('Tách PDF') },
+  { path: '/pdf/rotate', label: t('Xoay PDF') },
+  { path: '/pdf/extract', label: t('Trích trang') },
+  { path: '/pdf/watermark', label: t('Chèn watermark') },
+  { path: '/pdf/to-word', label: t('PDF sang Word') },
 ]
 
 function canShareFile(file: File): boolean {
@@ -119,7 +128,7 @@ async function compressFile(
     } else {
       missedTarget = true
       for (const [i, step] of TARGET_LADDER.entries()) {
-        const attempt = `Lần thử ${i + 1}/${TARGET_LADDER.length}`
+        const attempt = t('Lần thử {n}/{total}', { n: i + 1, total: TARGET_LADDER.length })
         onProgress({ page: 0, total: 0, attempt })
         const out = await compressor.run(file, { ...step, grayscale: s.grayscale }, (page, total) =>
           onProgress({ page, total, attempt }),
@@ -298,29 +307,32 @@ export default function PdfCompressPage() {
     <Stack spacing={3}>
       <Box>
         <Typography variant="h4" component="h1" gutterBottom>
-          Nén PDF
+          {t('Nén PDF')}
         </Typography>
         <Typography color="text.secondary">
-          Giảm độ phân giải và nén lại ảnh bên trong, giữ nguyên chữ, font và hình vector. Thả ảnh JPG/PNG vào
-          cũng được — ảnh sẽ thành PDF rồi nén.
+          {t(
+            'Giảm độ phân giải và nén lại ảnh bên trong, giữ nguyên chữ, font và hình vector. Thả ảnh JPG/PNG vào cũng được — ảnh sẽ thành PDF rồi nén.',
+          )}
         </Typography>
         <Stack direction="row" spacing={0.75} sx={{ mt: 1, alignItems: 'center', color: 'text.secondary' }}>
           <LockIcon sx={{ fontSize: 16 }} />
-          <Typography variant="caption">Xử lý ngay trên máy bạn — file không được tải lên đâu cả.</Typography>
+          <Typography variant="caption">{t('Xử lý ngay trên máy bạn — file không được tải lên đâu cả.')}</Typography>
         </Stack>
       </Box>
 
       <FileDropzone
         accept="application/pdf,.pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-        title="Kéo thả PDF hoặc ảnh vào đây"
-        subtitle="hoặc bấm để chọn — có thể chọn nhiều file"
+        title={t('Kéo thả PDF hoặc ảnh vào đây')}
+        subtitle={t('hoặc bấm để chọn — có thể chọn nhiều file')}
         onFiles={addFiles}
       />
 
       {office.length > 0 && (
         <Alert severity="info" onClose={() => setOffice([])}>
-          Chưa nén trực tiếp được file Word, Excel, PowerPoint ({office.map((f) => f.name).join(', ')}). Với file
-          .docx: đổi sang PDF trước rồi quay lại đây nén. Excel và PowerPoint: hãy xuất PDF từ chính phần mềm đó.
+          {t(
+            'Chưa nén trực tiếp được file Word, Excel, PowerPoint ({files}). Với file .docx: đổi sang PDF trước rồi quay lại đây nén. Excel và PowerPoint: hãy xuất PDF từ chính phần mềm đó.',
+            { files: office.map((f) => f.name).join(', ') },
+          )}
           {office.some(isDocx) && (
             <Box sx={{ mt: 1 }}>
               <Button
@@ -329,7 +341,7 @@ export default function PdfCompressPage() {
                 endIcon={<ArrowForwardIcon />}
                 onClick={() => sendTo('/convert/docx-pdf', office.filter(isDocx))}
               >
-                Mở công cụ DOCX → PDF
+                {t('Mở công cụ DOCX → PDF')}
               </Button>
             </Box>
           )}
@@ -347,15 +359,15 @@ export default function PdfCompressPage() {
             disabled={running}
             onChange={(_, mode: Mode | null) => mode && set({ mode })}
           >
-            <ToggleButton value="preset">Mức nén</ToggleButton>
-            <ToggleButton value="target">Dung lượng mục tiêu</ToggleButton>
-            <ToggleButton value="custom">Tuỳ chỉnh</ToggleButton>
+            <ToggleButton value="preset">{t('Mức nén')}</ToggleButton>
+            <ToggleButton value="target">{t('Dung lượng mục tiêu')}</ToggleButton>
+            <ToggleButton value="custom">{t('Tuỳ chỉnh')}</ToggleButton>
           </ToggleButtonGroup>
 
           {settings.mode === 'preset' && (
             <Box
               role="radiogroup"
-              aria-label="Mức nén"
+              aria-label={t('Mức nén')}
               sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' } }}
             >
               {LEVELS.map((l) => {
@@ -378,12 +390,12 @@ export default function PdfCompressPage() {
                     }}
                   >
                     <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-                      <Typography sx={{ fontWeight: 600 }}>{l.label}</Typography>
+                      <Typography sx={{ fontWeight: 600 }}>{LEVEL_TEXT[l.id]?.label}</Typography>
                       <Typography variant="caption" color="text.secondary">
                         {l.dpi} dpi · {l.quality}%
                       </Typography>
                     </Stack>
-                    <Typography variant="body2" color="text.secondary">{l.hint}</Typography>
+                    <Typography variant="body2" color="text.secondary">{LEVEL_TEXT[l.id]?.hint}</Typography>
                   </ButtonBase>
                 )
               })}
@@ -393,11 +405,11 @@ export default function PdfCompressPage() {
           {settings.mode === 'target' && (
             <Stack spacing={1}>
               <TextField
-                label="Mỗi file không quá"
+                label={t('Mỗi file không quá')}
                 value={settings.targetMb}
                 disabled={running}
                 error={targetInvalid}
-                helperText={targetInvalid ? 'Nhập một số lớn hơn 0' : undefined}
+                helperText={targetInvalid ? t('Nhập một số lớn hơn 0') : undefined}
                 onChange={(e) => set({ targetMb: e.target.value })}
                 sx={{ maxWidth: 220 }}
                 slotProps={{
@@ -406,7 +418,7 @@ export default function PdfCompressPage() {
                 }}
               />
               <Typography variant="body2" color="text.secondary">
-                Thử lần lượt từ mức nhẹ đến mạnh và dừng ở mức đẹp nhất vừa đủ nhỏ. Lâu hơn vì có thể chạy nhiều lần.
+                {t('Thử lần lượt từ mức nhẹ đến mạnh và dừng ở mức đẹp nhất vừa đủ nhỏ. Lâu hơn vì có thể chạy nhiều lần.')}
               </Typography>
             </Stack>
           )}
@@ -414,7 +426,7 @@ export default function PdfCompressPage() {
           {settings.mode === 'custom' && (
             <Stack spacing={1}>
               <Typography variant="body2" id="dpi-label">
-                Độ phân giải ảnh: <b>{settings.dpi} dpi</b>
+                {tRich('Độ phân giải ảnh: <b>{dpi} dpi</b>', { b: (c) => <b>{c}</b>, dpi: settings.dpi })}
               </Typography>
               <Slider
                 aria-labelledby="dpi-label"
@@ -427,7 +439,7 @@ export default function PdfCompressPage() {
                 marks={[{ value: 72, label: '72' }, { value: 150, label: '150' }, { value: 300, label: '300' }]}
               />
               <Typography variant="body2" id="quality-label">
-                Chất lượng JPEG: <b>{settings.quality}%</b>
+                {tRich('Chất lượng JPEG: <b>{quality}%</b>', { b: (c) => <b>{c}</b>, quality: settings.quality })}
               </Typography>
               <Slider
                 aria-labelledby="quality-label"
@@ -448,7 +460,7 @@ export default function PdfCompressPage() {
                 onChange={(e) => set({ grayscale: e.target.checked })}
               />
             }
-            label="Chuyển sang đen trắng (nhỏ hơn nữa)"
+            label={t('Chuyển sang đen trắng (nhỏ hơn nữa)')}
           />
         </Stack>
       </Paper>
@@ -463,8 +475,11 @@ export default function PdfCompressPage() {
 
       {done.length > 1 && savedAfter < savedBefore && (
         <Alert severity="success" variant="outlined">
-          Tổng cộng {formatBytes(savedBefore)} → {formatBytes(savedAfter)}, tiết kiệm{' '}
-          {Math.round((1 - savedAfter / savedBefore) * 100)}%.
+          {t('Tổng cộng {before} → {after}, tiết kiệm {percent}%.', {
+            before: formatBytes(savedBefore),
+            after: formatBytes(savedAfter),
+            percent: Math.round((1 - savedAfter / savedBefore) * 100),
+          })}
         </Alert>
       )}
 
@@ -472,18 +487,18 @@ export default function PdfCompressPage() {
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {running ? (
             <Button variant="outlined" color="inherit" onClick={cancel}>
-              Huỷ
+              {t('Huỷ')}
             </Button>
           ) : (
             <>
               {queued > 0 && (
                 <Button variant="contained" size="large" disabled={targetInvalid} onClick={start}>
-                  Nén {queued > 1 ? `${queued} file` : 'ngay'}
+                  {queued > 1 ? t('Nén {count} file', { count: queued }) : t('Nén ngay')}
                 </Button>
               )}
               {done.length > 1 && (
                 <Button variant="contained" startIcon={<DownloadIcon />} onClick={downloadAll}>
-                  Tải tất cả
+                  {t('Tải tất cả')}
                 </Button>
               )}
               {done.length > 1 && (
@@ -492,16 +507,16 @@ export default function PdfCompressPage() {
                   endIcon={<ArrowForwardIcon />}
                   onClick={() => sendTo('/pdf/merge', done.map((it) => it.result!.file))}
                 >
-                  Gộp các file đã nén
+                  {t('Gộp các file đã nén')}
                 </Button>
               )}
               {finished > 0 && (
                 <Button variant="outlined" disabled={targetInvalid} onClick={requeue}>
-                  Nén lại với thiết lập hiện tại
+                  {t('Nén lại với thiết lập hiện tại')}
                 </Button>
               )}
               <Button color="inherit" onClick={clearAll}>
-                Xoá hết
+                {t('Xoá hết')}
               </Button>
             </>
           )}
@@ -558,7 +573,7 @@ function FileRow({
               </>
             )}
             {status === 'working' &&
-              ` · ${[progress?.attempt, preparing ? 'đang đổi ảnh thành PDF…' : determinate ? `trang ${progress.page}/${progress.total}` : 'đang chuẩn bị…']
+              ` · ${[progress?.attempt, preparing ? t('đang đổi ảnh thành PDF…') : determinate ? t('trang {page}/{total}', { page: progress.page, total: progress.total }) : t('đang chuẩn bị…')]
                 .filter(Boolean)
                 .join(' · ')}`}
           </Typography>
@@ -576,12 +591,12 @@ function FileRow({
             startIcon={<DownloadIcon />}
             sx={{ flexShrink: 0 }}
           >
-            Tải về
+            {t('Tải về')}
           </Button>
         )}
         {result && shareable && (
           <Button size="small" startIcon={<ShareIcon />} onClick={share} sx={{ flexShrink: 0 }}>
-            Chia sẻ
+            {t('Chia sẻ')}
           </Button>
         )}
         {result && (
@@ -594,20 +609,20 @@ function FileRow({
               aria-haspopup="menu"
               sx={{ flexShrink: 0 }}
             >
-              Dùng tiếp
+              {t('Dùng tiếp')}
             </Button>
             <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
-              {NEXT_TOOLS.map((t) => (
-                <MenuItem key={t.path} onClick={() => onSendTo(t.path, [result.file])}>
-                  {t.label}
+              {NEXT_TOOLS.map((tool) => (
+                <MenuItem key={tool.path} onClick={() => onSendTo(tool.path, [result.file])}>
+                  {tool.label}
                 </MenuItem>
               ))}
             </Menu>
           </>
         )}
-        <Tooltip title="Bỏ file này">
+        <Tooltip title={t('Bỏ file này')}>
           <span>
-            <IconButton size="small" disabled={disabled} onClick={onRemove} aria-label={`Bỏ ${file.name}`}>
+            <IconButton size="small" disabled={disabled} onClick={onRemove} aria-label={t('Bỏ {name}', { name: file.name })}>
               <CloseIcon fontSize="small" />
             </IconButton>
           </span>
@@ -622,31 +637,31 @@ function FileRow({
       )}
       {status === 'error' && (
         <Alert severity="error" sx={{ mt: 1.5 }}>
-          Không nén được file này. {error}
+          {t('Không nén được file này. {error}', { error: error ?? '' })}
         </Alert>
       )}
       {result?.keptOriginal && kind === 'image' && (
         <Alert severity="info" sx={{ mt: 1.5 }}>
-          Đã đổi ảnh thành PDF; nén thêm không làm nhỏ hơn được nên giữ bản PDF vừa tạo.
+          {t('Đã đổi ảnh thành PDF; nén thêm không làm nhỏ hơn được nên giữ bản PDF vừa tạo.')}
         </Alert>
       )}
       {result && kind === 'image' && !smaller && !result.keptOriginal && (
         <Alert severity="info" sx={{ mt: 1.5 }}>
-          PDF tạo ra không nhỏ hơn ảnh gốc — ảnh này vốn đã được nén tốt.
+          {t('PDF tạo ra không nhỏ hơn ảnh gốc — ảnh này vốn đã được nén tốt.')}
         </Alert>
       )}
       {result?.keptOriginal && kind === 'pdf' && (
         <Alert severity="info" sx={{ mt: 1.5 }}>
           {result.alreadyUnderTarget
-            ? 'File đã nhỏ hơn dung lượng mục tiêu — không cần nén.'
+            ? t('File đã nhỏ hơn dung lượng mục tiêu — không cần nén.')
             : result.missedTarget
-            ? 'File đã được tối ưu sẵn, không nén nhỏ hơn được nên chưa đạt mục tiêu — giữ nguyên bản gốc.'
-            : 'File đã được tối ưu sẵn, nén lại không nhỏ hơn — giữ nguyên bản gốc.'}
+            ? t('File đã được tối ưu sẵn, không nén nhỏ hơn được nên chưa đạt mục tiêu — giữ nguyên bản gốc.')
+            : t('File đã được tối ưu sẵn, nén lại không nhỏ hơn — giữ nguyên bản gốc.')}
         </Alert>
       )}
       {result && !result.keptOriginal && result.missedTarget && (
         <Alert severity="warning" sx={{ mt: 1.5 }}>
-          Chưa đạt dung lượng mục tiêu — đây là mức nhỏ nhất nén được. Thử bật đen trắng để giảm thêm.
+          {t('Chưa đạt dung lượng mục tiêu — đây là mức nhỏ nhất nén được. Thử bật đen trắng để giảm thêm.')}
         </Alert>
       )}
     </Paper>

@@ -1,5 +1,6 @@
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { t } from '../../i18n/index.ts'
 
 GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -50,7 +51,7 @@ interface Line {
 
 export class PdfPasswordError extends Error {
   constructor() {
-    super('File PDF có mật khẩu — hãy gỡ mật khẩu trước.')
+    super(t('File PDF có mật khẩu — hãy gỡ mật khẩu trước.'))
   }
 }
 
@@ -187,7 +188,7 @@ export async function extractPdfText(
   } catch (e) {
     await task.destroy().catch(() => {})
     if (e instanceof Error && e.name === 'PasswordException') throw new PdfPasswordError()
-    throw new Error('Không đọc được file — file hỏng hoặc không phải PDF hợp lệ.', { cause: e })
+    throw new Error(t('Không đọc được file — file hỏng hoặc không phải PDF hợp lệ.'), { cause: e })
   }
 
   try {

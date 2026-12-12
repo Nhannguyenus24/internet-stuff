@@ -16,21 +16,22 @@ import { formatBytes } from '../../lib/format.ts'
 import { byteLength, parse, print, SAMPLE, stats } from './lib.ts'
 import { jumpTo, twoColumns } from './helpers.ts'
 import { ErrorAlert, OpenFileButton } from './parts.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 
 type Mode = 'format' | 'validate' | 'minify'
 
 const COPY: Record<Mode, { title: string; description: string }> = {
   format: {
-    title: 'JSON Formatter',
-    description: 'Làm đẹp JSON: thụt lề, xuống dòng, tuỳ chọn sắp xếp khoá. Số lớn được giữ nguyên từng chữ số.',
+    title: t('JSON Formatter'),
+    description: t('Làm đẹp JSON: thụt lề, xuống dòng, tuỳ chọn sắp xếp khoá. Số lớn được giữ nguyên từng chữ số.'),
   },
   validate: {
-    title: 'JSON Validator',
-    description: 'Kiểm tra JSON có hợp lệ không và chỉ ra chính xác dòng, cột bị lỗi.',
+    title: t('JSON Validator'),
+    description: t('Kiểm tra JSON có hợp lệ không và chỉ ra chính xác dòng, cột bị lỗi.'),
   },
   minify: {
-    title: 'JSON Minifier',
-    description: 'Bỏ hết khoảng trắng và xuống dòng thừa để JSON nhỏ nhất có thể.',
+    title: t('JSON Minifier'),
+    description: t('Bỏ hết khoảng trắng và xuống dòng thừa để JSON nhỏ nhất có thể.'),
   },
 }
 
@@ -56,10 +57,10 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
   const inputField = (
     <Box ref={inputWrap}>
       <CodeField
-        label="JSON đầu vào"
+        label={t('JSON đầu vào')}
         value={input}
         onChange={setInput}
-        placeholder='Dán JSON vào đây, vd {"a": 1}'
+        placeholder={t('Dán JSON vào đây, vd {"a": 1}')}
         minRows={mode === 'validate' ? 12 : 14}
         maxRows={24}
         noWrap
@@ -67,11 +68,11 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
         actions={
           <>
             <Button size="small" onClick={() => setInput(SAMPLE)}>
-              Dán mẫu
+              {t('Dán mẫu')}
             </Button>
             <OpenFileButton accept=".json,.txt,application/json,text/plain" onText={setInput} />
             <Button size="small" color="inherit" disabled={!input} onClick={() => setInput('')}>
-              Xoá
+              {t('Xoá')}
             </Button>
           </>
         }
@@ -83,7 +84,7 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
     <ErrorAlert
       text={text}
       error={result.error}
-      prefix={mode === 'validate' ? <Typography sx={{ fontWeight: 700, mb: 0.5 }}>JSON không hợp lệ</Typography> : undefined}
+      prefix={mode === 'validate' ? <Typography sx={{ fontWeight: 700, mb: 0.5 }}>{t('JSON không hợp lệ')}</Typography> : undefined}
       onJump={() => jumpTo(inputWrap, result.error.offset)}
     />
   )
@@ -95,7 +96,7 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
       {mode === 'format' && (
         <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
           <Typography variant="body2" color="text.secondary">
-            Thụt lề
+            {t('Thụt lề')}
           </Typography>
           <ToggleButtonGroup
             exclusive
@@ -103,15 +104,15 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
             color="primary"
             value={indent}
             onChange={(_, v: keyof typeof INDENTS | null) => v && setIndent(v)}
-            aria-label="Kiểu thụt lề"
+            aria-label={t('Kiểu thụt lề')}
           >
-            <ToggleButton value="2">2 dấu cách</ToggleButton>
-            <ToggleButton value="4">4 dấu cách</ToggleButton>
-            <ToggleButton value="tab">Tab</ToggleButton>
+            <ToggleButton value="2">{t('2 dấu cách')}</ToggleButton>
+            <ToggleButton value="4">{t('4 dấu cách')}</ToggleButton>
+            <ToggleButton value="tab">{t('Tab')}</ToggleButton>
           </ToggleButtonGroup>
           <FormControlLabel
             control={<Switch checked={sortKeys} onChange={(e) => setSortKeys(e.target.checked)} />}
-            label="Sắp xếp khoá A→Z"
+            label={t('Sắp xếp khoá A→Z')}
           />
         </Stack>
       )}
@@ -120,25 +121,28 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
         <Stack spacing={2}>
           {inputField}
           {errorAlert}
-          {result === null && <Alert severity="info">Dán JSON vào ô trên để kiểm tra.</Alert>}
+          {result === null && <Alert severity="info">{t('Dán JSON vào ô trên để kiểm tra.')}</Alert>}
           {result?.ok && info && (
             <Alert severity="success">
-              <Typography sx={{ fontWeight: 700 }}>JSON hợp lệ</Typography>
+              <Typography sx={{ fontWeight: 700 }}>{t('JSON hợp lệ')}</Typography>
               <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 1 }}>
-                <Chip size="small" label={`Gốc: ${info.rootType}`} />
-                <Chip size="small" label={`${info.keys} khoá`} />
-                <Chip size="small" label={`${info.items} phần tử mảng`} />
-                <Chip size="small" label={`Lồng sâu ${info.depth} cấp`} />
+                <Chip size="small" label={t('Gốc: {type}', { type: info.rootType })} />
+                <Chip size="small" label={t('{count} khoá', { count: info.keys })} />
+                <Chip size="small" label={t('{count} phần tử mảng', { count: info.items })} />
+                <Chip size="small" label={t('Lồng sâu {depth} cấp', { depth: info.depth })} />
                 <Chip size="small" label={formatBytes(before)} />
               </Stack>
             </Alert>
           )}
           {info && info.duplicates.length > 0 && (
             <Alert severity="warning">
-              Có khoá bị lặp trong cùng một đối tượng (vẫn hợp lệ, nhưng chỉ giá trị cuối được dùng):{' '}
-              <Box component="span" sx={{ fontFamily: 'monospace' }}>
-                {info.duplicates.join(', ')}
-              </Box>
+              {tRich('Có khoá bị lặp trong cùng một đối tượng (vẫn hợp lệ, nhưng chỉ giá trị cuối được dùng): {paths}', {
+                paths: (
+                  <Box component="span" sx={{ fontFamily: 'monospace' }}>
+                    {info.duplicates.join(', ')}
+                  </Box>
+                ),
+              })}
             </Alert>
           )}
         </Stack>
@@ -147,7 +151,7 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
           <Box sx={twoColumns}>
             {inputField}
             <CodeField
-              label={mode === 'minify' ? 'JSON đã thu gọn' : 'JSON đã định dạng'}
+              label={mode === 'minify' ? t('JSON đã thu gọn') : t('JSON đã định dạng')}
               value={output}
               minRows={14}
               maxRows={24}
@@ -160,7 +164,7 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
                     downloadText(output, mode === 'minify' ? 'data.min.json' : 'data.json', 'application/json')
                   }
                 >
-                  Tải về
+                  {t('Tải về')}
                 </Button>
               }
             />
@@ -168,10 +172,18 @@ export default function JsonTextTool({ mode }: { mode: Mode }) {
           {errorAlert}
           {mode === 'minify' && result?.ok && (
             <Alert severity={after < before ? 'success' : 'info'} variant="outlined">
-              {formatBytes(before)} → <b>{formatBytes(after)}</b>
               {after < before
-                ? ` — nhỏ hơn ${Math.round((1 - after / before) * 100)}%.`
-                : ' — JSON này vốn đã gọn rồi.'}
+                ? tRich('{before} → <b>{after}</b> — nhỏ hơn {percent}%.', {
+                    b: (c) => <b>{c}</b>,
+                    before: formatBytes(before),
+                    after: formatBytes(after),
+                    percent: Math.round((1 - after / before) * 100),
+                  })
+                : tRich('{before} → <b>{after}</b> — JSON này vốn đã gọn rồi.', {
+                    b: (c) => <b>{c}</b>,
+                    before: formatBytes(before),
+                    after: formatBytes(after),
+                  })}
             </Alert>
           )}
         </>

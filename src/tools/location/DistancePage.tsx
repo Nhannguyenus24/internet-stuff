@@ -11,16 +11,17 @@ import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import CoordField, { COORD_HINT } from './CoordField.tsx'
 import { compass, formatDecimal, formatDMS, haversine, initialBearing, midpoint, parseLatLng, vincenty } from './geo.ts'
+import { locale, t } from '../../i18n/index.ts'
 
 const nf = (n: number, digits: number) =>
-  n.toLocaleString('vi-VN', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  n.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
 function units(m: number) {
   return [
     { unit: 'km', text: nf(m / 1000, 3) },
     { unit: 'm', text: nf(m, 1) },
-    { unit: 'dặm (mi)', text: nf(m / 1609.344, 3) },
-    { unit: 'hải lý (nmi)', text: nf(m / 1852, 3) },
+    { unit: t('dặm (mi)'), text: nf(m / 1609.344, 3) },
+    { unit: t('hải lý (nmi)'), text: nf(m / 1852, 3) },
   ]
 }
 
@@ -70,17 +71,17 @@ export default function DistancePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tính khoảng cách"
-        description="Khoảng cách đường chim bay giữa hai toạ độ, kèm góc phương vị và trung điểm."
-        note="Tính ngay trên máy bạn. Nút “vị trí của tôi” chỉ hỏi quyền định vị khi bạn bấm, và vị trí không được gửi đi đâu."
+        title={t('Tính khoảng cách')}
+        description={t('Khoảng cách đường chim bay giữa hai toạ độ, kèm góc phương vị và trung điểm.')}
+        note={t('Tính ngay trên máy bạn. Nút “vị trí của tôi” chỉ hỏi quyền định vị khi bạn bấm, và vị trí không được gửi đi đâu.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) auto minmax(0, 1fr)' }, alignItems: 'start' }}>
-          <CoordField label="Điểm A" value={a} onChange={setA} locate testId="point-a" />
-          <Tooltip title="Đổi chỗ A và B">
+          <CoordField label={t('Điểm A')} value={a} onChange={setA} locate testId="point-a" />
+          <Tooltip title={t('Đổi chỗ A và B')}>
             <IconButton
-              aria-label="Đổi chỗ điểm A và điểm B"
+              aria-label={t('Đổi chỗ điểm A và điểm B')}
               sx={{ justifySelf: 'center', mt: { md: 1 }, transform: { md: 'rotate(90deg)' } }}
               onClick={() => {
                 setA(b)
@@ -90,7 +91,7 @@ export default function DistancePage() {
               <SwapVertIcon />
             </IconButton>
           </Tooltip>
-          <CoordField label="Điểm B" value={b} onChange={setB} locate testId="point-b" />
+          <CoordField label={t('Điểm B')} value={b} onChange={setB} locate testId="point-b" />
         </Box>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
           {COORD_HINT}
@@ -102,19 +103,22 @@ export default function DistancePage() {
           <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
             {ellip ? (
               <DistanceCard
-                title="Trên ellipsoid WGS-84 (Vincenty)"
-                sub="Chính xác tới milimét — nên dùng số này"
+                title={t('Trên ellipsoid WGS-84 (Vincenty)')}
+                sub={t('Chính xác tới milimét — nên dùng số này')}
                 meters={ellip.distance}
                 testId="dist-vincenty"
               />
             ) : (
               <Alert severity="info">
-                Hai điểm gần như đối xứng nhau qua tâm Trái Đất nên công thức Vincenty không hội tụ — hãy dùng kết quả mặt cầu bên cạnh.
+                {t('Hai điểm gần như đối xứng nhau qua tâm Trái Đất nên công thức Vincenty không hội tụ — hãy dùng kết quả mặt cầu bên cạnh.')}
               </Alert>
             )}
             <DistanceCard
-              title="Trên mặt cầu (haversine)"
-              sub="Coi Trái Đất là hình cầu bán kính 6 371,009 km — sai lệch tới ~0,5%"
+              title={t('Trên mặt cầu (haversine)')}
+              sub={t('Coi Trái Đất là hình cầu bán kính {radius} km — sai lệch tới ~{percent}%', {
+                radius: nf(6371.009, 3),
+                percent: nf(0.5, 1),
+              })}
               meters={great}
               testId="dist-haversine"
             />
@@ -123,24 +127,24 @@ export default function DistancePage() {
           <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
             <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
               <Box>
-                <Typography variant="subtitle2">Góc phương vị ban đầu (A → B)</Typography>
+                <Typography variant="subtitle2">{t('Góc phương vị ban đầu (A → B)')}</Typography>
                 {bearing === null ? (
-                  <Typography color="text.secondary">Hai điểm trùng nhau.</Typography>
+                  <Typography color="text.secondary">{t('Hai điểm trùng nhau.')}</Typography>
                 ) : (
                   <Typography data-testid="bearing" sx={{ fontSize: '1.5rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
                     {nf(bearing, 2)}°{' '}
                     <Typography component="span" color="text.secondary">
-                      hướng {compass(bearing)}
+                      {compass(bearing)}
                     </Typography>
                   </Typography>
                 )}
                 <Typography variant="caption" color="text.secondary">
-                  0° = Bắc, 90° = Đông. B: Bắc, Đ: Đông, N: Nam, T: Tây.
+                  {t('0° = Bắc, 90° = Đông. B: Bắc, Đ: Đông, N: Nam, T: Tây.')}
                 </Typography>
               </Box>
               {mid && (
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography variant="subtitle2">Trung điểm (trên đường tròn lớn)</Typography>
+                  <Typography variant="subtitle2">{t('Trung điểm (trên đường tròn lớn)')}</Typography>
                   <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                     <Typography data-testid="midpoint" sx={{ fontSize: '1.125rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>
                       {formatDecimal(mid)}

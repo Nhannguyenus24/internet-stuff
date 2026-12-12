@@ -4,6 +4,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import type { JsonError } from './lib.ts'
 import { MONO } from '../../theme.ts'
+import { t, tRich } from '../../i18n/index.ts'
 
 /** Nút nhỏ mở file văn bản từ máy và trả về nội dung. */
 export function OpenFileButton({ accept, onText }: { accept: string; onText: (text: string, name: string) => void }) {
@@ -22,7 +23,7 @@ export function OpenFileButton({ accept, onText }: { accept: string; onText: (te
         }}
       />
       <Button size="small" onClick={() => ref.current?.click()}>
-        Mở file
+        {t('Mở file')}
       </Button>
     </>
   )
@@ -58,17 +59,19 @@ export function ErrorAlert({
       action={
         onJump && (
           <Button color="inherit" size="small" onClick={onJump}>
-            Tới chỗ lỗi
+            {t('Tới chỗ lỗi')}
           </Button>
         )
       }
       sx={{ '& .MuiAlert-message': { minWidth: 0, flexGrow: 1 } }}
     >
       {prefix}
-      <b>
-        Dòng {error.line}, cột {error.column}:
-      </b>{' '}
-      {error.message}
+      {tRich('<b>Dòng {line}, cột {column}:</b> {message}', {
+        b: (c) => <b>{c}</b>,
+        line: error.line,
+        column: error.column,
+        message: error.message,
+      })}
       <Box
         component="pre"
         sx={{

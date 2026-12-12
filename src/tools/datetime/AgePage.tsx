@@ -5,9 +5,10 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { Section, StatGrid } from '../text/ui.tsx'
-import { computeAge, formatVi, formatYMD, parseYMD, todayYMD, weekday, WEEKDAYS_VI, ymdText } from './lib.ts'
+import { locale, t } from '../../i18n/index.ts'
+import { computeAge, formatDate, formatLongDate, formatYMD, parseYMD, todayYMD, unitText, weekdayName, ymdText } from './lib.ts'
 
-const nf = new Intl.NumberFormat('vi-VN')
+const nf = new Intl.NumberFormat(locale())
 const dateProps = { inputLabel: { shrink: true } } as const
 
 export default function AgePage() {
@@ -21,13 +22,13 @@ export default function AgePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tính tuổi"
-        description="Tuổi chính xác theo năm, tháng, ngày — kèm số ngày đã sống và còn bao lâu đến sinh nhật."
+        title={t('Tính tuổi')}
+        description={t('Tuổi chính xác theo năm, tháng, ngày — kèm số ngày đã sống và còn bao lâu đến sinh nhật.')}
       />
       <Section>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
           <TextField
-            label="Ngày sinh"
+            label={t('Ngày sinh')}
             type="date"
             value={birth}
             onChange={(e) => setBirth(e.target.value)}
@@ -35,7 +36,7 @@ export default function AgePage() {
             sx={{ flex: 1 }}
           />
           <TextField
-            label="Tính đến ngày"
+            label={t('Tính đến ngày')}
             type="date"
             value={at}
             onChange={(e) => setAt(e.target.value)}
@@ -45,32 +46,32 @@ export default function AgePage() {
         </Stack>
       </Section>
 
-      {(!b || !a) && <Typography color="text.secondary">Nhập ngày sinh để xem tuổi.</Typography>}
-      {b && a && !r && <Alert severity="error">Ngày sinh phải trước hoặc bằng ngày tính.</Alert>}
+      {(!b || !a) && <Typography color="text.secondary">{t('Nhập ngày sinh để xem tuổi.')}</Typography>}
+      {b && a && !r && <Alert severity="error">{t('Ngày sinh phải trước hoặc bằng ngày tính.')}</Alert>}
       {r && b && a && (
         <Stack spacing={2}>
           {r.daysToBirthday === 0 && r.age.totalDays > 0 && (
-            <Alert severity="success">Hôm nay là sinh nhật — tròn {r.age.years} tuổi. Chúc mừng sinh nhật! 🎂</Alert>
+            <Alert severity="success">{t('Hôm nay là sinh nhật — tròn {years} tuổi. Chúc mừng sinh nhật! 🎂', { years: r.age.years })}</Alert>
           )}
           <StatGrid
             min={170}
             items={[
-              { label: 'Tuổi', value: ymdText(r.age.years, r.age.months, r.age.days), primary: true },
-              { label: 'Tổng số tháng', value: nf.format(r.age.totalMonths) },
-              { label: 'Tổng số tuần', value: nf.format(r.totalWeeks) },
-              { label: 'Tổng số ngày', value: nf.format(r.age.totalDays) },
-              { label: 'Tổng số giờ (xấp xỉ)', value: nf.format(r.age.totalDays * 24) },
-              { label: 'Sinh vào', value: WEEKDAYS_VI[r.birthWeekday], hint: formatVi(b) },
+              { label: t('Tuổi'), value: ymdText(r.age.years, r.age.months, r.age.days), primary: true },
+              { label: t('Tổng số tháng'), value: nf.format(r.age.totalMonths) },
+              { label: t('Tổng số tuần'), value: nf.format(r.totalWeeks) },
+              { label: t('Tổng số ngày'), value: nf.format(r.age.totalDays) },
+              { label: t('Tổng số giờ (xấp xỉ)'), value: nf.format(r.age.totalDays * 24) },
+              { label: t('Sinh vào'), value: weekdayName(b), hint: formatDate(b) },
               {
-                label: 'Sinh nhật kế tiếp',
-                value: r.daysToBirthday === 0 ? 'Hôm nay' : `còn ${nf.format(r.daysToBirthday)} ngày`,
-                hint: `${WEEKDAYS_VI[weekday(r.nextBirthday)]}, ${formatVi(r.nextBirthday)} — tròn ${r.turning} tuổi`,
+                label: t('Sinh nhật kế tiếp'),
+                value: r.daysToBirthday === 0 ? t('Hôm nay') : t('còn {duration}', { duration: unitText(r.daysToBirthday, 'day') }),
+                hint: t('{date} — tròn {age} tuổi', { date: formatLongDate(r.nextBirthday), age: r.turning }),
               },
             ]}
           />
           {leapling && (
             <Alert severity="info">
-              Sinh ngày 29/2: ở năm không nhuận, sinh nhật được tính vào ngày 28/2.
+              {t('Sinh ngày 29/2: ở năm không nhuận, sinh nhật được tính vào ngày 28/2.')}
             </Alert>
           )}
         </Stack>

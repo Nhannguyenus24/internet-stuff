@@ -1,3 +1,5 @@
+import { t } from '../../../i18n/index.ts'
+
 /** DNS-over-HTTPS dạng JSON, gọi thẳng từ trình duyệt. Chỉ gồm các dịch vụ có bật CORS (đã kiểm). */
 export interface DohProvider {
   id: string
@@ -7,9 +9,9 @@ export interface DohProvider {
 }
 
 export const DOH_PROVIDERS: DohProvider[] = [
-  { id: 'cloudflare', name: 'Cloudflare (1.1.1.1)', location: 'Toàn cầu (anycast)', url: 'https://cloudflare-dns.com/dns-query' },
-  { id: 'google', name: 'Google (8.8.8.8)', location: 'Toàn cầu (anycast)', url: 'https://dns.google/resolve' },
-  { id: 'alidns', name: 'AliDNS (223.5.5.5)', location: 'Trung Quốc / châu Á', url: 'https://dns.alidns.com/resolve' },
+  { id: 'cloudflare', name: 'Cloudflare (1.1.1.1)', location: t('Toàn cầu (anycast)'), url: 'https://cloudflare-dns.com/dns-query' },
+  { id: 'google', name: 'Google (8.8.8.8)', location: t('Toàn cầu (anycast)'), url: 'https://dns.google/resolve' },
+  { id: 'alidns', name: 'AliDNS (223.5.5.5)', location: t('Trung Quốc / châu Á'), url: 'https://dns.alidns.com/resolve' },
 ]
 
 export const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SOA', 'CAA'] as const
@@ -48,7 +50,7 @@ export async function dohQuery(provider: DohProvider, name: string, type: Record
       headers: { accept: 'application/dns-json' },
       signal: ctrl.signal,
     })
-    if (!res.ok) throw new Error(`${provider.name} trả về mã ${res.status}`)
+    if (!res.ok) throw new Error(t('{name} trả về mã {status}', { name: provider.name, status: res.status }))
     const body = (await res.json()) as {
       Status: number
       AD?: boolean
@@ -68,8 +70,8 @@ export async function dohQuery(provider: DohProvider, name: string, type: Record
         })),
     }
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') throw new Error(`${provider.name} không trả lời kịp`, { cause: e })
-    if (e instanceof TypeError) throw new Error(`Không kết nối được tới ${provider.name}`, { cause: e })
+    if (e instanceof DOMException && e.name === 'AbortError') throw new Error(t('{name} không trả lời kịp', { name: provider.name }), { cause: e })
+    if (e instanceof TypeError) throw new Error(t('Không kết nối được tới {name}', { name: provider.name }), { cause: e })
     throw e
   } finally {
     clearTimeout(timer)
@@ -89,8 +91,8 @@ export function reverseName(ip: string, groups?: number[]): string {
 
 export function formatTtl(ttl: number | null): string {
   if (ttl === null) return '—'
-  if (ttl < 60) return `${ttl} giây`
-  if (ttl < 3600) return `${Math.round(ttl / 60)} phút`
-  if (ttl < 86400) return `${+(ttl / 3600).toFixed(1)} giờ`
-  return `${+(ttl / 86400).toFixed(1)} ngày`
+  if (ttl < 60) return t('{count} giây', { count: ttl })
+  if (ttl < 3600) return t('{count} phút', { count: Math.round(ttl / 60) })
+  if (ttl < 86400) return t('{count} giờ', { count: +(ttl / 3600).toFixed(1) })
+  return t('{count} ngày', { count: +(ttl / 86400).toFixed(1) })
 }

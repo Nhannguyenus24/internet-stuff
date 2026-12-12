@@ -17,7 +17,7 @@ function jsonErrorPosition(source: string, message: string): { line?: number; co
 function xmlToJson(source: string): { ok: true; json: string } | Extract<GenerateResult, { ok: false }> {
   const valid = XMLValidator.validate(source)
   if (valid !== true) {
-    return { ok: false, message: `XML không hợp lệ: ${valid.err.msg}`, line: valid.err.line, column: valid.err.col }
+    return { ok: false, code: 'xml-invalid', message: valid.err.msg, line: valid.err.line, column: valid.err.col }
   }
   const parsed: unknown = new XMLParser({
     ignoreAttributes: false,
@@ -33,7 +33,7 @@ function xmlToJson(source: string): { ok: true; json: string } | Extract<Generat
     const keys = Object.keys(value)
     if (keys.length === 1) value = (value as Record<string, unknown>)[keys[0]]
   }
-  if (value === '' || value === undefined) return { ok: false, message: 'XML không có dữ liệu để suy ra kiểu.' }
+  if (value === '' || value === undefined) return { ok: false, code: 'xml-empty', message: '' }
   return { ok: true, json: JSON.stringify(value) }
 }
 
@@ -48,7 +48,7 @@ async function generate(req: GenerateRequest): Promise<GenerateResult> {
       JSON.parse(json)
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e)
-      return { ok: false, message: `JSON không hợp lệ: ${message}`, ...jsonErrorPosition(json, message) }
+      return { ok: false, code: 'json-invalid', message, ...jsonErrorPosition(json, message) }
     }
   }
 
@@ -79,7 +79,7 @@ ctx.onmessage = async (ev: MessageEvent<GenerateRequest & { id: number }>) => {
   try {
     result = await generate(ev.data)
   } catch (e) {
-    result = { ok: false, message: `Không sinh được mã: ${e instanceof Error ? e.message : String(e)}` }
+    result = { ok: false, code: 'generate-failed', message: e instanceof Error ? e.message : String(e) }
   }
   ctx.postMessage({ id: ev.data.id, result })
 }

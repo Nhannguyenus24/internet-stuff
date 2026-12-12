@@ -1,4 +1,5 @@
 import { XMLValidator } from 'fast-xml-parser'
+import { t } from '../../i18n/index.ts'
 import { lineIndex, tokenizeHtml, VOID_ELEMENTS } from './htmlTokens.ts'
 
 export type ValidateLang = 'xml' | 'yaml' | 'html' | 'json5'
@@ -33,7 +34,7 @@ function validateXml(src: string): ValidationResult {
       issues: [
         m
           ? { severity: 'error', message: m[3].trim(), line: Number(m[1]), column: Number(m[2]) }
-          : { severity: 'error', message: text || 'XML không đúng cú pháp.' },
+          : { severity: 'error', message: text || t('XML không đúng cú pháp.') },
       ],
     }
   }
@@ -42,7 +43,7 @@ function validateXml(src: string): ValidationResult {
   for (const el of all) attrs += el.attributes.length
   return {
     issues: [],
-    summary: `Phần tử gốc <${doc.documentElement.nodeName}> · ${all.length} phần tử · ${attrs} thuộc tính`,
+    summary: t('Phần tử gốc <{root}> · {elements} phần tử · {attrs} thuộc tính', { root: doc.documentElement.nodeName, elements: all.length, attrs }),
   }
 }
 
@@ -73,13 +74,17 @@ async function validateYaml(src: string): Promise<ValidationResult> {
   }
   if (issues.some((i) => i.severity === 'error')) return { issues }
   const describe = (v: unknown) =>
-    Array.isArray(v) ? `danh sách ${v.length} phần tử` : v && typeof v === 'object' ? `đối tượng ${Object.keys(v).length} khoá` : `giá trị ${typeof v}`
+    Array.isArray(v)
+      ? t('1 tài liệu · gốc là danh sách {count} phần tử', { count: v.length })
+      : v && typeof v === 'object'
+        ? t('1 tài liệu · gốc là đối tượng {count} khoá', { count: Object.keys(v).length })
+        : t('1 tài liệu · gốc là giá trị {type}', { type: typeof v })
   const summary =
     list.length === 0
-      ? 'Tài liệu rỗng'
+      ? t('Tài liệu rỗng')
       : list.length === 1
-        ? `1 tài liệu · gốc là ${describe(list[0].toJS())}`
-        : `${list.length} tài liệu (ngăn bởi ---)`
+        ? describe(list[0].toJS())
+        : t('{count} tài liệu (ngăn bởi ---)', { count: list.length })
   return { issues, summary }
 }
 
@@ -89,8 +94,12 @@ async function validateJson5(src: string): Promise<ValidationResult> {
   const JSON5 = (await import('json5')).default
   try {
     const v: unknown = JSON5.parse(src)
-    const kind = Array.isArray(v) ? `mảng ${v.length} phần tử` : v && typeof v === 'object' ? `đối tượng ${Object.keys(v).length} khoá` : `giá trị ${v === null ? 'null' : typeof v}`
-    return { issues: [], summary: `Gốc là ${kind}` }
+    const summary = Array.isArray(v)
+      ? t('Gốc là mảng {count} phần tử', { count: v.length })
+      : v && typeof v === 'object'
+        ? t('Gốc là đối tượng {count} khoá', { count: Object.keys(v).length })
+        : t('Gốc là giá trị {type}', { type: v === null ? 'null' : typeof v })
+    return { issues: [], summary }
   } catch (e) {
     const err = e as { message?: string; lineNumber?: number; columnNumber?: number }
     return {
@@ -152,43 +161,43 @@ function validateHtml(src: string): ValidationResult {
   let hasTitle = false
   let elements = 0
 
-  for (const t of tokens) {
-    if (t.type === 'decl') {
-      if (/^<!doctype/i.test(t.text)) hasDoctype = true
-      if (t.unterminated) add('error', 'Khai báo không có dấu ">" kết thúc.', t.start)
+  for (const tok of tokens) {
+    if (tok.type === 'decl') {
+      if (/^<!doctype/i.test(tok.text)) hasDoctype = true
+      if (tok.unterminated) add('error', t('Khai báo không có dấu ">" kết thúc.'), tok.start)
       continue
     }
-    if (t.type === 'comment') {
-      if (t.unterminated) add('error', 'Chú thích <!-- không có --> kết thúc.', t.start)
+    if (tok.type === 'comment') {
+      if (tok.unterminated) add('error', t('Chú thích <!-- không có --> kết thúc.'), tok.start)
       continue
     }
-    if (t.type === 'raw') {
-      if (t.unterminated) add('error', `Thẻ <${t.name}> không có thẻ đóng </${t.name}>.`, t.start)
+    if (tok.type === 'raw') {
+      if (tok.unterminated) add('error', t('Thẻ <{name}> không có thẻ đóng </{name}>.', { name: tok.name ?? '' }), tok.start)
       continue
     }
-    if (t.type !== 'tag' || !t.name) continue
-    const name = t.name
-    if (t.unterminated) {
-      add('error', `Thẻ <${t.close ? '/' : ''}${name} không có dấu ">" kết thúc.`, t.start)
+    if (tok.type !== 'tag' || !tok.name) continue
+    const name = tok.name
+    if (tok.unterminated) {
+      add('error', t('Thẻ <{name} không có dấu ">" kết thúc.', { name: tok.close ? `/${name}` : name }), tok.start)
       continue
     }
 
-    if (t.close) {
+    if (tok.close) {
       if (VOID_ELEMENTS.has(name)) {
-        add('warning', `<${name}> là thẻ rỗng, không có thẻ đóng </${name}>.`, t.start)
+        add('warning', t('<{name}> là thẻ rỗng, không có thẻ đóng </{name}>.', { name }), tok.start)
         continue
       }
       let idx = stack.length - 1
       while (idx >= 0 && stack[idx].name !== name) idx--
       if (idx < 0) {
-        add('error', `Thẻ đóng </${name}> không có thẻ mở tương ứng.`, t.start)
+        add('error', t('Thẻ đóng </{name}> không có thẻ mở tương ứng.', { name }), tok.start)
         continue
       }
       for (let k = stack.length - 1; k > idx; k--) {
         const open = stack[k]
         if (!OPTIONAL_END.has(open.name)) {
           const p = at(open.start)
-          add('error', `Thẻ <${open.name}> mở ở dòng ${p.line} chưa được đóng trước </${name}>.`, t.start)
+          add('error', t('Thẻ <{open}> mở ở dòng {line} chưa được đóng trước </{name}>.', { open: open.name, line: p.line, name }), tok.start)
         }
       }
       stack.length = idx
@@ -203,20 +212,20 @@ function validateHtml(src: string): ValidationResult {
     if (name === 'title' && foreign === 0) hasTitle = true
 
     const seen = new Set<string>()
-    for (const a of t.attrs ?? []) {
-      if (seen.has(a.name)) add('error', `Thuộc tính "${a.name}" bị lặp lại trong thẻ <${name}>.`, t.start)
+    for (const a of tok.attrs ?? []) {
+      if (seen.has(a.name)) add('error', t('Thuộc tính "{attr}" bị lặp lại trong thẻ <{name}>.', { attr: a.name, name }), tok.start)
       seen.add(a.name)
       if (a.name === 'id' && a.value) {
         const first = ids.get(a.value)
         if (first !== undefined) {
-          add('error', `id="${a.value}" bị trùng (đã dùng ở dòng ${at(first).line}).`, t.start)
+          add('error', t('id="{id}" bị trùng (đã dùng ở dòng {line}).', { id: a.value, line: at(first).line }), tok.start)
         } else {
-          ids.set(a.value, t.start)
+          ids.set(a.value, tok.start)
         }
       }
     }
-    if (name === 'img' && !seen.has('alt')) add('warning', 'Thẻ <img> thiếu thuộc tính alt (mô tả cho trình đọc màn hình).', t.start)
-    if (name === 'html' && !seen.has('lang')) add('info', 'Thẻ <html> nên có thuộc tính lang (vd lang="vi").', t.start)
+    if (name === 'img' && !seen.has('alt')) add('warning', t('Thẻ <img> thiếu thuộc tính alt (mô tả cho trình đọc màn hình).'), tok.start)
+    if (name === 'html' && !seen.has('lang')) add('info', t('Thẻ <html> nên có thuộc tính lang (vd lang="vi").'), tok.start)
 
     // đóng ngầm theo quy tắc HTML
     const top = stack[stack.length - 1]
@@ -228,23 +237,23 @@ function validateHtml(src: string): ValidationResult {
     }
 
     if (VOID_ELEMENTS.has(name)) continue
-    if (t.selfClosing) {
+    if (tok.selfClosing) {
       if (foreign > 0) continue
-      add('warning', `<${name}/> — HTML không có cú pháp tự đóng cho thẻ này; trình duyệt coi như thẻ mở <${name}>.`, t.start)
+      add('warning', t('<{name}/> — HTML không có cú pháp tự đóng cho thẻ này; trình duyệt coi như thẻ mở <{name}>.', { name }), tok.start)
     }
     if (name === 'svg' || name === 'math') foreign++
-    stack.push({ name, start: t.start })
+    stack.push({ name, start: tok.start })
   }
 
   for (const open of stack) {
-    if (!OPTIONAL_END.has(open.name)) add('error', `Thẻ <${open.name}> chưa được đóng.`, open.start)
+    if (!OPTIONAL_END.has(open.name)) add('error', t('Thẻ <{name}> chưa được đóng.', { name: open.name }), open.start)
   }
-  if (hasHtml && !hasDoctype) add('info', 'Thiếu <!DOCTYPE html> ở đầu tài liệu — trình duyệt sẽ chạy chế độ tương thích cũ.')
-  if (hasHead && !hasTitle) add('warning', 'Thiếu thẻ <title> trong <head>.')
+  if (hasHtml && !hasDoctype) add('info', t('Thiếu <!DOCTYPE html> ở đầu tài liệu — trình duyệt sẽ chạy chế độ tương thích cũ.'))
+  if (hasHead && !hasTitle) add('warning', t('Thiếu thẻ <title> trong <head>.'))
 
   const order = { error: 0, warning: 1, info: 2 }
   issues.sort((a, b) => order[a.severity] - order[b.severity] || (a.line ?? 0) - (b.line ?? 0))
-  return { issues, summary: `${elements} thẻ mở · ${ids.size} id` }
+  return { issues, summary: t('{elements} thẻ mở · {ids} id', { elements, ids: ids.size }) }
 }
 
 export async function validateCode(src: string, lang: ValidateLang): Promise<ValidationResult> {

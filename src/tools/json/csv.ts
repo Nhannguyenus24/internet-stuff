@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 /** Parser CSV theo RFC 4180: trường trong nháy kép, "" là dấu nháy, xuống dòng trong trường, CRLF/LF/CR. */
 export function parseCsv(input: string, delimiter: string, maxRows = Infinity): string[][] {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input
@@ -70,10 +72,10 @@ export function parseCsv(input: string, delimiter: string, maxRows = Infinity): 
 }
 
 export const DELIMITERS = [
-  { value: ',', label: 'Dấu phẩy ( , )' },
-  { value: ';', label: 'Chấm phẩy ( ; )' },
-  { value: '\t', label: 'Tab' },
-  { value: '|', label: 'Gạch đứng ( | )' },
+  { value: ',', label: t('Dấu phẩy ( , )') },
+  { value: ';', label: t('Chấm phẩy ( ; )') },
+  { value: '\t', label: t('Tab') },
+  { value: '|', label: t('Gạch đứng ( | )') },
 ] as const
 
 /** Chọn dấu phân cách cho ra nhiều cột nhất và đều nhất trên các dòng đầu. */

@@ -1,4 +1,5 @@
 // Logic thuần cho nhóm Ngày & giờ — không phụ thuộc DOM/React.
+import { locale, t } from '../../i18n/index.ts'
 
 export interface YMD {
   y: number
@@ -6,8 +7,6 @@ export interface YMD {
   m: number
   d: number
 }
-
-export const WEEKDAYS_VI = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
 
 const DAY = 86_400_000
 
@@ -38,9 +37,29 @@ export function formatYMD(a: YMD): string {
   return `${pad(a.y, 4)}-${pad(a.m)}-${pad(a.d)}`
 }
 
-/** dd/MM/yyyy */
-export function formatVi(a: YMD): string {
-  return `${pad(a.d)}/${pad(a.m)}/${pad(a.y, 4)}`
+const fmtDate = new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' })
+const fmtLongDate = new Intl.DateTimeFormat(locale(), {
+  weekday: 'long',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+const fmtWeekday = new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' })
+
+/** Ngày dạng số theo ngôn ngữ đang dùng (vi: dd/MM/yyyy) */
+export function formatDate(a: YMD): string {
+  return fmtDate.format(ymdToUTC(a))
+}
+
+/** Thứ + ngày theo ngôn ngữ đang dùng (vi: "Thứ Năm, 29/02/2024") */
+export function formatLongDate(a: YMD): string {
+  return fmtLongDate.format(ymdToUTC(a))
+}
+
+/** Tên thứ trong tuần theo ngôn ngữ đang dùng */
+export function weekdayName(a: YMD): string {
+  return fmtWeekday.format(ymdToUTC(a))
 }
 
 export function todayYMD(now = new Date()): YMD {
@@ -163,10 +182,10 @@ export function computeAge(birth: YMD, at: YMD): AgeResult | null {
 export type TsUnit = 's' | 'ms' | 'µs' | 'ns'
 
 export const TS_UNIT_LABEL: Record<TsUnit, string> = {
-  s: 'giây',
-  ms: 'mili giây',
-  µs: 'micro giây',
-  ns: 'nano giây',
+  s: t('giây'),
+  ms: t('mili giây'),
+  µs: t('micro giây'),
+  ns: t('nano giây'),
 }
 
 const MAX_DATE_MS = 8.64e15
@@ -206,14 +225,14 @@ const REL_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 ]
 
 /** "3 giờ trước", "sau 2 ngày"… */
-export function relativeVi(ms: number, now: number): string {
+export function relativeText(ms: number, now: number): string {
   const diff = ms - now
-  if (Math.abs(diff) < 1000) return 'ngay bây giờ'
-  const rtf = new Intl.RelativeTimeFormat('vi', { numeric: 'always' })
+  if (Math.abs(diff) < 1000) return t('ngay bây giờ')
+  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'always' })
   for (const [unit, size] of REL_UNITS) {
     if (Math.abs(diff) >= size) return rtf.format(Math.trunc(diff / size), unit)
   }
-  return 'ngay bây giờ'
+  return t('ngay bây giờ')
 }
 
 // ───────────────────────── Múi giờ ─────────────────────────
@@ -292,7 +311,7 @@ export function wallToInstant(w: WallTime, tz: string): Resolved {
   const after = tzOffsetMinutes(tz, local + DAY)
   const valid = [...new Set([before, after])]
     .map((o) => local - o * 60_000)
-    .filter((t) => tzOffsetMinutes(tz, t) * 60_000 === local - t)
+    .filter((at) => tzOffsetMinutes(tz, at) * 60_000 === local - at)
     .sort((a, b) => a - b)
   if (valid.length === 0) return { ms: local - before * 60_000, kind: 'gap' }
   return { ms: valid[0], kind: valid.length > 1 ? 'ambiguous' : 'ok' }
@@ -327,17 +346,35 @@ export function formatLocalInput(w: WallTime, withSeconds = false): string {
 }
 
 export function formatWall(w: WallTime, withSeconds = false): string {
-  const wd = WEEKDAYS_VI[weekday({ y: w.y, m: w.mo, d: w.d })]
   const time = `${pad(w.h)}:${pad(w.mi)}${withSeconds ? `:${pad(w.s)}` : ''}`
-  return `${time} — ${wd}, ${formatVi({ y: w.y, m: w.mo, d: w.d })}`
+  return `${time} — ${formatLongDate({ y: w.y, m: w.mo, d: w.d })}`
+}
+
+export type DurationUnit = 'year' | 'month' | 'week' | 'day' | 'hour'
+
+const unitFormats = new Map<DurationUnit, Intl.NumberFormat>()
+const unitList = new Intl.ListFormat(locale(), { type: 'unit', style: 'narrow' })
+
+/** Số kèm đơn vị thời gian theo ngôn ngữ đang dùng: "5 ngày", "5 days", "5 дней"… */
+export function unitText(n: number, unit: DurationUnit): string {
+  let f = unitFormats.get(unit)
+  if (!f) {
+    f = new Intl.NumberFormat(locale(), { style: 'unit', unit, unitDisplay: 'long' })
+    unitFormats.set(unit, f)
+  }
+  return f.format(n)
+}
+
+/** Ghép nhiều phần thành một khoảng thời gian: "4 tuần 2 ngày" */
+export function durationText(parts: [number, DurationUnit][]): string {
+  return unitList.format(parts.map(([n, unit]) => unitText(n, unit)))
 }
 
 /** "3 năm 2 tháng 5 ngày" (bỏ phần bằng 0) */
 export function ymdText(years: number, months: number, days: number): string {
-  const parts = [
-    years ? `${years} năm` : '',
-    months ? `${months} tháng` : '',
-    days || (!years && !months) ? `${days} ngày` : '',
-  ].filter(Boolean)
-  return parts.join(' ')
+  const parts: [number, DurationUnit][] = []
+  if (years) parts.push([years, 'year'])
+  if (months) parts.push([months, 'month'])
+  if (days || (!years && !months)) parts.push([days, 'day'])
+  return durationText(parts)
 }

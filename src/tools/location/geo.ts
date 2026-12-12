@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 export interface LatLng {
   lat: number
   lng: number
@@ -217,8 +219,26 @@ export function vincenty(p1: LatLng, p2: LatLng): VincentyResult | null {
   }
 }
 
-const COMPASS = ['B', 'BĐB', 'ĐB', 'ĐĐB', 'Đ', 'ĐĐN', 'ĐN', 'NĐN', 'N', 'NTN', 'TN', 'TTN', 'T', 'TTB', 'TB', 'BTB']
-/** Hướng la bàn 16 điểm, viết tắt tiếng Việt (B, ĐB, Đ, ĐN, N, TN, T, TB…) */
+// Dịch cả cụm "hướng …" (không tách chữ viết tắt) để mỗi ngôn ngữ tự đặt trật tự từ
+const COMPASS = [
+  t('hướng B'),
+  t('hướng BĐB'),
+  t('hướng ĐB'),
+  t('hướng ĐĐB'),
+  t('hướng Đ'),
+  t('hướng ĐĐN'),
+  t('hướng ĐN'),
+  t('hướng NĐN'),
+  t('hướng N'),
+  t('hướng NTN'),
+  t('hướng TN'),
+  t('hướng TTN'),
+  t('hướng T'),
+  t('hướng TTB'),
+  t('hướng TB'),
+  t('hướng BTB'),
+]
+/** Hướng la bàn 16 điểm, dạng cụm "hướng ĐB" theo ngôn ngữ đang dùng (tiếng Việt: B, ĐB, Đ, ĐN, N, TN, T, TB…) */
 export const compass = (bearing: number) => COMPASS[Math.round((((bearing % 360) + 360) % 360) / 22.5) % 16]
 
 /* ---------- UTM (WGS-84, chuỗi Krüger) ---------- */
@@ -270,9 +290,9 @@ export function toUTM(p: LatLng): UTM {
   const φ = p.lat * RAD
   const λ = p.lng * RAD - λ0
   const s = (2 * Math.sqrt(N1)) / (1 + N1)
-  const t = Math.sinh(Math.atanh(Math.sin(φ)) - s * Math.atanh(s * Math.sin(φ)))
-  const ξp = Math.atan2(t, Math.cos(λ))
-  const ηp = Math.atanh(Math.sin(λ) / Math.sqrt(1 + t * t))
+  const tau = Math.sinh(Math.atanh(Math.sin(φ)) - s * Math.atanh(s * Math.sin(φ)))
+  const ξp = Math.atan2(tau, Math.cos(λ))
+  const ηp = Math.atanh(Math.sin(λ) / Math.sqrt(1 + tau * tau))
   let ξ = ξp
   let η = ηp
   for (let j = 1; j <= 3; j++) {

@@ -1,3 +1,5 @@
+import { locale, t } from '../../i18n/index.ts'
+
 export interface TreeNode {
   /** Tên thẻ / khoá / chỉ số */
   name?: string
@@ -12,7 +14,7 @@ const MAX_NODES = 50_000
 
 export class TreeTooLargeError extends Error {
   constructor() {
-    super(`Tài liệu có hơn ${MAX_NODES.toLocaleString('vi')} nút — quá lớn để dựng cây.`)
+    super(t('Tài liệu có hơn {max} nút — quá lớn để dựng cây.', { max: MAX_NODES.toLocaleString(locale()) }))
   }
 }
 
@@ -25,8 +27,8 @@ export function xmlToTree(doc: XMLDocument): TreeNode {
         const el = node as Element
         const children: TreeNode[] = []
         for (const child of el.childNodes) {
-          const t = walk(child)
-          if (t) children.push(t)
+          const sub = walk(child)
+          if (sub) children.push(sub)
         }
         return {
           kind: 'element',
@@ -51,10 +53,10 @@ export function xmlToTree(doc: XMLDocument): TreeNode {
   }
   const tops: TreeNode[] = []
   for (const child of doc.childNodes) {
-    const t = walk(child)
-    if (t) tops.push(t)
+    const top = walk(child)
+    if (top) tops.push(top)
   }
-  return tops.length === 1 ? tops[0] : { kind: 'array', name: 'tài liệu', children: tops }
+  return tops.length === 1 ? tops[0] : { kind: 'array', name: t('tài liệu'), children: tops }
 }
 
 export function valueToTree(value: unknown, name?: string): TreeNode {

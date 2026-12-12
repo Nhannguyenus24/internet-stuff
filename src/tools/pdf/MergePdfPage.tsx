@@ -18,6 +18,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
 import { baseName, errorMessage, isPdfFile, openPdf, pdfBlob, readPdf, type LoadedPdf } from './lib.ts'
 import { ResultCard, type OutputFile } from './parts.tsx'
+import { t } from '../../i18n/index.ts'
 
 interface Item {
   id: number
@@ -79,7 +80,7 @@ export default function MergePdfPage() {
       setOutput({
         name: `${baseName(ready[0].file.name)}-gop.pdf`,
         blob: pdfBlob(await out.save()),
-        detail: `${out.getPageCount()} trang từ ${ready.length} file`,
+        detail: t('{pages} trang từ {files} file', { pages: out.getPageCount(), files: ready.length }),
       })
     } catch (e) {
       setError(errorMessage(e))
@@ -91,13 +92,13 @@ export default function MergePdfPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Gộp PDF"
-        description="Ghép nhiều file PDF thành một, theo thứ tự bạn sắp xếp."
+        title={t('Gộp PDF')}
+        description={t('Ghép nhiều file PDF thành một, theo thứ tự bạn sắp xếp.')}
       />
       <FileDropzone
         accept="application/pdf,.pdf"
-        title="Kéo thả các file PDF vào đây"
-        subtitle="hoặc bấm để chọn — thêm bao nhiêu lần cũng được"
+        title={t('Kéo thả các file PDF vào đây')}
+        subtitle={t('hoặc bấm để chọn — thêm bao nhiêu lần cũng được')}
         onFiles={addFiles}
       />
 
@@ -140,41 +141,41 @@ export default function MergePdfPage() {
                   <Typography variant="body2" color={it.error ? 'error' : 'text.secondary'}>
                     {it.error ??
                       (it.pdf
-                        ? `${it.pdf.pageCount} trang · ${formatBytes(it.file.size)}`
-                        : 'Đang đọc…')}
+                        ? `${t('{count} trang', { count: it.pdf.pageCount })} · ${formatBytes(it.file.size)}`
+                        : t('Đang đọc…'))}
                   </Typography>
                 </Box>
-                <Tooltip title="Đưa lên">
+                <Tooltip title={t('Đưa lên')}>
                   <span>
                     <IconButton
                       size="small"
                       disabled={busy || i === 0}
                       onClick={() => move(i, i - 1)}
-                      aria-label={`Đưa ${it.file.name} lên`}
+                      aria-label={t('Đưa {name} lên', { name: it.file.name })}
                     >
                       <ArrowUpwardIcon fontSize="small" />
                     </IconButton>
                   </span>
                 </Tooltip>
-                <Tooltip title="Đưa xuống">
+                <Tooltip title={t('Đưa xuống')}>
                   <span>
                     <IconButton
                       size="small"
                       disabled={busy || i === items.length - 1}
                       onClick={() => move(i, i + 1)}
-                      aria-label={`Đưa ${it.file.name} xuống`}
+                      aria-label={t('Đưa {name} xuống', { name: it.file.name })}
                     >
                       <ArrowDownwardIcon fontSize="small" />
                     </IconButton>
                   </span>
                 </Tooltip>
-                <Tooltip title="Bỏ file này">
+                <Tooltip title={t('Bỏ file này')}>
                   <span>
                     <IconButton
                       size="small"
                       disabled={busy}
                       onClick={() => change((list) => list.filter((x) => x.id !== it.id))}
-                      aria-label={`Bỏ ${it.file.name}`}
+                      aria-label={t('Bỏ {name}', { name: it.file.name })}
                     >
                       <CloseIcon fontSize="small" />
                     </IconButton>
@@ -187,10 +188,10 @@ export default function MergePdfPage() {
       )}
 
       {items.some((it) => it.error) && ready.length > 0 && (
-        <Alert severity="warning">File báo lỗi sẽ bị bỏ qua khi gộp.</Alert>
+        <Alert severity="warning">{t('File báo lỗi sẽ bị bỏ qua khi gộp.')}</Alert>
       )}
       {busy && <LinearProgress />}
-      {error && <Alert severity="error">Không gộp được. {error}</Alert>}
+      {error && <Alert severity="error">{t('Không gộp được. {error}', { error })}</Alert>}
 
       {items.length > 0 && (
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
@@ -200,14 +201,14 @@ export default function MergePdfPage() {
             disabled={busy || loading || ready.length < 2}
             onClick={merge}
           >
-            Gộp {ready.length} file ({totalPages} trang)
+            {t('Gộp {files} file ({pages} trang)', { files: ready.length, pages: totalPages })}
           </Button>
           <Button color="inherit" disabled={busy} onClick={() => change(() => [])}>
-            Xoá hết
+            {t('Xoá hết')}
           </Button>
           {ready.length < 2 && !loading && (
             <Typography variant="body2" color="text.secondary">
-              Cần ít nhất 2 file hợp lệ.
+              {t('Cần ít nhất 2 file hợp lệ.')}
             </Typography>
           )}
         </Stack>

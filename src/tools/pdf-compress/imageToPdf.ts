@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib'
 import { loadImage, toBlob } from '../image-convert/convert.ts'
+import { t } from '../../i18n/index.ts'
 
 const A4 = { w: 595.28, h: 841.89 }
 /** Ảnh được đặt lên trang ở mật độ này; ảnh lớn hơn khổ A4 thì thu cho vừa A4. */
@@ -27,11 +28,11 @@ export async function imageToPdf(file: File): Promise<File> {
     canvas.width = img.naturalWidth || 1024
     canvas.height = img.naturalHeight || 1024
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Ảnh quá lớn so với bộ nhớ của trình duyệt.')
+    if (!ctx) throw new Error(t('Ảnh quá lớn so với bộ nhớ của trình duyệt.'))
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
     const png = await toBlob(canvas, 'image/png')
     canvas.width = canvas.height = 0
-    if (!png) throw new Error('Không đọc được ảnh này.')
+    if (!png) throw new Error(t('Không đọc được ảnh này.'))
     image = await doc.embedPng(await png.arrayBuffer())
   }
 

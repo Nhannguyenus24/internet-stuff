@@ -13,6 +13,7 @@ import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadBlob } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 import { loadImage } from '../image-convert/convert.ts'
 import { buildIco, ICO_SIZES, renderIcon } from './ico.ts'
 import { baseName, checkerboard, isImageFile } from './util.ts'
@@ -103,15 +104,15 @@ export default function IcoPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tạo file ICO"
-        description="Biến một ảnh thành favicon .ico chứa nhiều kích thước, dùng cho website hoặc biểu tượng Windows."
+        title={t('Tạo file ICO')}
+        description={t('Biến một ảnh thành favicon .ico chứa nhiều kích thước, dùng cho website hoặc biểu tượng Windows.')}
       />
 
       <FileDropzone
         accept="image/*"
         multiple={false}
-        title={file ? 'Chọn ảnh khác' : 'Kéo thả một ảnh vào đây'}
-        subtitle="hoặc bấm để chọn — nên dùng ảnh vuông, PNG hoặc SVG nền trong suốt"
+        title={file ? t('Chọn ảnh khác') : t('Kéo thả một ảnh vào đây')}
+        subtitle={t('hoặc bấm để chọn — nên dùng ảnh vuông, PNG hoặc SVG nền trong suốt')}
         onFiles={open}
       />
       {error && <Alert severity="error">{error}</Alert>}
@@ -120,14 +121,14 @@ export default function IcoPage() {
         <Stack spacing={2.5}>
           <Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              Kích thước có trong file (px)
+              {t('Kích thước có trong file (px)')}
             </Typography>
             <ToggleButtonGroup
               size="small"
               color="primary"
               value={sizes}
               onChange={(_, next: number[]) => changeSizes(next)}
-              aria-label="Kích thước biểu tượng"
+              aria-label={t('Kích thước biểu tượng')}
               sx={{ flexWrap: 'wrap' }}
             >
               {ICO_SIZES.map((s) => (
@@ -137,19 +138,22 @@ export default function IcoPage() {
               ))}
             </ToggleButtonGroup>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              Favicon website thường chỉ cần 16, 32, 48. Biểu tượng ứng dụng Windows nên thêm 256.
+              {t('Favicon website thường chỉ cần 16, 32, 48. Biểu tượng ứng dụng Windows nên thêm 256.')}
             </Typography>
           </Box>
 
-          {file && sizes.length === 0 && <Alert severity="warning">Chọn ít nhất một kích thước.</Alert>}
+          {file && sizes.length === 0 && <Alert severity="warning">{t('Chọn ít nhất một kích thước.')}</Alert>}
           {file && notSquare && (
             <Alert severity="info">
-              Ảnh gốc không vuông ({source?.width}×{source?.height}) — ảnh được thu vừa khung, phần thừa để trong suốt.
+              {t('Ảnh gốc không vuông ({width}×{height}) — ảnh được thu vừa khung, phần thừa để trong suốt.', {
+                width: source?.width ?? 0,
+                height: source?.height ?? 0,
+              })}
             </Alert>
           )}
           {file && upscaled && (
             <Alert severity="warning">
-              Ảnh gốc nhỏ hơn {largest}px nên các cỡ lớn sẽ bị phóng to và mờ.
+              {t('Ảnh gốc nhỏ hơn {size}px nên các cỡ lớn sẽ bị phóng to và mờ.', { size: largest })}
             </Alert>
           )}
 
@@ -164,7 +168,7 @@ export default function IcoPage() {
                 <Stack key={p.size} spacing={0.5} sx={{ alignItems: 'center' }}>
                   <img
                     src={p.url}
-                    alt={`Biểu tượng ${p.size}px`}
+                    alt={t('Biểu tượng {size}px', { size: p.size })}
                     width={Math.min(p.size, 128)}
                     height={Math.min(p.size, 128)}
                     style={{ display: 'block' }}
@@ -186,9 +190,9 @@ export default function IcoPage() {
                 disabled={busy}
                 onClick={() => downloadBlob(ico, `${baseName(file.name) === 'anh' ? 'favicon' : baseName(file.name)}.ico`)}
               >
-                Tải file .ico ({formatBytes(ico.size)})
+                {t('Tải file .ico ({size})', { size: formatBytes(ico.size) })}
               </Button>
-              <CopyButton text={HTML_SNIPPET} label="Chép thẻ HTML" size="medium" />
+              <CopyButton text={HTML_SNIPPET} label={t('Chép thẻ HTML')} size="medium" />
             </Stack>
           )}
         </Stack>

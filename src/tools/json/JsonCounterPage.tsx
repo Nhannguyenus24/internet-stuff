@@ -18,6 +18,7 @@ import { countJson } from './analyze.ts'
 import { jumpTo, MONO } from './helpers.ts'
 import { byteLength, parse, parseValue, print, SAMPLE } from './lib.ts'
 import { ErrorAlert, OpenFileButton } from './parts.tsx'
+import { locale, t } from '../../i18n/index.ts'
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
@@ -26,7 +27,7 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
         {label}
       </Typography>
       <Typography variant="h5" component="p" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-        {typeof value === 'number' ? value.toLocaleString('vi-VN') : value}
+        {typeof value === 'number' ? value.toLocaleString(locale()) : value}
       </Typography>
       {hint && (
         <Typography variant="body2" color="text.secondary" sx={{ fontFamily: MONO, overflowWrap: 'anywhere' }}>
@@ -53,12 +54,12 @@ export default function JsonCounterPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="JSON Counter"
-        description="Đếm mọi thứ trong một JSON: số khoá, số giá trị theo từng kiểu, độ sâu, mảng dài nhất, dung lượng."
+        title={t('JSON Counter')}
+        description={t('Đếm mọi thứ trong một JSON: số khoá, số giá trị theo từng kiểu, độ sâu, mảng dài nhất, dung lượng.')}
       />
       <Box ref={wrap}>
         <CodeField
-          label="JSON đầu vào"
+          label={t('JSON đầu vào')}
           value={input}
           onChange={setInput}
           placeholder='{"a": [1, 2, 3]}'
@@ -69,14 +70,14 @@ export default function JsonCounterPage() {
           actions={
             <>
               <Button size="small" onClick={() => setInput(SAMPLE)}>
-                Dán mẫu
+                {t('Dán mẫu')}
               </Button>
               <OpenFileButton accept=".json,.txt,application/json,text/plain" onText={setInput} />
             </>
           }
         />
       </Box>
-      {result === null && <Alert severity="info">Dán JSON vào ô trên để đếm.</Alert>}
+      {result === null && <Alert severity="info">{t('Dán JSON vào ô trên để đếm.')}</Alert>}
       {result?.ok === false && (
         <ErrorAlert text={text} error={result.error} onJump={() => jumpTo(wrap, result.error.offset)} />
       )}
@@ -89,35 +90,39 @@ export default function JsonCounterPage() {
               gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
             }}
           >
-            <Stat label="Kiểu gốc" value={counts.rootType} />
-            <Stat label="Tổng số khoá" value={counts.keys} hint={`${counts.uniqueKeys.toLocaleString('vi-VN')} tên khác nhau`} />
-            <Stat label="Độ sâu lồng nhau" value={counts.depth} />
-            <Stat label="Dung lượng" value={formatBytes(sizes.raw)} hint={`thu gọn: ${formatBytes(sizes.min)} · ${sizes.lines.toLocaleString('vi-VN')} dòng`} />
-            <Stat label="Đối tượng" value={counts.objects} />
-            <Stat label="Mảng" value={counts.arrays} hint={`${counts.arrayItems.toLocaleString('vi-VN')} phần tử`} />
-            <Stat label="Chuỗi" value={counts.strings} />
-            <Stat label="Số" value={counts.numbers} />
-            <Stat label="Boolean" value={counts.booleans} />
-            <Stat label="Null" value={counts.nulls} />
-            <Stat label="Giá trị rỗng" value={counts.emptyValues} hint={'null, "", [], {}'} />
+            <Stat label={t('Kiểu gốc')} value={counts.rootType} />
+            <Stat label={t('Tổng số khoá')} value={counts.keys} hint={t('{count} tên khác nhau', { count: counts.uniqueKeys.toLocaleString(locale()) })} />
+            <Stat label={t('Độ sâu lồng nhau')} value={counts.depth} />
+            <Stat
+              label={t('Dung lượng')}
+              value={formatBytes(sizes.raw)}
+              hint={t('thu gọn: {size} · {lines} dòng', { size: formatBytes(sizes.min), lines: sizes.lines.toLocaleString(locale()) })}
+            />
+            <Stat label={t('Đối tượng')} value={counts.objects} />
+            <Stat label={t('Mảng')} value={counts.arrays} hint={t('{count} phần tử', { count: counts.arrayItems.toLocaleString(locale()) })} />
+            <Stat label={t('Chuỗi')} value={counts.strings} />
+            <Stat label={t('Số')} value={counts.numbers} />
+            <Stat label={t('Boolean')} value={counts.booleans} />
+            <Stat label={t('Null')} value={counts.nulls} />
+            <Stat label={t('Giá trị rỗng')} value={counts.emptyValues} hint={'null, "", [], {}'} />
             {counts.longestArray && counts.arrays > 0 && (
-              <Stat label="Mảng dài nhất" value={counts.longestArray.length} hint={counts.longestArray.path} />
+              <Stat label={t('Mảng dài nhất')} value={counts.longestArray.length} hint={counts.longestArray.path} />
             )}
             {counts.longestString && (
-              <Stat label="Chuỗi dài nhất (ký tự)" value={counts.longestString.length} hint={counts.longestString.path} />
+              <Stat label={t('Chuỗi dài nhất (ký tự)')} value={counts.longestString.length} hint={counts.longestString.path} />
             )}
           </Box>
           {counts.topKeys.length > 0 && (
             <Box>
               <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
-                Khoá xuất hiện nhiều nhất
+                {t('Khoá xuất hiện nhiều nhất')}
               </Typography>
               <TableContainer component={Paper} variant="outlined">
                 <Table size="small">
                   <TableHead>
                     <TableRow>
-                      <TableCell>Tên khoá</TableCell>
-                      <TableCell align="right">Số lần</TableCell>
+                      <TableCell>{t('Tên khoá')}</TableCell>
+                      <TableCell align="right">{t('Số lần')}</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -125,7 +130,7 @@ export default function JsonCounterPage() {
                       <TableRow key={k.key}>
                         <TableCell sx={{ fontFamily: MONO, overflowWrap: 'anywhere' }}>{k.key}</TableCell>
                         <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                          {k.count.toLocaleString('vi-VN')}
+                          {k.count.toLocaleString(locale())}
                         </TableCell>
                       </TableRow>
                     ))}

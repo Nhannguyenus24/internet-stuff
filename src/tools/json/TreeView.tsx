@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { MONO } from './helpers.ts'
+import { t } from '../../i18n/index.ts'
 
 const PAGE = 100
 /** Số nút tối đa mở cùng lúc khi bấm "Mở hết" — nhiều hơn nữa trình duyệt sẽ đơ */
@@ -37,7 +38,7 @@ function Leaf({ value }: { value: unknown }) {
             <Box
               component="img"
               src={value}
-              alt="Xem trước ảnh"
+              alt={t('Xem trước ảnh')}
               loading="lazy"
               referrerPolicy="no-referrer"
               sx={{ display: 'block', maxWidth: 240, maxHeight: 200 }}
@@ -89,7 +90,7 @@ const TreeNode = memo(function TreeNode({ name, value, path, depth, expanded, on
         {container && count > 0 ? (
           <ButtonBase
             onClick={() => onToggle(path)}
-            aria-label={open ? `Thu gọn ${keyLabel}` : `Mở ${keyLabel}`}
+            aria-label={open ? t('Thu gọn {name}', { name: keyLabel }) : t('Mở {name}', { name: keyLabel })}
             sx={{ width: '2.125rem', height: '2.125rem', flexShrink: 0, borderRadius: 1, color: 'text.secondary' }}
           >
             {open ? <ExpandMoreIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
@@ -100,7 +101,7 @@ const TreeNode = memo(function TreeNode({ name, value, path, depth, expanded, on
         <Box sx={{ py: '0.3rem', minWidth: 0 }}>
           <ButtonBase
             onClick={() => onCopy(path)}
-            title={`Chép đường dẫn ${path}`}
+            title={t('Chép đường dẫn {path}', { path })}
             sx={{
               font: 'inherit',
               fontWeight: 600,
@@ -118,7 +119,7 @@ const TreeNode = memo(function TreeNode({ name, value, path, depth, expanded, on
           </Box>
           {container ? (
             <Box component="span" sx={{ color: 'text.secondary' }}>
-              {Array.isArray(value) ? `[ ${count} phần tử ]` : `{ ${count} khoá }`}
+              {Array.isArray(value) ? t('[ {count} phần tử ]', { count }) : t('{ {count} khoá }', { count })}
             </Box>
           ) : (
             <Leaf value={value} />
@@ -142,7 +143,7 @@ const TreeNode = memo(function TreeNode({ name, value, path, depth, expanded, on
           {count > limit && (
             <Box sx={{ pl: `${(depth + 1) * 1.25 + 2.125}rem`, py: 0.5 }}>
               <Button size="small" variant="outlined" onClick={() => setLimit((l) => l + PAGE * 5)}>
-                Hiện thêm {Math.min(PAGE * 5, count - limit)} (còn {count - limit})
+                {t('Hiện thêm {more} (còn {left})', { more: Math.min(PAGE * 5, count - limit), left: count - limit })}
               </Button>
             </Box>
           )}
@@ -219,22 +220,22 @@ export default function TreeView({ value }: { value: unknown }) {
             setState({ of: value, expanded: r.paths, capped: r.capped })
           }}
         >
-          Mở hết
+          {t('Mở hết')}
         </Button>
         <Button size="small" onClick={() => setState({ of: value, expanded: new Set(), capped: false })}>
-          Thu gọn hết
+          {t('Thu gọn hết')}
         </Button>
         <Typography variant="body2" color="text.secondary" aria-live="polite" sx={{ overflowWrap: 'anywhere', minWidth: 0 }}>
           {current.capped
-            ? `Tài liệu lớn: chỉ mở tới khoảng ${EXPAND_CAP} dòng, các nhánh còn lại bấm để mở.`
+            ? t('Tài liệu lớn: chỉ mở tới khoảng {count} dòng, các nhánh còn lại bấm để mở.', { count: EXPAND_CAP })
             : copied
-              ? `Đã chép đường dẫn: ${copied}`
-              : 'Bấm tên khoá để chép đường dẫn.'}
+              ? t('Đã chép đường dẫn: {path}', { path: copied })
+              : t('Bấm tên khoá để chép đường dẫn.')}
         </Typography>
       </Stack>
       <Box
         role="tree"
-        aria-label="Cây JSON"
+        aria-label={t('Cây JSON')}
         sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto', p: 1, fontFamily: MONO, fontSize: '0.9375rem', lineHeight: 1.5 }}
       >
         <TreeNode name={null} value={value} path="$" depth={0} expanded={current.expanded} onToggle={toggle} onCopy={copy} />

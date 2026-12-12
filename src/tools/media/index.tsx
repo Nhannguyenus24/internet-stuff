@@ -6,13 +6,14 @@ import GifBoxIcon from '@mui/icons-material/GifBox'
 import GraphicEqIcon from '@mui/icons-material/GraphicEq'
 import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary'
 import type { ToolDef } from '../types.ts'
+import { t } from '../../i18n/index.ts'
 
 export const tools: ToolDef[] = [
   {
     id: 'audio-convert',
     path: '/media/audio-convert',
-    name: 'Đổi định dạng âm thanh',
-    description: 'Chuyển sang MP3, M4A, OGG, Opus, WAV, FLAC — hàng loạt.',
+    name: t('Đổi định dạng âm thanh'),
+    description: t('Chuyển sang MP3, M4A, OGG, Opus, WAV, FLAC — hàng loạt.'),
     category: 'Âm thanh & Video',
     icon: <AudioFileIcon />,
     keywords: ['audio converter', 'mp3', 'wav', 'm4a', 'flac', 'ogg', 'opus', 'doi dinh dang am thanh', 'nhac'],
@@ -21,8 +22,8 @@ export const tools: ToolDef[] = [
   {
     id: 'video-to-gif',
     path: '/media/video-to-gif',
-    name: 'Video sang GIF',
-    description: 'Cắt một đoạn video thành ảnh GIF động, màu đẹp.',
+    name: t('Video sang GIF'),
+    description: t('Cắt một đoạn video thành ảnh GIF động, màu đẹp.'),
     category: 'Âm thanh & Video',
     icon: <GifBoxIcon />,
     keywords: ['video to gif', 'gif', 'anh dong', 'mp4 to gif'],
@@ -31,8 +32,8 @@ export const tools: ToolDef[] = [
   {
     id: 'extract-audio',
     path: '/media/extract-audio',
-    name: 'Tách âm thanh khỏi video',
-    description: 'Lấy phần tiếng của video thành MP3, M4A hoặc WAV.',
+    name: t('Tách âm thanh khỏi video'),
+    description: t('Lấy phần tiếng của video thành MP3, M4A hoặc WAV.'),
     category: 'Âm thanh & Video',
     icon: <GraphicEqIcon />,
     keywords: ['extract audio', 'video to mp3', 'mp4 to mp3', 'tach am thanh', 'tach nhac', 'lay tieng'],
@@ -41,8 +42,8 @@ export const tools: ToolDef[] = [
   {
     id: 'media-trim',
     path: '/media/trim',
-    name: 'Cắt âm thanh / video',
-    description: 'Giữ lại một đoạn, bỏ phần đầu và cuối.',
+    name: t('Cắt âm thanh / video'),
+    description: t('Giữ lại một đoạn, bỏ phần đầu và cuối.'),
     category: 'Âm thanh & Video',
     icon: <ContentCutIcon />,
     keywords: ['trim', 'cut', 'cat video', 'cat nhac', 'cat am thanh', 'audio', 'video'],
@@ -51,8 +52,8 @@ export const tools: ToolDef[] = [
   {
     id: 'video-resize',
     path: '/media/resize',
-    name: 'Đổi độ phân giải video',
-    description: 'Đưa video về 1080p, 720p, 480p, 360p hoặc cỡ tuỳ ý.',
+    name: t('Đổi độ phân giải video'),
+    description: t('Đưa video về 1080p, 720p, 480p, 360p hoặc cỡ tuỳ ý.'),
     category: 'Âm thanh & Video',
     icon: <AspectRatioIcon />,
     keywords: ['change video resolution', 'resize video', 'scale', '720p', '1080p', 'doi do phan giai', 'thu nho video'],
@@ -61,8 +62,8 @@ export const tools: ToolDef[] = [
   {
     id: 'video-thumbnails',
     path: '/media/thumbnails',
-    name: 'Tạo thumbnail từ video',
-    description: 'Chụp các khung hình của video thành ảnh JPG/PNG.',
+    name: t('Tạo thumbnail từ video'),
+    description: t('Chụp các khung hình của video thành ảnh JPG/PNG.'),
     category: 'Âm thanh & Video',
     icon: <PhotoLibraryIcon />,
     keywords: ['generate thumbnails', 'thumbnail', 'frame', 'screenshot', 'khung hinh', 'anh bia', 'chup anh video'],

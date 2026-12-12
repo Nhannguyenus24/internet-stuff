@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import CompressIcon from '@mui/icons-material/Compress'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
-import { CATEGORIES, type ToolDef } from './types.ts'
+import { CATEGORIES, CATEGORY_LABELS, type ToolDef } from './types.ts'
 import { tools as pdfTools } from './pdf/index.tsx'
 import { tools as imageTools } from './image/index.tsx'
 import { tools as mediaTools } from './media/index.tsx'
@@ -18,6 +18,7 @@ import { tools as colorTools } from './color/index.tsx'
 import { tools as qrTools } from './qr/index.tsx'
 import { tools as locationTools } from './location/index.tsx'
 import { tools as networkTools } from './network/index.tsx'
+import { t } from '../i18n/index.ts'
 
 export type { ToolDef }
 
@@ -29,8 +30,8 @@ const all: ToolDef[] = [
   {
     id: 'pdf-compress',
     path: '/pdf/compress',
-    name: 'Nén PDF',
-    description: 'Giảm dung lượng PDF, giữ nguyên chữ và vector.',
+    name: t('Nén PDF'),
+    description: t('Giảm dung lượng PDF, giữ nguyên chữ và vector.'),
     category: 'PDF',
     icon: <CompressIcon />,
     keywords: ['compress', 'giam dung luong', 'nen pdf'],
@@ -40,8 +41,8 @@ const all: ToolDef[] = [
   {
     id: 'image-convert',
     path: '/image/convert',
-    name: 'Đổi định dạng ảnh',
-    description: 'Chuyển ảnh sang JPG, PNG, WebP — hàng loạt.',
+    name: t('Đổi định dạng ảnh'),
+    description: t('Chuyển ảnh sang JPG, PNG, WebP — hàng loạt.'),
     category: 'Hình ảnh',
     icon: <SwapHorizIcon />,
     keywords: ['convert', 'jpg', 'png', 'webp', 'doi dinh dang anh'],
@@ -83,8 +84,8 @@ export function normalize(s: string): string {
 export function searchTools(query: string): ToolDef[] {
   const words = normalize(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return tools
-  return tools.filter((t) => {
-    const hay = normalize([t.name, t.description, t.category, ...(t.keywords ?? [])].join(' '))
+  return tools.filter((tool) => {
+    const hay = normalize([tool.name, tool.description, CATEGORY_LABELS[tool.category], tool.category, ...(tool.keywords ?? [])].join(' '))
     return words.every((w) => hay.includes(w))
   })
 }

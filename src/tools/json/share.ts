@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 /** Nén văn bản bằng deflate rồi mã hoá base64url để nhét vào phần # của liên kết. */
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -26,7 +28,7 @@ async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | 
     total += value.length
     if (total > limit) {
       await reader.cancel()
-      throw new Error('Dữ liệu trong liên kết quá lớn.')
+      throw new Error(t('Dữ liệu trong liên kết quá lớn.'))
     }
     chunks.push(value)
   }

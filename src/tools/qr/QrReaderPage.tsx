@@ -13,12 +13,13 @@ import VideocamOffIcon from '@mui/icons-material/VideocamOff'
 import CodeField from '../../components/CodeField.tsx'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t } from '../../i18n/index.ts'
 import { decode, decodeFile, type Decoded } from './decode.ts'
 
 type Camera = 'off' | 'starting' | 'on'
 
 const FORMAT_NAMES: Record<string, string> = {
-  qr_code: 'Mã QR',
+  qr_code: t('Mã QR'),
   ean_13: 'EAN-13',
   ean_8: 'EAN-8',
   upc_a: 'UPC-A',
@@ -36,11 +37,11 @@ const FORMAT_NAMES: Record<string, string> = {
 function cameraError(e: unknown): string {
   const name = e instanceof DOMException ? e.name : ''
   if (name === 'NotAllowedError' || name === 'SecurityError') {
-    return 'Bạn chưa cho phép dùng camera. Hãy bấm biểu tượng ổ khoá/camera trên thanh địa chỉ để cấp quyền rồi thử lại.'
+    return t('Bạn chưa cho phép dùng camera. Hãy bấm biểu tượng ổ khoá/camera trên thanh địa chỉ để cấp quyền rồi thử lại.')
   }
-  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Không tìm thấy camera nào trên thiết bị này.'
-  if (name === 'NotReadableError' || name === 'AbortError') return 'Camera đang được ứng dụng khác sử dụng hoặc không mở được.'
-  return `Không mở được camera${e instanceof Error && e.message ? `: ${e.message}` : '.'}`
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return t('Không tìm thấy camera nào trên thiết bị này.')
+  if (name === 'NotReadableError' || name === 'AbortError') return t('Camera đang được ứng dụng khác sử dụng hoặc không mở được.')
+  return e instanceof Error && e.message ? t('Không mở được camera: {message}', { message: e.message }) : t('Không mở được camera.')
 }
 
 /** Chỉ coi là liên kết mở được khi là http(s) hợp lệ — không bao giờ mở javascript:, data:… từ mã QR */
@@ -70,7 +71,7 @@ export default function QrReaderPage() {
     sessionRef.current++
     window.clearInterval(timerRef.current)
     timerRef.current = undefined
-    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
     setCamera('off')
@@ -89,7 +90,7 @@ export default function QrReaderPage() {
     try {
       const r = await decodeFile(file)
       if (r) setResult(r)
-      else setError('Không tìm thấy mã nào trong ảnh. Hãy thử ảnh rõ hơn, cắt sát vào mã, hoặc tránh loá sáng.')
+      else setError(t('Không tìm thấy mã nào trong ảnh. Hãy thử ảnh rõ hơn, cắt sát vào mã, hoặc tránh loá sáng.'))
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -107,7 +108,7 @@ export default function QrReaderPage() {
       const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/'))
       if (!file) return
       e.preventDefault()
-      void readFileRef.current(file, 'ảnh dán từ bộ nhớ tạm')
+      void readFileRef.current(file, t('ảnh dán từ bộ nhớ tạm'))
     }
     document.addEventListener('paste', onPaste)
     return () => document.removeEventListener('paste', onPaste)
@@ -118,7 +119,7 @@ export default function QrReaderPage() {
     () => () => {
       sessionRef.current++
       window.clearInterval(timerRef.current)
-      streamRef.current?.getTracks().forEach((t) => t.stop())
+      streamRef.current?.getTracks().forEach((track) => track.stop())
       streamRef.current = null
     },
     [],
@@ -133,7 +134,7 @@ export default function QrReaderPage() {
   const startCamera = async () => {
     setError('')
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError('Trình duyệt không cho dùng camera ở đây (cần HTTPS hoặc localhost).')
+      setError(t('Trình duyệt không cho dùng camera ở đây (cần HTTPS hoặc localhost).'))
       return
     }
     const session = ++sessionRef.current
@@ -151,7 +152,7 @@ export default function QrReaderPage() {
     const video = videoRef.current
     if (session !== sessionRef.current || !video) {
       // Người dùng đã bấm tắt / rời trang trong lúc chờ cấp quyền
-      stream.getTracks().forEach((t) => t.stop())
+      stream.getTracks().forEach((track) => track.stop())
       return
     }
     streamRef.current = stream
@@ -173,7 +174,7 @@ export default function QrReaderPage() {
         const r = await decode(video, video.videoWidth, video.videoHeight)
         if (r && session === sessionRef.current) {
           setResult(r)
-          setSource('camera')
+          setSource(t('camera'))
           stopCamera()
         }
       } finally {
@@ -187,17 +188,17 @@ export default function QrReaderPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Đọc mã QR"
-        description="Đọc mã QR từ ảnh (tải lên, kéo thả, dán) hoặc quét trực tiếp bằng camera."
-        note="Xử lý ngay trên máy bạn — ảnh và hình từ camera không được tải lên đâu cả."
+        title={t('Đọc mã QR')}
+        description={t('Đọc mã QR từ ảnh (tải lên, kéo thả, dán) hoặc quét trực tiếp bằng camera.')}
+        note={t('Xử lý ngay trên máy bạn — ảnh và hình từ camera không được tải lên đâu cả.')}
       />
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <FileDropzone
           accept="image/*"
           multiple={false}
-          title="Kéo thả ảnh có mã QR"
-          subtitle="hoặc bấm để chọn — cũng có thể dán ảnh bằng Ctrl/⌘ + V"
+          title={t('Kéo thả ảnh có mã QR')}
+          subtitle={t('hoặc bấm để chọn — cũng có thể dán ảnh bằng Ctrl/⌘ + V')}
           onFiles={(files) => files[0] && void readFile(files[0], files[0].name)}
         />
 
@@ -219,7 +220,7 @@ export default function QrReaderPage() {
                 ref={videoRef}
                 muted
                 playsInline
-                aria-label="Hình từ camera"
+                aria-label={t('Hình từ camera')}
                 sx={{ width: '100%', height: '100%', objectFit: 'cover', display: camera === 'on' ? 'block' : 'none' }}
               />
               {camera === 'starting' && <CircularProgress />}
@@ -227,16 +228,16 @@ export default function QrReaderPage() {
             </Box>
             {camera === 'off' ? (
               <Button variant="contained" startIcon={<VideocamIcon />} onClick={startCamera}>
-                Quét bằng camera
+                {t('Quét bằng camera')}
               </Button>
             ) : (
               <Button variant="outlined" color="inherit" startIcon={<VideocamOffIcon />} onClick={stopCamera}>
-                Tắt camera
+                {t('Tắt camera')}
               </Button>
             )}
             {camera === 'on' && (
               <Typography variant="body2" color="text.secondary">
-                Đưa mã vào giữa khung hình — tự dừng khi đọc được.
+                {t('Đưa mã vào giữa khung hình — tự dừng khi đọc được.')}
               </Typography>
             )}
           </Stack>
@@ -246,7 +247,7 @@ export default function QrReaderPage() {
       {busy && (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <CircularProgress size={20} />
-          <Typography variant="body2">Đang đọc ảnh…</Typography>
+          <Typography variant="body2">{t('Đang đọc ảnh…')}</Typography>
         </Stack>
       )}
       {error && <Alert severity="error">{error}</Alert>}
@@ -255,32 +256,32 @@ export default function QrReaderPage() {
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2}>
             <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-              <Chip color="success" size="small" label={`Đã đọc: ${FORMAT_NAMES[result.format] ?? result.format}`} />
+              <Chip color="success" size="small" label={t('Đã đọc: {format}', { format: FORMAT_NAMES[result.format] ?? result.format })} />
               {source && (
                 <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
-                  từ {source}
+                  {t('từ {source}', { source })}
                 </Typography>
               )}
             </Stack>
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: preview ? { xs: 'minmax(0, 1fr)', sm: '120px minmax(0, 1fr)' } : 'minmax(0, 1fr)', alignItems: 'start' }}>
               {preview && (
-                <Box component="img" src={preview} alt="Ảnh đã đọc" sx={{ width: 120, height: 120, objectFit: 'contain', borderRadius: 1, bgcolor: 'action.hover' }} />
+                <Box component="img" src={preview} alt={t('Ảnh đã đọc')} sx={{ width: 120, height: 120, objectFit: 'contain', borderRadius: 1, bgcolor: 'action.hover' }} />
               )}
-              <CodeField label="Nội dung" value={result.text} minRows={2} maxRows={12} />
+              <CodeField label={t('Nội dung')} value={result.text} minRows={2} maxRows={12} />
             </Box>
             {link ? (
               <Box>
                 <Button variant="outlined" component="a" href={link} target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon />}>
-                  Mở liên kết
+                  {t('Mở liên kết')}
                 </Button>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, overflowWrap: 'anywhere' }}>
-                  Sẽ mở {new URL(link).host} trong thẻ mới — hãy kiểm tra địa chỉ trước khi bấm.
+                  {t('Sẽ mở {host} trong thẻ mới — hãy kiểm tra địa chỉ trước khi bấm.', { host: new URL(link).host })}
                 </Typography>
               </Box>
             ) : (
               /^[a-z][a-z0-9+.-]*:/i.test(result.text.trim()) &&
               !/^(wifi|mailto|tel|smsto|sms|begin|geo):/i.test(result.text.trim()) && (
-                <Alert severity="warning">Nội dung trông như một liên kết không phải http/https — không có nút mở để đảm bảo an toàn.</Alert>
+                <Alert severity="warning">{t('Nội dung trông như một liên kết không phải http/https — không có nút mở để đảm bảo an toàn.')}</Alert>
               )
             )}
           </Stack>

@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography'
 import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { Section, StatGrid } from '../text/ui.tsx'
+import { t } from '../../i18n/index.ts'
 import { formatNumber } from './number.ts'
 import { computeStats, parseNumbers, weightedMean } from './stats.ts'
 import { MONO } from '../../theme.ts'
@@ -28,43 +29,43 @@ export default function AveragePage() {
   const weightProblem = !weighted
     ? ''
     : weights.invalid.length > 0
-      ? `Trọng số không đọc được: ${weights.invalid.slice(0, 5).join(', ')}`
+      ? t('Trọng số không đọc được: {items}', { items: weights.invalid.slice(0, 5).join(', ') })
       : weights.values.length !== parsed.values.length
-        ? `Cần ${parsed.values.length} trọng số (đang có ${weights.values.length}) — mỗi số một trọng số, theo đúng thứ tự.`
+        ? t('Cần {needed} trọng số (đang có {actual}) — mỗi số một trọng số, theo đúng thứ tự.', { needed: parsed.values.length, actual: weights.values.length })
         : parsed.values.length > 0 && wm === null
-          ? 'Tổng các trọng số bằng 0 nên không tính được.'
+          ? t('Tổng các trọng số bằng 0 nên không tính được.')
           : ''
 
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tính trung bình"
-        description="Dán một dãy số để xem trung bình cộng, trung vị, mode, độ lệch chuẩn và các thống kê cơ bản khác."
+        title={t('Tính trung bình')}
+        description={t('Dán một dãy số để xem trung bình cộng, trung vị, mode, độ lệch chuẩn và các thống kê cơ bản khác.')}
       />
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: weighted ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' } }}>
         <CodeField
-          label="Dãy số"
+          label={t('Dãy số')}
           value={text}
           onChange={setText}
-          placeholder={commaDecimal ? 'vd: 7,5 8 6,25 9' : 'vd: 7.5, 8, 6.25, 9 — cách nhau bởi dấu phẩy, khoảng trắng hoặc xuống dòng'}
+          placeholder={commaDecimal ? t('vd: 7,5 8 6,25 9') : t('vd: 7.5, 8, 6.25, 9 — cách nhau bởi dấu phẩy, khoảng trắng hoặc xuống dòng')}
           minRows={5}
           actions={
             <>
               <Button size="small" onClick={() => setText(commaDecimal ? '7,5 8 6,25 9 8 10' : '7.5, 8, 6.25, 9, 8, 10')}>
-                Ví dụ
+                {t('Ví dụ')}
               </Button>
               <Button size="small" disabled={!text} onClick={() => setText('')}>
-                Xoá
+                {t('Xoá')}
               </Button>
             </>
           }
         />
         {weighted && (
           <CodeField
-            label="Trọng số (hệ số)"
+            label={t('Trọng số (hệ số)')}
             value={weightText}
             onChange={setWeightText}
-            placeholder="vd: 1 1 2 2 3 3 — cùng số lượng và thứ tự với dãy số"
+            placeholder={t('vd: 1 1 2 2 3 3 — cùng số lượng và thứ tự với dãy số')}
             minRows={5}
             error={Boolean(weightProblem) && weightText.trim() !== ''}
           />
@@ -73,53 +74,55 @@ export default function AveragePage() {
       <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: 'wrap' }}>
         <FormControlLabel
           control={<Switch checked={commaDecimal} onChange={(e) => setCommaDecimal(e.target.checked)} />}
-          label="Dấu phẩy là dấu thập phân (7,5)"
+          label={t('Dấu phẩy là dấu thập phân (7,5)')}
         />
         <FormControlLabel
           control={<Switch checked={weighted} onChange={(e) => setWeighted(e.target.checked)} />}
-          label="Trung bình có trọng số"
+          label={t('Trung bình có trọng số')}
         />
       </Stack>
 
       {parsed.invalid.length > 0 && (
         <Alert severity="warning">
-          Bỏ qua {parsed.invalid.length} mục không phải số: {parsed.invalid.slice(0, 8).join(', ')}
-          {parsed.invalid.length > 8 ? '…' : ''}
+          {t('Bỏ qua {count} mục không phải số: {items}', {
+            count: parsed.invalid.length,
+            items: parsed.invalid.slice(0, 8).join(', ') + (parsed.invalid.length > 8 ? '…' : ''),
+          })}
         </Alert>
       )}
       {weighted && weightProblem && parsed.values.length > 0 && <Alert severity="warning">{weightProblem}</Alert>}
 
-      {!s && <Typography color="text.secondary">Nhập ít nhất một số để xem kết quả.</Typography>}
+      {!s && <Typography color="text.secondary">{t('Nhập ít nhất một số để xem kết quả.')}</Typography>}
       {s && (
         <>
           <StatGrid
             min={170}
             items={[
-              { label: 'Trung bình cộng', value: f(s.mean), primary: true },
-              ...(wm !== null ? [{ label: 'Trung bình có trọng số', value: f(wm), primary: true }] : []),
-              { label: 'Trung vị (median)', value: f(s.median) },
+              { label: t('Trung bình cộng'), value: f(s.mean), primary: true },
+              ...(wm !== null ? [{ label: t('Trung bình có trọng số'), value: f(wm), primary: true }] : []),
+              { label: t('Trung vị (median)'), value: f(s.median) },
               {
-                label: 'Yếu vị (mode)',
-                value: s.modes.length ? s.modes.slice(0, 6).map(f).join('; ') + (s.modes.length > 6 ? '…' : '') : 'Không có',
-                hint: s.modes.length ? `xuất hiện ${s.modeCount} lần` : 'mọi giá trị xuất hiện như nhau',
+                label: t('Yếu vị (mode)'),
+                value: s.modes.length ? s.modes.slice(0, 6).map(f).join('; ') + (s.modes.length > 6 ? '…' : '') : t('Không có'),
+                hint: s.modes.length ? t('xuất hiện {count} lần', { count: s.modeCount }) : t('mọi giá trị xuất hiện như nhau'),
               },
-              { label: 'Số lượng', value: f(s.count) },
-              { label: 'Tổng', value: f(s.sum) },
-              { label: 'Nhỏ nhất', value: f(s.min) },
-              { label: 'Lớn nhất', value: f(s.max) },
-              { label: 'Khoảng biến thiên', value: f(s.range), hint: 'lớn nhất − nhỏ nhất' },
-              { label: 'Độ lệch chuẩn (mẫu)', value: f(s.sdSample), hint: 'chia cho n − 1' },
-              { label: 'Độ lệch chuẩn (tổng thể)', value: f(s.sdPopulation), hint: 'chia cho n' },
-              { label: 'Phương sai (mẫu)', value: f(s.varianceSample) },
-              { label: 'Phương sai (tổng thể)', value: f(s.variancePopulation) },
+              { label: t('Số lượng'), value: f(s.count) },
+              { label: t('Tổng'), value: f(s.sum) },
+              { label: t('Nhỏ nhất'), value: f(s.min) },
+              { label: t('Lớn nhất'), value: f(s.max) },
+              { label: t('Khoảng biến thiên'), value: f(s.range), hint: t('lớn nhất − nhỏ nhất') },
+              { label: t('Độ lệch chuẩn (mẫu)'), value: f(s.sdSample), hint: t('chia cho n − 1') },
+              { label: t('Độ lệch chuẩn (tổng thể)'), value: f(s.sdPopulation), hint: t('chia cho n') },
+              { label: t('Phương sai (mẫu)'), value: f(s.varianceSample) },
+              { label: t('Phương sai (tổng thể)'), value: f(s.variancePopulation) },
               {
-                label: 'Trung bình nhân',
+                label: t('Trung bình nhân'),
                 value: f(s.geometricMean),
-                hint: Number.isNaN(s.geometricMean) ? 'chỉ tính khi mọi số đều dương' : undefined,
+                hint: Number.isNaN(s.geometricMean) ? t('chỉ tính khi mọi số đều dương') : undefined,
               },
             ]}
           />
-          <Section title="Dãy đã sắp xếp">
+          <Section title={t('Dãy đã sắp xếp')}>
             <Typography sx={{ fontFamily: MONO, fontSize: '0.9375rem', overflowWrap: 'anywhere' }}>
               {parsed.values
                 .toSorted((a, b) => a - b)

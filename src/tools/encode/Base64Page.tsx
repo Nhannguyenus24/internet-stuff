@@ -14,6 +14,7 @@ import { downloadText } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
 import { bytesToBase64, decodeBase64Text, encodeBase64Text } from './codec.ts'
 import TransformPage, { type TransformMode } from './TransformPage.tsx'
+import { t } from '../../i18n/index.ts'
 
 /** Chuỗi dài hơn mức này chỉ hiện phần đầu để trình duyệt không bị đơ */
 const PREVIEW_LIMIT = 100_000
@@ -34,10 +35,10 @@ export default function Base64Page() {
   const modes: TransformMode[] = [
     {
       id: 'encode',
-      label: 'Mã hoá',
-      inputLabel: 'Văn bản',
+      label: t('Mã hoá'),
+      inputLabel: t('Văn bản'),
       outputLabel: 'Base64',
-      placeholder: 'Nhập văn bản cần mã hoá…',
+      placeholder: t('Nhập văn bản cần mã hoá…'),
       sample: 'Xin chào Việt Nam 👋',
       reverse: 'decode',
       accept: 'text/*,.txt,.json,.csv,.md',
@@ -46,10 +47,10 @@ export default function Base64Page() {
     },
     {
       id: 'decode',
-      label: 'Giải mã',
+      label: t('Giải mã'),
       inputLabel: 'Base64',
-      outputLabel: 'Văn bản',
-      placeholder: 'Dán chuỗi Base64 (chuẩn hoặc URL-safe)…',
+      outputLabel: t('Văn bản'),
+      placeholder: t('Dán chuỗi Base64 (chuẩn hoặc URL-safe)…'),
       sample: 'WGluIGNow6BvIFZp4buHdCBOYW0g8J+Riw==',
       reverse: 'encode',
       accept: 'text/*,.txt',
@@ -65,7 +66,7 @@ export default function Base64Page() {
       const base64 = bytesToBase64(new Uint8Array(await f.arrayBuffer()))
       setFile({ name: f.name, size: f.size, type: f.type || 'application/octet-stream', base64 })
     } catch {
-      setFileError('Không đọc được file này (có thể quá lớn so với bộ nhớ trình duyệt).')
+      setFileError(t('Không đọc được file này (có thể quá lớn so với bộ nhớ trình duyệt).'))
     }
   }
 
@@ -75,18 +76,18 @@ export default function Base64Page() {
 
   return (
     <TransformPage
-      title="Base64 Encode / Decode"
-      description="Mã hoá văn bản hoặc file sang Base64 và giải mã ngược lại — đúng với tiếng Việt và emoji (UTF-8)."
+      title={t('Base64 Encode / Decode')}
+      description={t('Mã hoá văn bản hoặc file sang Base64 và giải mã ngược lại — đúng với tiếng Việt và emoji (UTF-8).')}
       modes={modes}
       options={(modeId) =>
         modeId === 'encode' ? (
           <FormControlLabel
             control={<Switch checked={urlSafe} onChange={(e) => setUrlSafe(e.target.checked)} />}
-            label="Dạng URL-safe (dùng - và _, bỏ dấu =)"
+            label={t('Dạng URL-safe (dùng - và _, bỏ dấu =)')}
           />
         ) : (
           <Typography variant="body2" color="text.secondary">
-            Tự nhận cả Base64 chuẩn lẫn URL-safe, có hay không có dấu “=” ở cuối đều được.
+            {t('Tự nhận cả Base64 chuẩn lẫn URL-safe, có hay không có dấu “=” ở cuối đều được.')}
           </Typography>
         )
       }
@@ -94,13 +95,13 @@ export default function Base64Page() {
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2}>
             <Typography variant="h6" component="h2">
-              Mã hoá một file
+              {t('Mã hoá một file')}
             </Typography>
             <FileDropzone
               accept="*/*"
               multiple={false}
-              title="Kéo thả file vào đây"
-              subtitle="hoặc bấm để chọn — ảnh, PDF, file bất kỳ"
+              title={t('Kéo thả file vào đây')}
+              subtitle={t('hoặc bấm để chọn — ảnh, PDF, file bất kỳ')}
               onFiles={loadFile}
             />
             {fileError && <Alert severity="error">{fileError}</Alert>}
@@ -112,19 +113,19 @@ export default function Base64Page() {
                   </Typography>
                   <FormControlLabel
                     control={<Switch checked={dataUri} onChange={(e) => setDataUri(e.target.checked)} />}
-                    label="Kèm tiền tố data: URI"
+                    label={t('Kèm tiền tố data: URI')}
                   />
                 </Stack>
                 <CodeField
-                  label={truncated ? `Base64 (xem trước ${formatBytes(PREVIEW_LIMIT)} đầu)` : 'Base64 của file'}
+                  label={truncated ? t('Base64 (xem trước {size} đầu)', { size: formatBytes(PREVIEW_LIMIT) }) : t('Base64 của file')}
                   value={truncated ? fileOutput.slice(0, PREVIEW_LIMIT) + '…' : fileOutput}
                   minRows={4}
                   maxRows={10}
                 />
                 <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                  <CopyButton text={fileOutput} label="Chép toàn bộ" size="medium" />
+                  <CopyButton text={fileOutput} label={t('Chép toàn bộ')} size="medium" />
                   <Button startIcon={<DownloadIcon />} onClick={() => downloadText(fileOutput, `${file.name}.base64.txt`)}>
-                    Tải về dạng .txt
+                    {t('Tải về dạng .txt')}
                   </Button>
                 </Stack>
               </>

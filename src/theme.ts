@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material/styles'
+import { isRtl } from './i18n/index.ts'
 
 /**
  * Giao diện ưu tiên dễ nhìn: nền sáng ấm, chữ to và đậm nét, màu trầm, độ tương phản cao
@@ -18,6 +19,7 @@ export const CONTROL = { md: '3rem', sm: '2.5rem' } as const
 export const PANEL_PADDING = { xs: 2, sm: 3 } as const
 
 export const theme = createTheme({
+  direction: isRtl() ? 'rtl' : 'ltr',
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
     light: {
@@ -187,7 +189,9 @@ export const theme = createTheme({
       styleOverrides: (theme) => ({
         // Viền focus rõ ràng cho người dùng bàn phím
         ':focus-visible': { outline: `3px solid ${theme.vars.palette.primary.main}`, outlineOffset: 2 },
-        'pre, code, kbd, samp': { fontFamily: MONO },
+        // Mã nguồn và dữ liệu thô luôn đọc trái-qua-phải, kể cả khi giao diện là tiếng Ả Rập
+        'pre, code, kbd, samp': { fontFamily: MONO, direction: 'ltr', unicodeBidi: 'isolate' },
+        'pre, textarea': { textAlign: 'start' },
       }),
     },
   },

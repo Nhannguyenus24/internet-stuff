@@ -12,6 +12,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import CoordField, { COORD_HINT } from './CoordField.tsx'
 import { formatDDM, formatDecimal, formatDMS, formatUTM, parseLatLng, plusCodeEncode, toUTM, utmDefined, type LatLng } from './geo.ts'
 import { MONO } from '../../theme.ts'
+import { t, tRich } from '../../i18n/index.ts'
 
 const f6 = (n: number) => n.toFixed(6)
 
@@ -40,7 +41,7 @@ export default function MapViewPage() {
 
   const formats = point
     ? [
-        { label: 'Thập phân', value: formatDecimal(point) },
+        { label: t('Thập phân'), value: formatDecimal(point) },
         { label: 'DMS', value: formatDMS(point) },
         { label: 'DDM', value: formatDDM(point) },
         ...(utmDefined(point) ? [{ label: 'UTM', value: formatUTM(toUTM(point)) }] : []),
@@ -52,17 +53,17 @@ export default function MapViewPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Xem toạ độ trên bản đồ"
-        description="Nhập hoặc dán một toạ độ để xem vị trí trên bản đồ OpenStreetMap."
+        title={t('Xem toạ độ trên bản đồ')}
+        description={t('Nhập hoặc dán một toạ độ để xem vị trí trên bản đồ OpenStreetMap.')}
         privacy="online"
-        note="Khi bấm “Xem bản đồ”, toạ độ bạn nhập được gửi tới openstreetmap.org để tải bản đồ. Không có gì được gửi trước khi bạn bấm."
+        note={t('Khi bấm “Xem bản đồ”, toạ độ bạn nhập được gửi tới openstreetmap.org để tải bản đồ. Không có gì được gửi trước khi bạn bấm.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) auto' }, alignItems: 'start' }}>
-          <CoordField label="Toạ độ" value={text} onChange={setText} testId="map-coord" />
+          <CoordField label={t('Toạ độ')} value={text} onChange={setText} testId="map-coord" />
           <Button type="submit" variant="contained" size="large" startIcon={<MapIcon />} disabled={!parsed}>
-            Xem bản đồ
+            {t('Xem bản đồ')}
           </Button>
         </Box>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
@@ -76,7 +77,7 @@ export default function MapViewPage() {
             <Box
               component="iframe"
               key={`${point.lat},${point.lng},${shownZoom}`}
-              title={`Bản đồ tại ${formatDecimal(point)}`}
+              title={t('Bản đồ tại {coords}', { coords: formatDecimal(point) })}
               src={embedUrl(point, shownZoom)}
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -87,7 +88,7 @@ export default function MapViewPage() {
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ p: 2, alignItems: { sm: 'center' } }}>
               <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                 <Typography variant="body2" id="map-zoom">
-                  Mức phóng: <b>{zoom}</b>
+                  {tRich('Mức phóng: <b>{zoom}</b>', { b: (c) => <b>{c}</b>, zoom })}
                 </Typography>
                 <Slider
                   aria-labelledby="map-zoom"
@@ -129,7 +130,7 @@ export default function MapViewPage() {
 
           <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
-              Toạ độ này ở các định dạng khác
+              {t('Toạ độ này ở các định dạng khác')}
             </Typography>
             <Stack divider={<Box sx={{ borderTop: 1, borderColor: 'divider' }} />}>
               {formats.map((f) => (

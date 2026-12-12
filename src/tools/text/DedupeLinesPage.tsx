@@ -13,34 +13,41 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { dedupeLines, type DedupeOptions } from './lib.ts'
 import { Section } from './ui.tsx'
+import { locale, t } from '../../i18n/index.ts'
 
-const nf = new Intl.NumberFormat('vi-VN')
+const nf = new Intl.NumberFormat(locale())
 
 export default function DedupeLinesPage() {
   const [text, setText] = useState('')
   const [o, setO] = useState<DedupeOptions>({ ignoreCase: false, trim: true, keep: 'first', dropEmpty: false })
   const r = useMemo(() => dedupeLines(text, o), [text, o])
   const set = (p: Partial<DedupeOptions>) => setO((s) => ({ ...s, ...p }))
+  const counts = {
+    duplicates: nf.format(r.removedDuplicates),
+    empty: nf.format(r.removedEmpty),
+    total: nf.format(r.total),
+    kept: nf.format(r.kept),
+  }
 
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Xoá dòng trùng lặp"
-        description="Giữ lại mỗi dòng một lần, giữ nguyên thứ tự — hợp để lọc danh sách email, từ khoá, mã đơn…"
+        title={t('Xoá dòng trùng lặp')}
+        description={t('Giữ lại mỗi dòng một lần, giữ nguyên thứ tự — hợp để lọc danh sách email, từ khoá, mã đơn…')}
       />
       <Section>
         <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
           <FormControlLabel
             control={<Checkbox checked={o.ignoreCase} onChange={(e) => set({ ignoreCase: e.target.checked })} />}
-            label="Không phân biệt hoa/thường"
+            label={t('Không phân biệt hoa/thường')}
           />
           <FormControlLabel
             control={<Checkbox checked={o.trim} onChange={(e) => set({ trim: e.target.checked })} />}
-            label="Bỏ khoảng trắng đầu/cuối dòng"
+            label={t('Bỏ khoảng trắng đầu/cuối dòng')}
           />
           <FormControlLabel
             control={<Checkbox checked={o.dropEmpty} onChange={(e) => set({ dropEmpty: e.target.checked })} />}
-            label="Xoá dòng trống"
+            label={t('Xoá dòng trống')}
           />
           <ToggleButtonGroup
             exclusive
@@ -48,29 +55,29 @@ export default function DedupeLinesPage() {
             color="primary"
             value={o.keep}
             onChange={(_, v: 'first' | 'last' | null) => v && set({ keep: v })}
-            aria-label="Giữ lần xuất hiện nào"
+            aria-label={t('Giữ lần xuất hiện nào')}
           >
-            <ToggleButton value="first">Giữ dòng đầu tiên</ToggleButton>
-            <ToggleButton value="last">Giữ dòng cuối cùng</ToggleButton>
+            <ToggleButton value="first">{t('Giữ dòng đầu tiên')}</ToggleButton>
+            <ToggleButton value="last">{t('Giữ dòng cuối cùng')}</ToggleButton>
           </ToggleButtonGroup>
         </Stack>
       </Section>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
-          label="Danh sách gốc"
+          label={t('Danh sách gốc')}
           value={text}
           onChange={setText}
-          placeholder={'Mỗi dòng một mục…'}
+          placeholder={t('Mỗi dòng một mục…')}
           minRows={12}
           noWrap
           actions={
             <Button size="small" disabled={!text} onClick={() => setText('')}>
-              Xoá
+              {t('Xoá')}
             </Button>
           }
         />
         <CodeField
-          label="Kết quả"
+          label={t('Kết quả')}
           value={r.text}
           minRows={12}
           noWrap
@@ -81,7 +88,7 @@ export default function DedupeLinesPage() {
               disabled={!r.text}
               onClick={() => downloadText(r.text, 'khong-trung.txt')}
             >
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />
@@ -89,10 +96,12 @@ export default function DedupeLinesPage() {
       {r.total > 0 && (
         <Alert severity={r.removedDuplicates + r.removedEmpty > 0 ? 'success' : 'info'} role="status">
           {r.removedDuplicates > 0
-            ? `Đã xoá ${nf.format(r.removedDuplicates)} dòng trùng`
-            : 'Không có dòng nào trùng'}
-          {r.removedEmpty > 0 ? ` và ${nf.format(r.removedEmpty)} dòng trống` : ''} — từ {nf.format(r.total)} dòng còn{' '}
-          {nf.format(r.kept)} dòng.
+            ? r.removedEmpty > 0
+              ? t('Đã xoá {duplicates} dòng trùng và {empty} dòng trống — từ {total} dòng còn {kept} dòng.', counts)
+              : t('Đã xoá {duplicates} dòng trùng — từ {total} dòng còn {kept} dòng.', counts)
+            : r.removedEmpty > 0
+              ? t('Không có dòng nào trùng và {empty} dòng trống — từ {total} dòng còn {kept} dòng.', counts)
+              : t('Không có dòng nào trùng — từ {total} dòng còn {kept} dòng.', counts)}
         </Alert>
       )}
     </Stack>

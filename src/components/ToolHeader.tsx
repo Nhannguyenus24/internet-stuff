@@ -4,6 +4,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import LockIcon from '@mui/icons-material/LockOutlined'
 import PublicIcon from '@mui/icons-material/Public'
+import { t } from '../i18n/index.ts'
 
 interface Props {
   title: string
@@ -29,7 +30,7 @@ export default function ToolHeader({ title, description, privacy = 'local', note
         <Stack direction="row" spacing={0.75} sx={{ mt: 1, alignItems: 'center', color: 'text.secondary' }}>
           {privacy === 'local' ? <LockIcon sx={{ fontSize: 16 }} /> : <PublicIcon sx={{ fontSize: 16 }} />}
           <Typography variant="caption">
-            {note ?? 'Xử lý ngay trên máy bạn — dữ liệu không được tải lên đâu cả.'}
+            {note ?? t('Xử lý ngay trên máy bạn — dữ liệu không được tải lên đâu cả.')}
           </Typography>
         </Stack>
       )}

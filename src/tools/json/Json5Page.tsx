@@ -12,6 +12,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { twoColumns } from './helpers.ts'
 import { OpenFileButton } from './parts.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 
 const SAMPLE5 = `// Cấu hình ứng dụng (JSON5 cho phép chú thích)
 {
@@ -69,12 +70,12 @@ export default function Json5Page() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="JSON5 Formatter & Validator"
-        description="Kiểm tra và làm đẹp JSON5 — bản JSON dễ viết tay hơn: có chú thích, khoá không cần nháy, nháy đơn, dấu phẩy cuối. Đổi được sang JSON chuẩn."
+        title={t('JSON5 Formatter & Validator')}
+        description={t('Kiểm tra và làm đẹp JSON5 — bản JSON dễ viết tay hơn: có chú thích, khoá không cần nháy, nháy đơn, dấu phẩy cuối. Đổi được sang JSON chuẩn.')}
       />
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <Typography variant="body2" color="text.secondary">
-          Xuất ra
+          {t('Xuất ra')}
         </Typography>
         <ToggleButtonGroup
           exclusive
@@ -82,14 +83,14 @@ export default function Json5Page() {
           color="primary"
           value={format}
           onChange={(_, v: Format | null) => v && setFormat(v)}
-          aria-label="Định dạng xuất"
+          aria-label={t('Định dạng xuất')}
         >
           <ToggleButton value="json5">JSON5</ToggleButton>
-          <ToggleButton value="json">JSON chuẩn</ToggleButton>
-          <ToggleButton value="min">JSON thu gọn</ToggleButton>
+          <ToggleButton value="json">{t('JSON chuẩn')}</ToggleButton>
+          <ToggleButton value="min">{t('JSON thu gọn')}</ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="body2" color="text.secondary">
-          Thụt lề
+          {t('Thụt lề')}
         </Typography>
         <ToggleButtonGroup
           exclusive
@@ -98,19 +99,19 @@ export default function Json5Page() {
           value={indent}
           disabled={format === 'min'}
           onChange={(_, v: keyof typeof INDENTS | null) => v && setIndent(v)}
-          aria-label="Kiểu thụt lề"
+          aria-label={t('Kiểu thụt lề')}
         >
-          <ToggleButton value="2">2 dấu cách</ToggleButton>
-          <ToggleButton value="4">4 dấu cách</ToggleButton>
-          <ToggleButton value="tab">Tab</ToggleButton>
+          <ToggleButton value="2">{t('2 dấu cách')}</ToggleButton>
+          <ToggleButton value="4">{t('4 dấu cách')}</ToggleButton>
+          <ToggleButton value="tab">{t('Tab')}</ToggleButton>
         </ToggleButtonGroup>
       </Stack>
       <Box sx={twoColumns}>
         <CodeField
-          label="JSON5 đầu vào"
+          label={t('JSON5 đầu vào')}
           value={input}
           onChange={setInput}
-          placeholder="{ khoa: 'giá trị', /* chú thích */ }"
+          placeholder={t("{ khoa: 'giá trị', /* chú thích */ }")}
           minRows={14}
           maxRows={24}
           noWrap
@@ -118,14 +119,14 @@ export default function Json5Page() {
           actions={
             <>
               <Button size="small" onClick={() => setInput(SAMPLE5)}>
-                Dán mẫu
+                {t('Dán mẫu')}
               </Button>
               <OpenFileButton accept=".json5,.json,.txt,application/json,text/plain" onText={setInput} />
             </>
           }
         />
         <CodeField
-          label={format === 'json5' ? 'JSON5 đã định dạng' : 'JSON chuẩn'}
+          label={format === 'json5' ? t('JSON5 đã định dạng') : t('JSON chuẩn')}
           value={output}
           minRows={14}
           maxRows={24}
@@ -136,23 +137,26 @@ export default function Json5Page() {
               disabled={!output}
               onClick={() => downloadText(output, format === 'json5' ? 'data.json5' : 'data.json', 'application/json')}
             >
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />
       </Box>
-      {result === null && <Alert severity="info">Dán JSON5 vào ô bên trái để kiểm tra và định dạng.</Alert>}
-      {result?.ok && <Alert severity="success">JSON5 hợp lệ. Lưu ý: chú thích không được giữ lại khi định dạng.</Alert>}
+      {result === null && <Alert severity="info">{t('Dán JSON5 vào ô bên trái để kiểm tra và định dạng.')}</Alert>}
+      {result?.ok && <Alert severity="success">{t('JSON5 hợp lệ. Lưu ý: chú thích không được giữ lại khi định dạng.')}</Alert>}
       {lossy && (
-        <Alert severity="warning">JSON chuẩn không có NaN / Infinity — các giá trị đó đã thành null.</Alert>
+        <Alert severity="warning">{t('JSON chuẩn không có NaN / Infinity — các giá trị đó đã thành null.')}</Alert>
       )}
       {result?.ok === false && (
         <Alert severity="error">
-          <b>
-            JSON5 không hợp lệ
-            {result.error.line ? ` — dòng ${result.error.line}, cột ${result.error.column}` : ''}:
-          </b>{' '}
-          {result.error.message}
+          {result.error.line
+            ? tRich('<b>JSON5 không hợp lệ — dòng {line}, cột {column}:</b> {message}', {
+                b: (c) => <b>{c}</b>,
+                line: result.error.line,
+                column: result.error.column ?? '',
+                message: result.error.message,
+              })
+            : tRich('<b>JSON5 không hợp lệ:</b> {message}', { b: (c) => <b>{c}</b>, message: result.error.message })}
         </Alert>
       )}
     </Stack>

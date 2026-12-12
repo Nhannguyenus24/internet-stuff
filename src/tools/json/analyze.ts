@@ -1,3 +1,5 @@
+import { locale, t } from '../../i18n/index.ts'
+
 /** Logic thuần cho JSON Sorter và JSON Counter. */
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -13,7 +15,7 @@ export interface SortOptions {
   arrayKey: string
 }
 
-const collator = new Intl.Collator('vi', { numeric: true, sensitivity: 'variant' })
+const collator = new Intl.Collator(locale(), { numeric: true, sensitivity: 'variant' })
 
 function comparePrimitive(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b
@@ -105,10 +107,10 @@ const pathKey = (key: string) => (/^[A-Za-z_$][\w$]*$/.test(key) ? `.${key}` : `
 
 export function typeLabel(v: unknown): string {
   if (v === null) return 'null'
-  if (Array.isArray(v)) return 'mảng'
-  if (typeof v === 'object') return 'đối tượng'
-  if (typeof v === 'string') return 'chuỗi'
-  if (typeof v === 'number') return 'số'
+  if (Array.isArray(v)) return t('mảng')
+  if (typeof v === 'object') return t('đối tượng')
+  if (typeof v === 'string') return t('chuỗi')
+  if (typeof v === 'number') return t('số')
   return 'boolean'
 }
 

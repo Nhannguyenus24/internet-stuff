@@ -5,6 +5,7 @@
 import { XMLBuilder, XMLParser, XMLValidator } from 'fast-xml-parser'
 import { parseAllDocuments, stringify as yamlStringify } from 'yaml'
 import { detectDelimiter, parseCsv, toCsv } from './csv.ts'
+import { t } from '../../i18n/index.ts'
 
 export type FormatId = 'json' | 'xml' | 'yaml' | 'csv' | 'tsv' | 'html' | 'string'
 
@@ -23,8 +24,8 @@ export const FORMATS: Record<FormatId, FormatInfo> = {
   yaml: { id: 'yaml', label: 'YAML', ext: 'yaml', mime: 'application/yaml', accept: '.yaml,.yml,text/plain' },
   csv: { id: 'csv', label: 'CSV', ext: 'csv', mime: 'text/csv', accept: '.csv,text/csv,text/plain' },
   tsv: { id: 'tsv', label: 'TSV', ext: 'tsv', mime: 'text/tab-separated-values', accept: '.tsv,.tab,.txt,text/plain' },
-  html: { id: 'html', label: 'Bảng HTML', ext: 'html', mime: 'text/html', accept: '.html' },
-  string: { id: 'string', label: 'Chuỗi (string)', ext: 'txt', mime: 'text/plain', accept: '.txt,text/plain' },
+  html: { id: 'html', label: t('Bảng HTML'), ext: 'html', mime: 'text/html', accept: '.html' },
+  string: { id: 'string', label: t('Chuỗi (string)'), ext: 'txt', mime: 'text/plain', accept: '.txt,text/plain' },
 }
 
 export const SOURCES: FormatId[] = ['json', 'xml', 'yaml', 'csv', 'tsv', 'string']
@@ -91,11 +92,11 @@ const isDict = (v: unknown): v is Dict => typeof v === 'object' && v !== null &&
 
 // ───────────────────────────── Đọc ─────────────────────────────
 
-function lineCol(text: string, pos: number): string {
+function lineCol(text: string, pos: number): { line: number; col: number } {
   const before = text.slice(0, pos)
   const line = before.split('\n').length
   const col = pos - before.lastIndexOf('\n')
-  return `dòng ${line}, cột ${col}`
+  return { line, col }
 }
 
 export function parseJson(input: string): unknown {
@@ -104,10 +105,14 @@ export function parseJson(input: string): unknown {
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     const m = /position (\d+)/.exec(msg)
-    const where = m ? ` (${lineCol(input, Number(m[1]))})` : ''
     // Bỏ phần "(line x column y)" tiếng Anh của V8 vì đã có vị trí tiếng Việt
     const short = msg.replace(/\s*\(line \d+ column \d+\)/, '').replace(/ in JSON at position \d+| at position \d+/, '')
-    throw new Error(`JSON không hợp lệ${where}: ${short}`, { cause: e })
+    throw new Error(
+      m
+        ? t('JSON không hợp lệ (dòng {line}, cột {col}): {message}', { ...lineCol(input, Number(m[1])), message: short })
+        : t('JSON không hợp lệ: {message}', { message: short }),
+      { cause: e },
+    )
   }
 }
 
@@ -117,8 +122,11 @@ export function parseYaml(input: string): unknown {
     const err = doc.errors[0]
     if (err) {
       const pos = err.linePos?.[0]
+      const message = err.message.split('\n')[0]
       throw new Error(
-        `YAML không hợp lệ${pos ? ` (dòng ${pos.line}, cột ${pos.col})` : ''}: ${err.message.split('\n')[0]}`,
+        pos
+          ? t('YAML không hợp lệ (dòng {line}, cột {col}): {message}', { line: pos.line, col: pos.col, message })
+          : t('YAML không hợp lệ: {message}', { message }),
       )
     }
   }
@@ -131,7 +139,7 @@ export function validateXml(input: string): void {
   const valid = XMLValidator.validate(input)
   if (valid !== true) {
     const { msg, line, col } = valid.err
-    throw new Error(`XML không hợp lệ (dòng ${line}, cột ${col}): ${msg}`)
+    throw new Error(t('XML không hợp lệ (dòng {line}, cột {col}): {message}', { line, col, message: msg }))
   }
 }
 
@@ -147,7 +155,7 @@ export function parseXml(input: string, o: Pick<ConvertOptions, 'detectTypes' | 
     ignorePiTags: true,
   })
   const value = parser.parse(input) as unknown
-  if (isDict(value) && Object.keys(value).length === 0) throw new Error('XML không có phần tử nào.')
+  if (isDict(value) && Object.keys(value).length === 0) throw new Error(t('XML không có phần tử nào.'))
   return value
 }
 
@@ -221,13 +229,15 @@ export function unescapeString(input: string): string {
   const quoted = s.length >= 2 && s.startsWith('"') && s.endsWith('"')
   try {
     const out: unknown = JSON.parse(quoted ? s : `"${s.replace(/\r?\n/g, '\\n')}"`)
-    if (typeof out !== 'string') throw new Error('không phải chuỗi')
+    if (typeof out !== 'string') throw new Error(t('không phải chuỗi'))
     return out
   } catch (e) {
     // Không có ngoặc kép bao ngoài và không giải được → coi như văn bản chưa hề bị thoát
     if (!quoted) return s
     throw new Error(
-      `Chuỗi không hợp lệ: ${e instanceof Error ? e.message : e}. Kiểm tra các ký tự thoát (\\n, \\", \\\\…).`,
+      t('Chuỗi không hợp lệ: {message}. Kiểm tra các ký tự thoát (\\n, \\", \\\\…).', {
+        message: e instanceof Error ? e.message : String(e),
+      }),
       { cause: e },
     )
   }
@@ -398,14 +408,14 @@ function readValue(input: string, from: FormatId, o: ConvertOptions): unknown {
     case 'tsv':
       return rowsToValue(readRows(input, from, o), o)
     default:
-      throw new Error('Định dạng nguồn không hỗ trợ.')
+      throw new Error(t('Định dạng nguồn không hỗ trợ.'))
   }
 }
 
 export function convert(input: string, from: FormatId, to: FormatId, options: Partial<ConvertOptions> = {}): string {
   const o = { ...DEFAULT_OPTIONS, ...options }
   if (!TARGETS[from].includes(to)) {
-    throw new Error(`Chưa hỗ trợ chuyển ${FORMATS[from].label} sang ${FORMATS[to].label}.`)
+    throw new Error(t('Chưa hỗ trợ chuyển {from} sang {to}.', { from: FORMATS[from].label, to: FORMATS[to].label }))
   }
   if (input.trim() === '') return ''
 

@@ -1,5 +1,6 @@
 import ButtonBase from '@mui/material/ButtonBase'
 import Tooltip from '@mui/material/Tooltip'
+import { t } from '../../i18n/index.ts'
 
 /** Nền ca-rô để nhìn thấy độ trong suốt */
 export const CHECKER =
@@ -19,7 +20,7 @@ export default function Swatch({ color, onClick, size = 36, selected, label }: P
     <Tooltip title={label ?? color}>
       <ButtonBase
         onClick={onClick}
-        aria-label={`Chọn màu ${label ?? color}`}
+        aria-label={t('Chọn màu {color}', { color: label ?? color })}
         sx={{
           width: size,
           height: size,

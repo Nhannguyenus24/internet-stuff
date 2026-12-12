@@ -10,6 +10,7 @@ import ImageIcon from '@mui/icons-material/Image'
 import SaveIcon from '@mui/icons-material/BookmarkAddOutlined'
 import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t } from '../../i18n/index.ts'
 import ColorInput from './ColorInput.tsx'
 import {
   formatCmyk,
@@ -103,7 +104,7 @@ export default function ColorPickerPage() {
     }
     img.onerror = () => {
       if (!alive) return
-      setImageError('Trình duyệt không đọc được ảnh này.')
+      setImageError(t('Trình duyệt không đọc được ảnh này.'))
       setImage(null)
     }
     img.src = image
@@ -130,15 +131,15 @@ export default function ColorPickerPage() {
     { label: 'CMYK', value: formatCmyk(rgba) },
   ]
   const steps = [0.8, 0.6, 0.4, 0.2]
-  const tints = steps.map((t) => toHex(mix(opaque, WHITE, 1 - t))).reverse()
-  const shades = steps.map((t) => toHex(mix(opaque, BLACK, 1 - t)))
+  const tints = steps.map((k) => toHex(mix(opaque, WHITE, 1 - k))).reverse()
+  const shades = steps.map((k) => toHex(mix(opaque, BLACK, 1 - k)))
   const scale = [...tints, toHex(opaque), ...shades]
 
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Chọn màu"
-        description="Chọn màu bằng bảng màu, ống hút hoặc bấm vào một điểm trên ảnh — lấy mã HEX, RGB, HSL, HSV."
+        title={t('Chọn màu')}
+        description={t('Chọn màu bằng bảng màu, ống hút hoặc bấm vào một điểm trên ảnh — lấy mã HEX, RGB, HSL, HSV.')}
       />
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
@@ -158,7 +159,7 @@ export default function ColorPickerPage() {
                 background: `linear-gradient(${hex}, ${hex}), ${CHECKER}`,
               }}
             />
-            <ColorInput label="Mã màu (hex, rgb, hsl)" value={hex} alpha onChange={(h) => setFromHex(h)} />
+            <ColorInput label={t('Mã màu (hex, rgb, hsl)')} value={hex} alpha onChange={(h) => setFromHex(h)} />
             <Stack divider={<Box sx={{ borderTop: 1, borderColor: 'divider' }} />}>
               {rows.map((r) => (
                 <Stack key={r.label} direction="row" spacing={1} sx={{ alignItems: 'center', py: 0.5 }}>
@@ -184,14 +185,14 @@ export default function ColorPickerPage() {
             <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
               {hasEyeDropper && (
                 <Button variant="outlined" startIcon={<ColorizeIcon />} onClick={eyeDrop}>
-                  Hút màu trên màn hình
+                  {t('Hút màu trên màn hình')}
                 </Button>
               )}
               <Button variant="outlined" startIcon={<ImageIcon />} onClick={() => fileRef.current?.click()}>
-                Lấy màu từ ảnh
+                {t('Lấy màu từ ảnh')}
               </Button>
               <Button startIcon={<SaveIcon />} onClick={() => remember(hex)}>
-                Lưu màu này
+                {t('Lưu màu này')}
               </Button>
               <input
                 ref={fileRef}
@@ -209,7 +210,7 @@ export default function ColorPickerPage() {
             </Stack>
             {!hasEyeDropper && (
               <Typography variant="caption" color="text.secondary">
-                Trình duyệt này chưa có ống hút màu toàn màn hình (có trên Chrome/Edge máy tính) — hãy dùng “Lấy màu từ ảnh”.
+                {t('Trình duyệt này chưa có ống hút màu toàn màn hình (có trên Chrome/Edge máy tính) — hãy dùng “Lấy màu từ ảnh”.')}
               </Typography>
             )}
           </Stack>
@@ -221,17 +222,17 @@ export default function ColorPickerPage() {
         <Paper variant="outlined" sx={{ p: 2 }}>
           <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
             <Typography variant="body2" color="text.secondary">
-              Bấm vào một điểm trên ảnh để lấy màu.
+              {t('Bấm vào một điểm trên ảnh để lấy màu.')}
             </Typography>
             <Button size="small" color="inherit" onClick={() => setImage(null)}>
-              Bỏ ảnh
+              {t('Bỏ ảnh')}
             </Button>
           </Stack>
           <Box
             component="canvas"
             ref={canvasRef}
             onClick={pickFromImage}
-            aria-label="Ảnh để lấy màu"
+            aria-label={t('Ảnh để lấy màu')}
             sx={{ display: 'block', maxWidth: '100%', maxHeight: 480, mx: 'auto', cursor: 'crosshair', borderRadius: 1 }}
           />
         </Paper>
@@ -239,7 +240,7 @@ export default function ColorPickerPage() {
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
         <Typography variant="subtitle2" sx={{ mb: 1 }}>
-          Sáng dần → tối dần
+          {t('Sáng dần → tối dần')}
         </Typography>
         <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {scale.map((c, i) => (
@@ -249,7 +250,7 @@ export default function ColorPickerPage() {
         {recent.length > 0 && (
           <>
             <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 2.5, mb: 1 }}>
-              <Typography variant="subtitle2">Màu đã lưu gần đây</Typography>
+              <Typography variant="subtitle2">{t('Màu đã lưu gần đây')}</Typography>
               <Button
                 size="small"
                 color="inherit"
@@ -262,7 +263,7 @@ export default function ColorPickerPage() {
                   }
                 }}
               >
-                Xoá
+                {t('Xoá')}
               </Button>
             </Stack>
             <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>

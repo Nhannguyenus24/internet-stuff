@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import cronstrue from 'cronstrue/i18n'
 import { CronExpressionParser } from 'cron-parser'
 import Alert from '@mui/material/Alert'
@@ -12,20 +12,21 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { language, locale, t, tRich } from '../../i18n/index.ts'
 import { Code, MONO, Section } from './common.tsx'
 
 const PRESETS: [string, string][] = [
-  ['Mỗi phút', '* * * * *'],
-  ['Mỗi 5 phút', '*/5 * * * *'],
-  ['Mỗi 15 phút', '*/15 * * * *'],
-  ['Mỗi giờ', '0 * * * *'],
-  ['Mỗi 6 giờ', '0 */6 * * *'],
-  ['Hằng ngày lúc 0h', '0 0 * * *'],
-  ['9h sáng thứ 2–6', '0 9 * * 1-5'],
-  ['Chủ nhật hằng tuần', '0 0 * * 0'],
-  ['Ngày 1 hằng tháng', '0 0 1 * *'],
-  ['Hằng quý', '0 0 1 */3 *'],
-  ['Hằng năm (1/1)', '0 0 1 1 *'],
+  [t('Mỗi phút'), '* * * * *'],
+  [t('Mỗi 5 phút'), '*/5 * * * *'],
+  [t('Mỗi 15 phút'), '*/15 * * * *'],
+  [t('Mỗi giờ'), '0 * * * *'],
+  [t('Mỗi 6 giờ'), '0 */6 * * *'],
+  [t('Hằng ngày lúc 0h'), '0 0 * * *'],
+  [t('9h sáng thứ 2–6'), '0 9 * * 1-5'],
+  [t('Chủ nhật hằng tuần'), '0 0 * * 0'],
+  [t('Ngày 1 hằng tháng'), '0 0 1 * *'],
+  [t('Hằng quý'), '0 0 1 */3 *'],
+  [t('Hằng năm (1/1)'), '0 0 1 1 *'],
 ]
 
 const MACROS: Record<string, string> = {
@@ -38,23 +39,43 @@ const MACROS: Record<string, string> = {
   '@hourly': '0 * * * *',
 }
 
-const MONTHS = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12']
-const WEEKDAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
+// Tên tháng / thứ lấy từ Intl theo ngôn ngữ đang dùng (2024-01-07 là Chủ nhật)
+const intlNames = (count: number, options: Intl.DateTimeFormatOptions, dateOf: (i: number) => number) => {
+  const fmt = new Intl.DateTimeFormat(locale(), { ...options, timeZone: 'UTC' })
+  return Array.from({ length: count }, (_, i) => {
+    const s = fmt.format(dateOf(i))
+    return s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1)
+  })
+}
+const MONTHS = intlNames(12, { month: 'long' }, (i) => Date.UTC(2024, i, 1))
+const WEEKDAYS = intlNames(7, { weekday: 'long' }, (i) => Date.UTC(2024, 0, 7 + i))
+
+// cronstrue đặt tên locale riêng; ngôn ngữ nó không có (vd hi) thì giải thích bằng tiếng Anh
+const CRONSTRUE_LOCALES: Record<string, string> = {
+  vi: 'vi', en: 'en', zh: 'zh_CN', es: 'es', fr: 'fr', ar: 'ar', pt: 'pt_BR', ru: 'ru', ja: 'ja',
+}
+const CRON_LOCALE = CRONSTRUE_LOCALES[language().code] ?? 'en'
 
 interface FieldSpec {
   label: string
-  unit: string
+  /** Nhãn của kiểu "mọi giá trị" */
+  every: string
+  /** Câu "mỗi [ô nhập] <đơn vị>" — cả câu là một khoá vì trật tự từ khác nhau giữa các ngôn ngữ */
+  step: (input: ReactNode) => ReactNode
   min: number
   max: number
   names?: string[]
 }
 
+/** Phần chữ nằm cạnh ô nhập trong các câu dựng bằng tRich. */
+const word = (c: string) => (c ? <Typography variant="body2">{c}</Typography> : null)
+
 const FIELDS: FieldSpec[] = [
-  { label: 'Phút', unit: 'phút', min: 0, max: 59 },
-  { label: 'Giờ', unit: 'giờ', min: 0, max: 23 },
-  { label: 'Ngày trong tháng', unit: 'ngày', min: 1, max: 31 },
-  { label: 'Tháng', unit: 'tháng', min: 1, max: 12, names: MONTHS },
-  { label: 'Thứ trong tuần', unit: 'thứ', min: 0, max: 6, names: WEEKDAYS },
+  { label: t('Phút@@field'), every: t('Mọi phút'), step: (input) => tRich('<s>mỗi</s>{input}<s>phút</s>', { s: word, input }), min: 0, max: 59 },
+  { label: t('Giờ@@field'), every: t('Mọi giờ'), step: (input) => tRich('<s>mỗi</s>{input}<s>giờ</s>', { s: word, input }), min: 0, max: 23 },
+  { label: t('Ngày trong tháng'), every: t('Mọi ngày'), step: (input) => tRich('<s>mỗi</s>{input}<s>ngày</s>', { s: word, input }), min: 1, max: 31 },
+  { label: t('Tháng@@field'), every: t('Mọi tháng'), step: (input) => tRich('<s>mỗi</s>{input}<s>tháng</s>', { s: word, input }), min: 1, max: 12, names: MONTHS },
+  { label: t('Thứ trong tuần'), every: t('Mọi thứ'), step: (input) => tRich('<s>mỗi</s>{input}<s>thứ</s>', { s: word, input }), min: 0, max: 6, names: WEEKDAYS },
 ]
 
 type Mode = 'every' | 'step' | 'list' | 'range' | 'custom'
@@ -94,31 +115,31 @@ function FieldEditor({ spec, value, onChange }: { spec: FieldSpec; value: string
         size="small"
         value={mode}
         onChange={(e) => setMode(e.target.value as Mode)}
-        slotProps={{ htmlInput: { 'aria-label': `Kiểu lặp của ${spec.label}` } }}
+        slotProps={{ htmlInput: { 'aria-label': t('Kiểu lặp của {field}', { field: spec.label }) } }}
       >
-        <MenuItem value="every">Mọi {spec.unit}</MenuItem>
-        <MenuItem value="step">Cách đều</MenuItem>
-        <MenuItem value="list">Giá trị cụ thể</MenuItem>
-        <MenuItem value="range">Trong khoảng</MenuItem>
-        <MenuItem value="custom" disabled={mode !== 'custom'}>Tuỳ biến</MenuItem>
+        <MenuItem value="every">{spec.every}</MenuItem>
+        <MenuItem value="step">{t('Cách đều')}</MenuItem>
+        <MenuItem value="list">{t('Giá trị cụ thể')}</MenuItem>
+        <MenuItem value="range">{t('Trong khoảng')}</MenuItem>
+        <MenuItem value="custom" disabled={mode !== 'custom'}>{t('Tuỳ biến')}</MenuItem>
       </TextField>
       <Box sx={{ minWidth: 0 }}>
         {mode === 'every' && <Typography variant="body2" color="text.secondary">—</Typography>}
         {mode === 'step' && (
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Typography variant="body2">mỗi</Typography>
-            <TextField
-              size="small"
-              type="number"
-              value={value.slice(2)}
-              onChange={(e) => {
-                const n = Math.floor(Number(e.target.value))
-                if (n >= 1 && n <= spec.max) onChange(`*/${n}`)
-              }}
-              sx={{ width: 90 }}
-              slotProps={{ htmlInput: { min: 1, max: spec.max, 'aria-label': `Bước của ${spec.label}` } }}
-            />
-            <Typography variant="body2">{spec.unit}</Typography>
+            {spec.step(
+              <TextField
+                size="small"
+                type="number"
+                value={value.slice(2)}
+                onChange={(e) => {
+                  const n = Math.floor(Number(e.target.value))
+                  if (n >= 1 && n <= spec.max) onChange(`*/${n}`)
+                }}
+                sx={{ width: 90 }}
+                slotProps={{ htmlInput: { min: 1, max: spec.max, 'aria-label': t('Bước của {field}', { field: spec.label }) } }}
+              />,
+            )}
           </Stack>
         )}
         {mode === 'list' && (
@@ -133,7 +154,7 @@ function FieldEditor({ spec, value, onChange }: { spec: FieldSpec; value: string
             }}
             slotProps={{
               select: { multiple: true, renderValue: (v) => (v as number[]).map(nameOf).join(', ') },
-              htmlInput: { 'aria-label': `Giá trị của ${spec.label}` },
+              htmlInput: { 'aria-label': t('Giá trị của {field}', { field: spec.label }) },
             }}
           >
             {options.map((n) => (
@@ -145,14 +166,19 @@ function FieldEditor({ spec, value, onChange }: { spec: FieldSpec; value: string
         )}
         {mode === 'range' && (
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Typography variant="body2">từ</Typography>
-            <TextField select size="small" value={from} onChange={(e) => onChange(`${e.target.value}-${Math.max(Number(e.target.value), to)}`)} sx={{ minWidth: 110 }} slotProps={{ htmlInput: { 'aria-label': `Từ (${spec.label})` } }}>
-              {options.map((n) => <MenuItem key={n} value={n}>{nameOf(n)}</MenuItem>)}
-            </TextField>
-            <Typography variant="body2">đến</Typography>
-            <TextField select size="small" value={to} onChange={(e) => onChange(`${Math.min(from, Number(e.target.value))}-${e.target.value}`)} sx={{ minWidth: 110 }} slotProps={{ htmlInput: { 'aria-label': `Đến (${spec.label})` } }}>
-              {options.map((n) => <MenuItem key={n} value={n}>{nameOf(n)}</MenuItem>)}
-            </TextField>
+            {tRich('<s>từ</s>{from}<s>đến</s>{to}', {
+              s: word,
+              from: (
+                <TextField select size="small" value={from} onChange={(e) => onChange(`${e.target.value}-${Math.max(Number(e.target.value), to)}`)} sx={{ minWidth: 110 }} slotProps={{ htmlInput: { 'aria-label': t('Từ ({field})', { field: spec.label }) } }}>
+                  {options.map((n) => <MenuItem key={n} value={n}>{nameOf(n)}</MenuItem>)}
+                </TextField>
+              ),
+              to: (
+                <TextField select size="small" value={to} onChange={(e) => onChange(`${Math.min(from, Number(e.target.value))}-${e.target.value}`)} sx={{ minWidth: 110 }} slotProps={{ htmlInput: { 'aria-label': t('Đến ({field})', { field: spec.label }) } }}>
+                  {options.map((n) => <MenuItem key={n} value={n}>{nameOf(n)}</MenuItem>)}
+                </TextField>
+              ),
+            })}
           </Stack>
         )}
         {mode === 'custom' && (
@@ -161,7 +187,7 @@ function FieldEditor({ spec, value, onChange }: { spec: FieldSpec; value: string
             fullWidth
             value={value}
             onChange={(e) => onChange(e.target.value.replace(/\s+/g, '') || '*')}
-            helperText="Biểu thức riêng (vd 1-5/2, MON-FRI, L, 15W)"
+            helperText={t('Biểu thức riêng (vd 1-5/2, MON-FRI, L, 15W)')}
             slotProps={mono}
           />
         )}
@@ -182,10 +208,10 @@ const LOCAL_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 function relative(date: Date, now: number): string {
   const minutes = Math.round((date.getTime() - now) / 60000)
-  if (minutes < 1) return 'trong chưa đầy 1 phút'
-  if (minutes < 60) return `sau ${minutes} phút`
-  if (minutes < 48 * 60) return `sau ${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`
-  return `sau ${Math.round(minutes / 1440)} ngày`
+  if (minutes < 1) return t('trong chưa đầy 1 phút')
+  if (minutes < 60) return t('sau {minutes} phút', { minutes })
+  if (minutes < 48 * 60) return t('sau {hours} giờ {minutes} phút', { hours: Math.floor(minutes / 60), minutes: minutes % 60 })
+  return t('sau {days} ngày', { days: Math.round(minutes / 1440) })
 }
 
 export default function CronPage() {
@@ -206,17 +232,17 @@ export default function CronPage() {
   let error = ''
   let runs: Date[] = []
   if (!trimmed) {
-    error = 'Nhập một biểu thức cron.'
+    error = t('Nhập một biểu thức cron.')
   } else if (parts.length < 5 || parts.length > 6) {
-    error = `Biểu thức cron cần 5 trường (phút giờ ngày tháng thứ), hoặc 6 nếu có giây — đang có ${parts.length}.`
+    error = t('Biểu thức cron cần 5 trường (phút giờ ngày tháng thứ), hoặc 6 nếu có giây — đang có {count}.', { count: parts.length })
   } else {
     try {
       runs = CronExpressionParser.parse(normalized, { tz, currentDate: new Date(now) })
         .take(8)
         .map((d) => d.toDate())
-      description = cronstrue.toString(normalized, { locale: 'vi', use24HourTimeFormat: true })
+      description = cronstrue.toString(normalized, { locale: CRON_LOCALE, use24HourTimeFormat: true })
     } catch (e) {
-      error = `Biểu thức không hợp lệ: ${e instanceof Error ? e.message : String(e)}`
+      error = t('Biểu thức không hợp lệ: {message}', { message: e instanceof Error ? e.message : String(e) })
     }
   }
 
@@ -225,13 +251,13 @@ export default function CronPage() {
     if (!builderParts) return
     setExpr(builderParts.map((p, j) => (j === i ? v : p)).join(' '))
   }
-  const fmt = new Intl.DateTimeFormat('vi-VN', { timeZone: tz, dateStyle: 'full', timeStyle: 'medium' })
+  const fmt = new Intl.DateTimeFormat(locale(), { timeZone: tz, dateStyle: 'full', timeStyle: 'medium' })
 
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Cron Expression Generator"
-        description="Dựng biểu thức cron bằng các ô chọn hoặc gõ trực tiếp, xem giải thích bằng tiếng Việt và những lần chạy sắp tới."
+        title={t('Cron Expression Generator')}
+        description={t('Dựng biểu thức cron bằng các ô chọn hoặc gõ trực tiếp, xem giải thích bằng tiếng Việt và những lần chạy sắp tới.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -239,11 +265,11 @@ export default function CronPage() {
           <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
             <TextField
               fullWidth
-              label="Biểu thức cron"
+              label={t('Biểu thức cron')}
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
               error={Boolean(error)}
-              helperText={error || 'phút  giờ  ngày-trong-tháng  tháng  thứ-trong-tuần'}
+              helperText={error || t('phút  giờ  ngày-trong-tháng  tháng  thứ-trong-tuần')}
               autoComplete="off"
               slotProps={{
                 htmlInput: { spellCheck: false, style: { fontFamily: MONO, fontSize: '1.25rem', letterSpacing: 1 } },
@@ -275,32 +301,38 @@ export default function CronPage() {
           <b>{description}</b>
           {MACROS[trimmed.toLowerCase()] && (
             <Typography variant="caption" sx={{ display: 'block' }}>
-              <Code>{trimmed}</Code> là cách viết tắt của <Code>{normalized}</Code>.
+              {tRich('<code>{short}</code> là cách viết tắt của <code>{full}</code>.', {
+                code: (c) => <Code>{c}</Code>,
+                short: trimmed,
+                full: normalized,
+              })}
             </Typography>
           )}
         </Alert>
       )}
 
-      <Section title="Trình dựng">
+      <Section title={t('Trình dựng')}>
         {builderParts ? (
           <Stack spacing={2}>
             {FIELDS.map((spec, i) => (
               <FieldEditor key={spec.label} spec={spec} value={builderParts[i]} onChange={(v) => setField(i, v)} />
             ))}
             <Typography variant="caption" color="text.secondary">
-              Lưu ý: khi cả "ngày trong tháng" và "thứ trong tuần" đều khác <Code>*</Code>, cron chạy khi <b>một trong hai</b>{' '}
-              khớp.
+              {tRich('Lưu ý: khi cả "ngày trong tháng" và "thứ trong tuần" đều khác <code>*</code>, cron chạy khi <b>một trong hai</b> khớp.', {
+                code: (c) => <Code>{c}</Code>,
+                b: (c) => <b>{c}</b>,
+              })}
             </Typography>
           </Stack>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            Trình dựng chỉ hỗ trợ biểu thức 5 trường chuẩn. Sửa biểu thức ở trên hoặc chọn một mẫu có sẵn.
+            {t('Trình dựng chỉ hỗ trợ biểu thức 5 trường chuẩn. Sửa biểu thức ở trên hoặc chọn một mẫu có sẵn.')}
           </Typography>
         )}
       </Section>
 
       <Section
-        title="Các lần chạy tiếp theo"
+        title={t('Các lần chạy tiếp theo')}
         action={
           <Autocomplete
             size="small"
@@ -309,13 +341,13 @@ export default function CronPage() {
             value={tz}
             onChange={(_, v) => setTz(v)}
             sx={{ width: { xs: 190, sm: 260 } }}
-            renderInput={(params) => <TextField {...params} label="Múi giờ" />}
+            renderInput={(params) => <TextField {...params} label={t('Múi giờ')} />}
           />
         }
       >
         {runs.length === 0 ? (
           <Typography variant="body2" color="text.secondary">
-            {error ? 'Sửa biểu thức để xem lịch chạy.' : 'Biểu thức này không còn lần chạy nào trong tương lai.'}
+            {error ? t('Sửa biểu thức để xem lịch chạy.') : t('Biểu thức này không còn lần chạy nào trong tương lai.')}
           </Typography>
         ) : (
           <Stack component="ol" spacing={0.75} sx={{ m: 0, pl: 3 }}>

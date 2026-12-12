@@ -13,6 +13,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DownloadIcon from '@mui/icons-material/Download'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { downloadBlob, downloadText } from '../../lib/download.ts'
 import { FORMATS, validateBarcode } from './barcode.ts'
 import { MONO } from '../../theme.ts'
@@ -52,7 +53,7 @@ export default function BarcodePage() {
         ...options(1),
         valid: (v: boolean) => (ok = v),
       })
-      return ok ? '' : 'Nội dung không hợp lệ với định dạng này.'
+      return ok ? '' : t('Nội dung không hợp lệ với định dạng này.')
     } catch (e) {
       return e instanceof Error ? e.message : String(e)
     }
@@ -88,8 +89,8 @@ export default function BarcodePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tạo mã vạch"
-        description="Tạo mã vạch Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14… — tải PNG hoặc SVG."
+        title={t('Tạo mã vạch')}
+        description={t('Tạo mã vạch Code 128, EAN-13, EAN-8, UPC-A, Code 39, ITF-14… — tải PNG hoặc SVG.')}
       />
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
@@ -97,7 +98,7 @@ export default function BarcodePage() {
           <Stack spacing={2.5}>
             <TextField
               select
-              label="Định dạng"
+              label={t('Định dạng')}
               value={format.id}
               helperText={format.hint}
               onChange={(e) => {
@@ -115,10 +116,10 @@ export default function BarcodePage() {
               ))}
             </TextField>
             <TextField
-              label="Nội dung"
+              label={t('Nội dung')}
               value={value}
               error={!!problem}
-              helperText={problem ?? `Ví dụ: ${format.example}`}
+              helperText={problem ?? t('Ví dụ: {example}', { example: format.example })}
               onChange={(e) => setValue(e.target.value)}
               slotProps={{
                 htmlInput: {
@@ -130,19 +131,19 @@ export default function BarcodePage() {
             />
             <Box>
               <Typography variant="body2" id="bar-width">
-                Độ rộng vạch: <b>{barWidth} px</b>
+                {tRich('Độ rộng vạch: <b>{width} px</b>', { b: (c) => <b>{c}</b>, width: barWidth })}
               </Typography>
               <Slider aria-labelledby="bar-width" min={1} max={4} step={1} marks value={barWidth} onChange={(_, v) => setBarWidth(v as number)} />
             </Box>
             <Box>
               <Typography variant="body2" id="bar-height">
-                Chiều cao: <b>{height} px</b>
+                {tRich('Chiều cao: <b>{height} px</b>', { b: (c) => <b>{c}</b>, height })}
               </Typography>
               <Slider aria-labelledby="bar-height" min={30} max={200} step={5} value={height} onChange={(_, v) => setHeight(v as number)} />
             </Box>
             <FormControlLabel
               control={<Switch checked={showText} onChange={(e) => setShowText(e.target.checked)} />}
-              label="Hiện chữ số bên dưới"
+              label={t('Hiện chữ số bên dưới')}
             />
           </Stack>
         </Paper>
@@ -163,10 +164,10 @@ export default function BarcodePage() {
                 p: 1,
               }}
             >
-              <svg ref={svgRef} role="img" aria-label={`Mã vạch ${format.label}: ${value}`} data-testid="barcode-svg" style={{ maxWidth: '100%', height: 'auto', display: problem ? 'none' : 'block' }} />
+              <svg ref={svgRef} role="img" aria-label={t('Mã vạch {format}: {value}', { format: format.label, value })} data-testid="barcode-svg" style={{ maxWidth: '100%', height: 'auto', display: problem ? 'none' : 'block' }} />
               {problem && (
                 <Typography variant="body2" sx={{ color: '#666', p: 2, textAlign: 'center' }}>
-                  Chưa tạo được mã vạch
+                  {t('Chưa tạo được mã vạch')}
                 </Typography>
               )}
             </Box>

@@ -3,6 +3,7 @@ import CssIcon from '@mui/icons-material/Css'
 import DataObjectIcon from '@mui/icons-material/DataObject'
 import SchemaIcon from '@mui/icons-material/Schema'
 import type { ToolDef } from '../types.ts'
+import { t } from '../../i18n/index.ts'
 
 const preset = (name: 'JsonToJava' | 'JsonToCSharp' | 'JsonToPython' | 'JsonToGo' | 'JsonToKotlin' | 'JsonToSwift' | 'JsonToSchema') =>
   lazy(() => import('./presets.tsx').then((m) => ({ default: m[name] })))
@@ -13,8 +14,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-data-to-class',
     path: '/codegen/data-to-class',
-    name: 'Dữ liệu sang lớp (19 ngôn ngữ)',
-    description: 'Sinh lớp/kiểu từ JSON hoặc XML cho Java, C#, Python, Go, Rust, Swift, Kotlin, Dart…',
+    name: t('Dữ liệu sang lớp (19 ngôn ngữ)'),
+    description: t('Sinh lớp/kiểu từ JSON hoặc XML cho Java, C#, Python, Go, Rust, Swift, Kotlin, Dart…'),
     category: 'Mã nguồn',
     icon: <DataObjectIcon />,
     keywords: [
@@ -27,8 +28,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-json-to-java',
     path: '/codegen/json-to-java',
-    name: 'JSON sang Java',
-    description: 'Sinh lớp Java (POJO, tuỳ chọn Lombok) từ JSON hoặc XML mẫu.',
+    name: t('JSON sang Java'),
+    description: t('Sinh lớp Java (POJO, tuỳ chọn Lombok) từ JSON hoặc XML mẫu.'),
     category: 'Mã nguồn',
     icon: <DataObjectIcon />,
     keywords: [...common, 'json to java', 'xml to java', 'lombok', 'jackson'],
@@ -37,8 +38,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-json-to-csharp',
     path: '/codegen/json-to-csharp',
-    name: 'JSON sang C#',
-    description: 'Sinh lớp C# cho System.Text.Json hoặc Newtonsoft từ JSON/XML mẫu.',
+    name: t('JSON sang C#'),
+    description: t('Sinh lớp C# cho System.Text.Json hoặc Newtonsoft từ JSON/XML mẫu.'),
     category: 'Mã nguồn',
     icon: <DataObjectIcon />,
     keywords: [...common, 'json to c#', 'json to csharp', 'xml to c#', 'dotnet', '.net'],
@@ -47,8 +48,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-json-to-python',
     path: '/codegen/json-to-python',
-    name: 'JSON sang Python',
-    description: 'Sinh dataclass hoặc pydantic model Python từ JSON/XML mẫu.',
+    name: t('JSON sang Python'),
+    description: t('Sinh dataclass hoặc pydantic model Python từ JSON/XML mẫu.'),
     category: 'Mã nguồn',
     icon: <DataObjectIcon />,
     keywords: [...common, 'json to python', 'xml to python', 'dataclass', 'pydantic'],
@@ -57,8 +58,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-json-to-go',
     path: '/codegen/json-to-go',
-    name: 'JSON sang Go',
-    description: 'Sinh struct Go kèm tag json từ JSON/XML mẫu.',
+    name: t('JSON sang Go'),
+    description: t('Sinh struct Go kèm tag json từ JSON/XML mẫu.'),
     category: 'Mã nguồn',
     icon: <DataObjectIcon />,
     keywords: [...common, 'json to go', 'json to golang', 'xml to go', 'struct'],
@@ -67,8 +68,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-json-to-kotlin',
     path: '/codegen/json-to-kotlin',
-    name: 'JSON sang Kotlin',
-    description: 'Sinh data class Kotlin (Jackson, Klaxon, kotlinx) từ JSON/XML mẫu.',
+    name: t('JSON sang Kotlin'),
+    description: t('Sinh data class Kotlin (Jackson, Klaxon, kotlinx) từ JSON/XML mẫu.'),
     category: 'Mã nguồn',
     icon: <DataObjectIcon />,
     keywords: [...common, 'json to kotlin', 'xml to kotlin', 'data class'],
@@ -77,8 +78,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-json-to-swift',
     path: '/codegen/json-to-swift',
-    name: 'JSON sang Swift',
-    description: 'Sinh struct/class Swift Codable từ JSON/XML mẫu.',
+    name: t('JSON sang Swift'),
+    description: t('Sinh struct/class Swift Codable từ JSON/XML mẫu.'),
     category: 'Mã nguồn',
     icon: <DataObjectIcon />,
     keywords: [...common, 'json to swift', 'xml to swift', 'codable'],
@@ -87,8 +88,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-json-to-schema',
     path: '/codegen/json-schema',
-    name: 'JSON sang JSON Schema',
-    description: 'Suy ra JSON Schema từ dữ liệu JSON hoặc XML mẫu.',
+    name: t('JSON sang JSON Schema'),
+    description: t('Suy ra JSON Schema từ dữ liệu JSON hoặc XML mẫu.'),
     category: 'Mã nguồn',
     icon: <SchemaIcon />,
     keywords: ['json schema', 'json to json schema', 'xml to json schema', 'schema generator', 'tao schema'],
@@ -97,8 +98,8 @@ export const tools: ToolDef[] = [
   {
     id: 'codegen-css-preprocess',
     path: '/codegen/css',
-    name: 'SCSS / Sass / LESS sang CSS',
-    description: 'Biên dịch SCSS, Sass, LESS thành CSS; đổi CSS sang SCSS hoặc LESS.',
+    name: t('SCSS / Sass / LESS sang CSS'),
+    description: t('Biên dịch SCSS, Sass, LESS thành CSS; đổi CSS sang SCSS hoặc LESS.'),
     category: 'Mã nguồn',
     icon: <CssIcon />,
     keywords: [

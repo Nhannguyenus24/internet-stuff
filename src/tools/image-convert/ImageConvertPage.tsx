@@ -21,6 +21,7 @@ import DownloadIcon from '@mui/icons-material/Download'
 import LockIcon from '@mui/icons-material/LockOutlined'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { t, tRich } from '../../i18n/index.ts'
 import { convertImage, detectFormats, type OutputFormat } from './convert.ts'
 
 interface Result {
@@ -172,21 +173,21 @@ export default function ImageConvertPage() {
     <Stack spacing={3}>
       <Box>
         <Typography variant="h4" component="h1" gutterBottom>
-          Đổi định dạng ảnh
+          {t('Đổi định dạng ảnh')}
         </Typography>
         <Typography color="text.secondary">
-          Chuyển ảnh sang JPG, PNG hoặc WebP (và AVIF nếu trình duyệt hỗ trợ) — nhiều ảnh một lượt, có thể thu nhỏ luôn.
+          {t('Chuyển ảnh sang JPG, PNG hoặc WebP (và AVIF nếu trình duyệt hỗ trợ) — nhiều ảnh một lượt, có thể thu nhỏ luôn.')}
         </Typography>
         <Stack direction="row" spacing={0.75} sx={{ mt: 1, alignItems: 'center', color: 'text.secondary' }}>
           <LockIcon sx={{ fontSize: 16 }} />
-          <Typography variant="caption">Xử lý ngay trên máy bạn — ảnh không được tải lên đâu cả.</Typography>
+          <Typography variant="caption">{t('Xử lý ngay trên máy bạn — ảnh không được tải lên đâu cả.')}</Typography>
         </Stack>
       </Box>
 
       <FileDropzone
         accept="image/*,.heic,.heif"
-        title="Kéo thả ảnh vào đây"
-        subtitle="hoặc bấm để chọn — JPG, PNG, WebP, AVIF, GIF, BMP, SVG…"
+        title={t('Kéo thả ảnh vào đây')}
+        subtitle={t('hoặc bấm để chọn — JPG, PNG, WebP, AVIF, GIF, BMP, SVG…')}
         onFiles={addFiles}
       />
 
@@ -194,7 +195,7 @@ export default function ImageConvertPage() {
         <Stack spacing={2.5}>
           <Box>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              Đổi sang
+              {t('Đổi sang')}
             </Typography>
             <ToggleButtonGroup
               exclusive
@@ -203,7 +204,7 @@ export default function ImageConvertPage() {
               value={format?.id ?? null}
               disabled={running}
               onChange={(_, id: string | null) => id && setFormatId(id)}
-              aria-label="Định dạng đích"
+              aria-label={t('Định dạng đích')}
             >
               {formats.map((f) => (
                 <ToggleButton key={f.id} value={f.id}>
@@ -216,7 +217,7 @@ export default function ImageConvertPage() {
           {format?.lossy ? (
             <Box>
               <Typography variant="body2" id="img-quality-label">
-                Chất lượng: <b>{quality}%</b>
+                {tRich('Chất lượng: <b>{quality}%</b>', { b: (c) => <b>{c}</b>, quality })}
               </Typography>
               <Slider
                 aria-labelledby="img-quality-label"
@@ -229,7 +230,7 @@ export default function ImageConvertPage() {
             </Box>
           ) : (
             <Typography variant="body2" color="text.secondary">
-              PNG không mất dữ liệu nên không có mức chất lượng — file thường lớn hơn JPG/WebP với ảnh chụp.
+              {t('PNG không mất dữ liệu nên không có mức chất lượng — file thường lớn hơn JPG/WebP với ảnh chụp.')}
             </Typography>
           )}
 
@@ -241,11 +242,11 @@ export default function ImageConvertPage() {
                 value={background}
                 disabled={running}
                 onChange={(e) => setBackground(e.target.value)}
-                aria-label="Màu nền thay cho vùng trong suốt"
+                aria-label={t('Màu nền thay cho vùng trong suốt')}
                 sx={{ width: 40, height: 32, p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer' }}
               />
               <Typography variant="body2" color="text.secondary">
-                JPG không có nền trong suốt — vùng trong suốt sẽ được tô màu này.
+                {t('JPG không có nền trong suốt — vùng trong suốt sẽ được tô màu này.')}
               </Typography>
             </Stack>
           )}
@@ -255,7 +256,7 @@ export default function ImageConvertPage() {
               control={
                 <Switch checked={resize} disabled={running} onChange={(e) => setResize(e.target.checked)} />
               }
-              label="Thu nhỏ nếu cạnh dài vượt quá"
+              label={t('Thu nhỏ nếu cạnh dài vượt quá')}
             />
             {resize && (
               <TextField
@@ -263,11 +264,11 @@ export default function ImageConvertPage() {
                 value={maxSide}
                 disabled={running}
                 error={maxSideInvalid}
-                helperText={maxSideInvalid ? 'Số nguyên từ 1 đến 16384' : undefined}
+                helperText={maxSideInvalid ? t('Số nguyên từ 1 đến 16384') : undefined}
                 onChange={(e) => setMaxSide(e.target.value)}
                 sx={{ width: 140 }}
                 slotProps={{
-                  htmlInput: { inputMode: 'numeric', 'aria-label': 'Cạnh dài tối đa (px)' },
+                  htmlInput: { inputMode: 'numeric', 'aria-label': t('Cạnh dài tối đa (px)') },
                   input: { endAdornment: <InputAdornment position="end">px</InputAdornment> },
                 }}
               />
@@ -288,7 +289,7 @@ export default function ImageConvertPage() {
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {running ? (
             <Button variant="outlined" color="inherit" onClick={() => (cancelRef.current = true)}>
-              Huỷ
+              {t('Huỷ')}
             </Button>
           ) : (
             <>
@@ -299,21 +300,23 @@ export default function ImageConvertPage() {
                   disabled={!format || maxSideInvalid}
                   onClick={start}
                 >
-                  Đổi {queued > 1 ? `${queued} ảnh` : ''} sang {format?.label}
+                  {queued > 1
+                    ? t('Đổi {count} ảnh sang {format}', { count: queued, format: format?.label ?? '' })
+                    : t('Đổi sang {format}', { format: format?.label ?? '' })}
                 </Button>
               )}
               {done > 1 && (
                 <Button variant="contained" startIcon={<DownloadIcon />} onClick={downloadAll}>
-                  Tải tất cả
+                  {t('Tải tất cả')}
                 </Button>
               )}
               {finished > 0 && (
                 <Button variant="outlined" disabled={!format || maxSideInvalid} onClick={requeue}>
-                  Đổi lại với thiết lập hiện tại
+                  {t('Đổi lại với thiết lập hiện tại')}
                 </Button>
               )}
               <Button color="inherit" onClick={clearAll}>
-                Xoá hết
+                {t('Xoá hết')}
               </Button>
             </>
           )}
@@ -374,12 +377,12 @@ function ImageRow({ item, disabled, onRemove }: { item: Item; disabled: boolean;
             startIcon={<DownloadIcon />}
             sx={{ flexShrink: 0 }}
           >
-            Tải về
+            {t('Tải về')}
           </Button>
         )}
-        <Tooltip title="Bỏ ảnh này">
+        <Tooltip title={t('Bỏ ảnh này')}>
           <span>
-            <IconButton size="small" disabled={disabled} onClick={onRemove} aria-label={`Bỏ ${file.name}`}>
+            <IconButton size="small" disabled={disabled} onClick={onRemove} aria-label={t('Bỏ {name}', { name: file.name })}>
               <CloseIcon fontSize="small" />
             </IconButton>
           </span>

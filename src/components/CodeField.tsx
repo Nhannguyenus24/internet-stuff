@@ -54,6 +54,7 @@ export default function CodeField({
           htmlInput: {
             readOnly: !onChange,
             spellCheck: false,
+            dir: 'auto',
             'aria-label': label,
             wrap: noWrap ? 'off' : undefined,
             style: {

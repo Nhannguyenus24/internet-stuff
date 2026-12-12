@@ -15,6 +15,7 @@ import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadBlob } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 import { loadImage, toBlob } from '../image-convert/convert.ts'
 import { baseName, checkerboard, isImageFile } from './util.ts'
 
@@ -78,7 +79,7 @@ export default function RemoveBgPage() {
     setError('')
     release(cutout?.url)
     setCutout(null)
-    setProgress({ label: 'Đang chuẩn bị…' })
+    setProgress({ label: t('Đang chuẩn bị…') })
     try {
       const { removeBackground } = await import('@imgly/background-removal')
       const blob = await removeBackground(file, {
@@ -89,8 +90,8 @@ export default function RemoveBgPage() {
           const value = total > 0 ? Math.round((current / total) * 100) : undefined
           setProgress(
             key.startsWith('fetch')
-              ? { label: 'Đang tải mô hình AI (chỉ lần đầu)…', value }
-              : { label: 'Đang tách nền…', value },
+              ? { label: t('Đang tải mô hình AI (chỉ lần đầu)…'), value }
+              : { label: t('Đang tách nền…'), value },
           )
         },
       })
@@ -101,8 +102,8 @@ export default function RemoveBgPage() {
       const message = e instanceof Error ? e.message : String(e)
       setError(
         /fetch|network|load/i.test(message)
-          ? `Không tải được mô hình AI — kiểm tra kết nối mạng rồi thử lại. (${message})`
-          : `Không tách được nền ảnh này. (${message})`,
+          ? t('Không tải được mô hình AI — kiểm tra kết nối mạng rồi thử lại. ({message})', { message })
+          : t('Không tách được nền ảnh này. ({message})', { message }),
       )
     } finally {
       if (job === jobRef.current) setProgress(null)
@@ -119,12 +120,12 @@ export default function RemoveBgPage() {
       canvas.width = img.naturalWidth
       canvas.height = img.naturalHeight
       const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('Ảnh quá lớn so với bộ nhớ của trình duyệt.')
+      if (!ctx) throw new Error(t('Ảnh quá lớn so với bộ nhớ của trình duyệt.'))
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       ctx.drawImage(img, 0, 0)
       const blob = await toBlob(canvas, 'image/png')
-      if (!blob) throw new Error('Không xuất được ảnh.')
+      if (!blob) throw new Error(t('Không xuất được ảnh.'))
       downloadBlob(blob, name)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -144,17 +145,19 @@ export default function RemoveBgPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Xoá nền ảnh"
-        description="Tách người, đồ vật, con vật khỏi nền bằng mô hình AI chạy ngay trong trình duyệt."
+        title={t('Xoá nền ảnh')}
+        description={t('Tách người, đồ vật, con vật khỏi nền bằng mô hình AI chạy ngay trong trình duyệt.')}
         privacy="online"
-        note="Ảnh của bạn được xử lý trên máy và không được gửi đi đâu. Lần đầu dùng, trình duyệt tải mô hình AI (khoảng 40–80 MB) từ máy chủ của IMG.LY (staticimgly.com)."
+        note={t(
+          'Ảnh của bạn được xử lý trên máy và không được gửi đi đâu. Lần đầu dùng, trình duyệt tải mô hình AI (khoảng 40–80 MB) từ máy chủ của IMG.LY (staticimgly.com).',
+        )}
       />
 
       <FileDropzone
         accept="image/*"
         multiple={false}
-        title={file ? 'Chọn ảnh khác' : 'Kéo thả một ảnh vào đây'}
-        subtitle="hoặc bấm để chọn — JPG, PNG, WebP"
+        title={file ? t('Chọn ảnh khác') : t('Kéo thả một ảnh vào đây')}
+        subtitle={t('hoặc bấm để chọn — JPG, PNG, WebP')}
         onFiles={open}
       />
 
@@ -163,7 +166,7 @@ export default function RemoveBgPage() {
           <Stack spacing={2.5}>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Mô hình
+                {t('Mô hình')}
               </Typography>
               <ToggleButtonGroup
                 exclusive
@@ -173,32 +176,32 @@ export default function RemoveBgPage() {
                 value={model}
                 disabled={busy}
                 onChange={(_, m: Model | null) => m && setModel(m)}
-                aria-label="Mô hình"
+                aria-label={t('Mô hình')}
               >
-                <ToggleButton value="isnet_fp16">Chuẩn (đẹp hơn, ~80 MB)</ToggleButton>
-                <ToggleButton value="isnet_quint8">Nhẹ (tải nhanh, ~40 MB)</ToggleButton>
+                <ToggleButton value="isnet_fp16">{t('Chuẩn (đẹp hơn, ~80 MB)')}</ToggleButton>
+                <ToggleButton value="isnet_quint8">{t('Nhẹ (tải nhanh, ~40 MB)')}</ToggleButton>
               </ToggleButtonGroup>
             </Box>
 
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontWeight: 600 }}>
-                  Ảnh gốc · {formatBytes(file.size)}
+                  {t('Ảnh gốc · {size}', { size: formatBytes(file.size) })}
                 </Typography>
                 <Box sx={{ ...frame, bgcolor: 'action.hover' }}>
-                  <Box component="img" src={srcUrl} alt="Ảnh gốc" sx={imgSx} />
+                  <Box component="img" src={srcUrl} alt={t('Ảnh gốc')} sx={imgSx} />
                 </Box>
               </Box>
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontWeight: 600 }}>
-                  Đã xoá nền{cutout ? ` · ${formatBytes(cutout.blob.size)}` : ''}
+                  {cutout ? t('Đã xoá nền · {size}', { size: formatBytes(cutout.blob.size) }) : t('Đã xoá nền')}
                 </Typography>
                 <Box sx={{ ...frame, ...(useBg && cutout ? { bgcolor: bg } : checkerboard) }}>
                   {cutout ? (
-                    <Box component="img" src={cutout.url} alt="Ảnh đã xoá nền" sx={imgSx} />
+                    <Box component="img" src={cutout.url} alt={t('Ảnh đã xoá nền')} sx={imgSx} />
                   ) : (
                     <Typography variant="body2" sx={{ color: '#555', p: 2, textAlign: 'center' }}>
-                      {busy ? 'Đang xử lý…' : 'Bấm “Xoá nền” để bắt đầu'}
+                      {busy ? t('Đang xử lý…') : t('Bấm “Xoá nền” để bắt đầu')}
                     </Typography>
                   )}
                 </Box>
@@ -224,7 +227,7 @@ export default function RemoveBgPage() {
               <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                 <FormControlLabel
                   control={<Switch checked={useBg} onChange={(e) => setUseBg(e.target.checked)} />}
-                  label="Thay bằng nền màu"
+                  label={t('Thay bằng nền màu')}
                 />
                 {useBg && (
                   <Box
@@ -232,7 +235,7 @@ export default function RemoveBgPage() {
                     type="color"
                     value={bg}
                     onChange={(e) => setBg(e.target.value)}
-                    aria-label="Màu nền mới"
+                    aria-label={t('Màu nền mới')}
                     sx={{ width: 40, height: 32, p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer' }}
                   />
                 )}
@@ -241,11 +244,11 @@ export default function RemoveBgPage() {
 
             <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
               <Button variant={cutout ? 'outlined' : 'contained'} size="large" disabled={busy} onClick={run}>
-                {cutout ? 'Xoá nền lại' : 'Xoá nền'}
+                {cutout ? t('Xoá nền lại') : t('Xoá nền')}
               </Button>
               {cutout && (
                 <Button variant="contained" size="large" startIcon={<DownloadIcon />} onClick={download}>
-                  Tải PNG
+                  {t('Tải PNG')}
                 </Button>
               )}
             </Stack>

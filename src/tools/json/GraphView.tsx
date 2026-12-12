@@ -3,6 +3,7 @@ import Box from '@mui/material/Box'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { MONO } from './helpers.ts'
+import { t } from '../../i18n/index.ts'
 
 /** Giới hạn để sơ đồ còn đọc được và trình duyệt còn mượt */
 const MAX_NODES = 400
@@ -66,7 +67,7 @@ function build(root: unknown, opened: ReadonlySet<string>, closed: ReadonlySet<s
         if (depth + 1 > maxDepth) maxDepth = depth + 1
         node.children.push({
           id: `${id}/more`,
-          label: `+ ${n - shown} mục nữa`,
+          label: t('+ {count} mục nữa', { count: n - shown }),
           kind: 'more',
           expandable: false,
           open: false,
@@ -135,31 +136,31 @@ export default function GraphView({ value }: { value: unknown }) {
         sx={{ px: 1.5, py: 1, borderBottom: 1, borderColor: 'divider' }}
       >
         {g.capped
-          ? `Sơ đồ chỉ vẽ tối đa ${MAX_NODES} ô — hãy đóng bớt nhánh khác trước khi mở thêm.`
-          : `Bấm vào ô đối tượng/mảng để mở hoặc đóng nhánh. Mỗi nhánh hiện tối đa ${MAX_CHILDREN} mục.`}
+          ? t('Sơ đồ chỉ vẽ tối đa {max} ô — hãy đóng bớt nhánh khác trước khi mở thêm.', { max: MAX_NODES })
+          : t('Bấm vào ô đối tượng/mảng để mở hoặc đóng nhánh. Mỗi nhánh hiện tối đa {max} mục.', { max: MAX_CHILDREN })}
       </Typography>
       <Box sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }}>
         <Box
           component="svg"
           role="img"
-          aria-label="Sơ đồ cấu trúc JSON"
+          aria-label={t('Sơ đồ cấu trúc JSON')}
           width={(g.maxDepth + 1) * (W + GAP_X) + 16}
           height={g.rows * (H + GAP_Y) + 16}
-          sx={(t) => ({
+          sx={(theme) => ({
             display: 'block',
             fontFamily: MONO,
             fontSize: '0.9375rem',
-            '& path': { fill: 'none', stroke: (t.vars ?? t).palette.text.disabled, strokeWidth: 1.5 },
-            '& rect': { fill: (t.vars ?? t).palette.background.default, stroke: (t.vars ?? t).palette.divider, strokeWidth: 1.5 },
-            '& text': { fill: (t.vars ?? t).palette.text.primary, dominantBaseline: 'central' },
-            '& .obj rect': { stroke: (t.vars ?? t).palette.primary.main, strokeWidth: 2 },
-            '& .arr rect': { stroke: (t.vars ?? t).palette.secondary.main, strokeWidth: 2 },
-            '& .more text': { fill: (t.vars ?? t).palette.text.secondary, fontStyle: 'italic' },
+            '& path': { fill: 'none', stroke: (theme.vars ?? theme).palette.text.disabled, strokeWidth: 1.5 },
+            '& rect': { fill: (theme.vars ?? theme).palette.background.default, stroke: (theme.vars ?? theme).palette.divider, strokeWidth: 1.5 },
+            '& text': { fill: (theme.vars ?? theme).palette.text.primary, dominantBaseline: 'central' },
+            '& .obj rect': { stroke: (theme.vars ?? theme).palette.primary.main, strokeWidth: 2 },
+            '& .arr rect': { stroke: (theme.vars ?? theme).palette.secondary.main, strokeWidth: 2 },
+            '& .more text': { fill: (theme.vars ?? theme).palette.text.secondary, fontStyle: 'italic' },
             '& .toggle': { cursor: 'pointer' },
-            '& .toggle:hover rect, & .toggle:focus-visible rect': { fill: (t.vars ?? t).palette.action.hover },
+            '& .toggle:hover rect, & .toggle:focus-visible rect': { fill: (theme.vars ?? theme).palette.action.hover },
             '& .toggle:focus-visible': { outline: 'none' },
             '& .toggle:focus-visible rect': { strokeWidth: 3.5 },
-            '& .mark': { fill: (t.vars ?? t).palette.text.secondary, fontWeight: 700 },
+            '& .mark': { fill: (theme.vars ?? theme).palette.text.secondary, fontWeight: 700 },
           })}
         >
           {g.edges.map(([a, b]) => {
@@ -182,7 +183,7 @@ export default function GraphView({ value }: { value: unknown }) {
                       role: 'button',
                       tabIndex: 0,
                       'aria-expanded': n.open,
-                      'aria-label': `${n.label} — ${n.open ? 'đóng nhánh' : 'mở nhánh'}`,
+                      'aria-label': n.open ? t('{label} — đóng nhánh', { label: n.label }) : t('{label} — mở nhánh', { label: n.label }),
                       onClick: () => toggle(n),
                       onKeyDown: (e: React.KeyboardEvent) => {
                         if (e.key === 'Enter' || e.key === ' ') {

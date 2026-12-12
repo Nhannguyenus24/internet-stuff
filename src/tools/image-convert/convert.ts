@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 export interface OutputFormat {
   id: string
   label: string
@@ -55,7 +57,7 @@ export async function loadImage(file: Blob): Promise<HTMLImageElement> {
     await img.decode()
     return img
   } catch {
-    throw new Error('Trình duyệt không đọc được ảnh này (định dạng không hỗ trợ hoặc file hỏng).')
+    throw new Error(t('Trình duyệt không đọc được ảnh này (định dạng không hỗ trợ hoặc file hỏng).'))
   } finally {
     URL.revokeObjectURL(url)
   }
@@ -74,7 +76,7 @@ export async function convertImage(file: Blob, o: ConvertOptions): Promise<Conve
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Ảnh quá lớn so với bộ nhớ của trình duyệt.')
+  if (!ctx) throw new Error(t('Ảnh quá lớn so với bộ nhớ của trình duyệt.'))
   if (!o.format.alpha) {
     ctx.fillStyle = o.background
     ctx.fillRect(0, 0, width, height)
@@ -85,7 +87,7 @@ export async function convertImage(file: Blob, o: ConvertOptions): Promise<Conve
   const blob = await toBlob(canvas, o.format.mime, o.format.lossy ? o.quality / 100 : undefined)
   canvas.width = canvas.height = 0 // trả bộ nhớ sớm
   if (!blob || blob.type !== o.format.mime) {
-    throw new Error(`Không xuất được ${o.format.label} — ảnh có thể quá lớn.`)
+    throw new Error(t('Không xuất được {format} — ảnh có thể quá lớn.', { format: o.format.label }))
   }
   return { blob, width, height }
 }

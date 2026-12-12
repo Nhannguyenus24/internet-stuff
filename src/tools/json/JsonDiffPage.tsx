@@ -14,6 +14,7 @@ import { parseValue } from './lib.ts'
 import { twoColumns } from './helpers.ts'
 import { OpenFileButton } from './parts.tsx'
 import { MONO } from '../../theme.ts'
+import { t } from '../../i18n/index.ts'
 
 const SAMPLE_A = `{
   "name": "internet-stuff",
@@ -30,10 +31,13 @@ const SAMPLE_B = `{
   "license": "MIT"
 }`
 
-const KIND: Record<DiffKind, { label: string; sign: string; color: 'success' | 'error' | 'warning' }> = {
-  added: { label: 'thêm', sign: '+', color: 'success' },
-  removed: { label: 'xoá', sign: '−', color: 'error' },
-  changed: { label: 'đổi', sign: '~', color: 'warning' },
+const KIND: Record<
+  DiffKind,
+  { label: string; sign: string; color: 'success' | 'error' | 'warning'; chip: (count: number) => string }
+> = {
+  added: { label: t('thêm'), sign: '+', color: 'success', chip: (count) => t('+ {count} thêm', { count }) },
+  removed: { label: t('xoá'), sign: '−', color: 'error', chip: (count) => t('− {count} xoá', { count }) },
+  changed: { label: t('đổi'), sign: '~', color: 'warning', chip: (count) => t('~ {count} đổi', { count }) },
 }
 
 const MAX_SHOWN = 500
@@ -69,14 +73,12 @@ function Row({ entry }: { entry: DiffEntry }) {
         <Box sx={{ fontWeight: 600 }}>{entry.path}</Box>
         {entry.kind !== 'added' && (
           <Box sx={{ color: 'error.main' }}>
-            {entry.kind === 'changed' ? 'trước: ' : ''}
-            {show(entry.before)}
+            {entry.kind === 'changed' ? t('trước: {value}', { value: show(entry.before) }) : show(entry.before)}
           </Box>
         )}
         {entry.kind !== 'removed' && (
           <Box sx={{ color: 'success.main' }}>
-            {entry.kind === 'changed' ? 'sau: ' : ''}
-            {show(entry.after)}
+            {entry.kind === 'changed' ? t('sau: {value}', { value: show(entry.after) }) : show(entry.after)}
           </Box>
         )}
       </Box>
@@ -105,14 +107,18 @@ export default function JsonDiffPage() {
       label={label}
       value={value}
       onChange={set}
-      placeholder="Dán JSON vào đây"
+      placeholder={t('Dán JSON vào đây')}
       minRows={12}
       maxRows={20}
       noWrap
       error={parsed?.ok === false}
       helperText={
         parsed?.ok === false
-          ? `Dòng ${parsed.error.line}, cột ${parsed.error.column}: ${parsed.error.message}`
+          ? t('Dòng {line}, cột {column}: {message}', {
+              line: parsed.error.line,
+              column: parsed.error.column,
+              message: parsed.error.message,
+            })
           : undefined
       }
       actions={<OpenFileButton accept=".json,.txt,application/json,text/plain" onText={set} />}
@@ -122,8 +128,8 @@ export default function JsonDiffPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="JSON Diff"
-        description="So sánh hai JSON theo cấu trúc và liệt kê từng chỗ thêm, xoá, đổi kèm đường dẫn. Thứ tự khoá không ảnh hưởng."
+        title={t('JSON Diff')}
+        description={t('So sánh hai JSON theo cấu trúc và liệt kê từng chỗ thêm, xoá, đổi kèm đường dẫn. Thứ tự khoá không ảnh hưởng.')}
       />
 
       <Stack direction="row" spacing={1}>
@@ -135,7 +141,7 @@ export default function JsonDiffPage() {
             setRight(SAMPLE_B)
           }}
         >
-          Dán mẫu
+          {t('Dán mẫu')}
         </Button>
         <Button
           size="small"
@@ -146,34 +152,34 @@ export default function JsonDiffPage() {
             setRight(left)
           }}
         >
-          Đổi chỗ
+          {t('Đổi chỗ')}
         </Button>
       </Stack>
 
       <Box sx={twoColumns}>
-        {field('JSON gốc (trước)', left, setLeft, pa)}
-        {field('JSON mới (sau)', right, setRight, pb)}
+        {field(t('JSON gốc (trước)'), left, setLeft, pa)}
+        {field(t('JSON mới (sau)'), right, setRight, pb)}
       </Box>
 
       {entries === null && !(pa?.ok === false || pb?.ok === false) && (
-        <Alert severity="info">Dán JSON vào cả hai ô để so sánh.</Alert>
+        <Alert severity="info">{t('Dán JSON vào cả hai ô để so sánh.')}</Alert>
       )}
 
       {entries !== null && entries.length === 0 && (
-        <Alert severity="success">Hai JSON giống hệt nhau về nội dung.</Alert>
+        <Alert severity="success">{t('Hai JSON giống hệt nhau về nội dung.')}</Alert>
       )}
 
       {entries !== null && entries.length > 0 && (
         <Stack spacing={1.5}>
           <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <Typography sx={{ fontWeight: 600 }}>{entries.length} điểm khác nhau:</Typography>
+            <Typography sx={{ fontWeight: 600 }}>{t('{count} điểm khác nhau:', { count: entries.length })}</Typography>
             {(Object.keys(KIND) as DiffKind[]).map((kind) => (
               <Chip
                 key={kind}
                 size="small"
                 color={KIND[kind].color}
                 variant={only === kind ? 'filled' : 'outlined'}
-                label={`${KIND[kind].sign} ${count(kind)} ${KIND[kind].label}`}
+                label={KIND[kind].chip(count(kind))}
                 disabled={count(kind) === 0}
                 onClick={() => setOnly(only === kind ? null : kind)}
                 aria-pressed={only === kind}
@@ -181,7 +187,7 @@ export default function JsonDiffPage() {
             ))}
             {only !== null && (
               <Button size="small" onClick={() => setOnly(null)}>
-                Hiện tất cả
+                {t('Hiện tất cả')}
               </Button>
             )}
           </Stack>
@@ -192,7 +198,7 @@ export default function JsonDiffPage() {
           </Paper>
           {shown.length > MAX_SHOWN && (
             <Typography variant="body2" color="text.secondary">
-              Chỉ hiện {MAX_SHOWN} điểm đầu tiên trong {shown.length}.
+              {t('Chỉ hiện {shown} điểm đầu tiên trong {total}.', { shown: MAX_SHOWN, total: shown.length })}
             </Typography>
           )}
         </Stack>

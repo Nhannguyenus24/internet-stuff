@@ -6,6 +6,7 @@ import TagIcon from '@mui/icons-material/Tag'
 import TranslateIcon from '@mui/icons-material/Translate'
 import VpnKeyIcon from '@mui/icons-material/VpnKey'
 import type { ToolDef } from '../types.ts'
+import { t } from '../../i18n/index.ts'
 
 const category = 'Mã hoá & giải mã' as const
 
@@ -13,8 +14,8 @@ export const tools: ToolDef[] = [
   {
     id: 'base64',
     path: '/encode/base64',
-    name: 'Base64 Encode / Decode',
-    description: 'Mã hoá văn bản hoặc file sang Base64 và giải mã ngược lại.',
+    name: t('Base64 Encode / Decode'),
+    description: t('Mã hoá văn bản hoặc file sang Base64 và giải mã ngược lại.'),
     category,
     icon: <DataArrayIcon />,
     keywords: ['base64', 'encode', 'decode', 'ma hoa', 'giai ma', 'url-safe', 'data uri'],
@@ -23,8 +24,8 @@ export const tools: ToolDef[] = [
   {
     id: 'url-encode',
     path: '/encode/url',
-    name: 'URL Encode / Decode',
-    description: 'Mã hoá và giải mã %XX cho URL, tham số truy vấn.',
+    name: t('URL Encode / Decode'),
+    description: t('Mã hoá và giải mã %XX cho URL, tham số truy vấn.'),
     category,
     icon: <LinkIcon />,
     keywords: ['url', 'uri', 'percent', 'encode', 'decode', 'ma hoa url', 'giai ma url', 'query string'],
@@ -33,8 +34,8 @@ export const tools: ToolDef[] = [
   {
     id: 'html-entity',
     path: '/encode/html-entity',
-    name: 'HTML Entity Encode / Decode',
-    description: 'Đổi ký tự đặc biệt sang &lt; &amp; &quot;… và ngược lại.',
+    name: t('HTML Entity Encode / Decode'),
+    description: t('Đổi ký tự đặc biệt sang &lt; &amp; &quot;… và ngược lại.'),
     category,
     icon: <CodeIcon />,
     keywords: ['html', 'entity', 'entities', 'escape', 'unescape', 'ky tu dac biet', 'ma hoa html'],
@@ -43,8 +44,8 @@ export const tools: ToolDef[] = [
   {
     id: 'jwt-decode',
     path: '/encode/jwt',
-    name: 'JWT Decoder',
-    description: 'Xem header, payload và hạn dùng của JSON Web Token.',
+    name: t('JWT Decoder'),
+    description: t('Xem header, payload và hạn dùng của JSON Web Token.'),
     category,
     icon: <VpnKeyIcon />,
     keywords: ['jwt', 'json web token', 'token', 'bearer', 'decode', 'giai ma jwt', 'exp'],
@@ -53,8 +54,8 @@ export const tools: ToolDef[] = [
   {
     id: 'unicode',
     path: '/encode/unicode',
-    name: 'Unicode Converter',
-    description: 'Văn bản ↔ \\uXXXX, U+XXXX, &#x…; — đúng cả với emoji.',
+    name: t('Unicode Converter'),
+    description: t('Văn bản ↔ \\uXXXX, U+XXXX, &#x…; — đúng cả với emoji.'),
     category,
     icon: <TranslateIcon />,
     keywords: ['unicode', 'escape', 'code point', 'utf-16', 'surrogate', 'emoji', 'ma unicode', 'chuyen doi unicode'],
@@ -63,8 +64,8 @@ export const tools: ToolDef[] = [
   {
     id: 'hex',
     path: '/encode/hex',
-    name: 'Hex Converter',
-    description: 'Văn bản ↔ hex, và đổi hệ đếm thập phân / hex / nhị phân / bát phân.',
+    name: t('Hex Converter'),
+    description: t('Văn bản ↔ hex, và đổi hệ đếm thập phân / hex / nhị phân / bát phân.'),
     category,
     icon: <TagIcon />,
     keywords: ['hex', 'hexadecimal', 'binary', 'octal', 'decimal', 'he 16', 'thap luc phan', 'nhi phan', 'doi he dem', 'base converter'],

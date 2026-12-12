@@ -1,4 +1,5 @@
 import { degrees, type PDFDocument, type PDFImage } from 'pdf-lib'
+import { t } from '../../i18n/index.ts'
 
 export type Position = 'center' | 'tile' | 'tl' | 'tr' | 'bl' | 'br'
 
@@ -34,7 +35,7 @@ const MAX_TILES = 600
 
 async function canvasPng(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
-  if (!blob) throw new Error('Không tạo được ảnh watermark.')
+  if (!blob) throw new Error(t('Không tạo được ảnh watermark.'))
   return new Uint8Array(await blob.arrayBuffer())
 }
 
@@ -86,7 +87,7 @@ export async function normalizeImage(file: File): Promise<Pick<ImageMark, 'bytes
     canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
     return { bytes: await canvasPng(canvas), mime: 'image/png' }
   } catch {
-    throw new Error('Trình duyệt không đọc được ảnh này.')
+    throw new Error(t('Trình duyệt không đọc được ảnh này.'))
   } finally {
     URL.revokeObjectURL(url)
   }

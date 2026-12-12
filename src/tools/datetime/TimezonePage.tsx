@@ -10,6 +10,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { Section } from '../text/ui.tsx'
+import { t } from '../../i18n/index.ts'
 import {
   dayDiff,
   formatLocalInput,
@@ -17,6 +18,7 @@ import {
   formatWall,
   parseLocalInput,
   tzOffsetMinutes,
+  unitText,
   wallToInstant,
   zoneParts,
 } from './lib.ts'
@@ -45,15 +47,15 @@ export default function TimezonePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Đổi múi giờ"
-        description="Xem một thời điểm ở múi giờ này là mấy giờ ở các múi giờ khác — tính đúng cả giờ mùa hè (DST)."
+        title={t('Đổi múi giờ')}
+        description={t('Xem một thời điểm ở múi giờ này là mấy giờ ở các múi giờ khác — tính đúng cả giờ mùa hè (DST).')}
       />
 
       <Section>
         <Stack spacing={2}>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <TextField
-              label="Ngày giờ"
+              label={t('Ngày giờ')}
               type="datetime-local"
               value={wall}
               onChange={(e) => setWall(e.target.value)}
@@ -67,13 +69,13 @@ export default function TimezonePage() {
               onChange={(_, v) => setSource(v)}
               getOptionLabel={zoneLabel}
               sx={{ flex: 1 }}
-              renderInput={(params) => <TextField {...params} label="Tại múi giờ" />}
+              renderInput={(params) => <TextField {...params} label={t('Tại múi giờ')} />}
             />
             <Button
               variant="outlined"
               onClick={() => setWall(formatLocalInput(zoneParts(Date.now(), source)))}
             >
-              Bây giờ
+              {t('Bây giờ')}
             </Button>
           </Stack>
           <Autocomplete
@@ -84,21 +86,21 @@ export default function TimezonePage() {
             getOptionLabel={zoneLabel}
             filterSelectedOptions
             renderInput={(params) => (
-              <TextField {...params} label="Đổi sang các múi giờ" placeholder="Gõ để tìm, vd: Tokyo, Paris…" />
+              <TextField {...params} label={t('Đổi sang các múi giờ')} placeholder={t('Gõ để tìm, vd: Tokyo, Paris…')} />
             )}
           />
         </Stack>
       </Section>
 
-      {!w && <Alert severity="info">Chọn ngày giờ để bắt đầu.</Alert>}
+      {!w && <Alert severity="info">{t('Chọn ngày giờ để bắt đầu.')}</Alert>}
 
       {w && resolved && (
         <Stack spacing={1.5}>
           {resolved.kind !== 'ok' && (
             <Alert severity="warning">
               {resolved.kind === 'gap'
-                ? `Giờ này không tồn tại ở ${zoneLabel(source)} (đồng hồ nhảy tới khi bắt đầu giờ mùa hè) — đã lấy thời điểm ngay sau khi nhảy.`
-                : `Giờ này xảy ra hai lần ở ${zoneLabel(source)} (đồng hồ lùi lại khi hết giờ mùa hè) — đã lấy lần đầu.`}
+                ? t('Giờ này không tồn tại ở {zone} (đồng hồ nhảy tới khi bắt đầu giờ mùa hè) — đã lấy thời điểm ngay sau khi nhảy.', { zone: zoneLabel(source) })
+                : t('Giờ này xảy ra hai lần ở {zone} (đồng hồ lùi lại khi hết giờ mùa hè) — đã lấy lần đầu.', { zone: zoneLabel(source) })}
             </Alert>
           )}
           {[source, ...targets.filter((z) => z !== source)].map((z, i) => {
@@ -112,8 +114,10 @@ export default function TimezonePage() {
             const diffMin = offset - tzOffsetMinutes(source, resolved.ms)
             const diffText =
               diffMin === 0
-                ? 'cùng giờ'
-                : `${diffMin > 0 ? 'nhanh hơn' : 'chậm hơn'} ${String(Math.abs(diffMin) / 60).replace('.', ',')} giờ`
+                ? t('cùng giờ')
+                : diffMin > 0
+                  ? t('nhanh hơn {duration}', { duration: unitText(Math.abs(diffMin) / 60, 'hour') })
+                  : t('chậm hơn {duration}', { duration: unitText(Math.abs(diffMin) / 60, 'hour') })
             return (
               <Paper
                 key={z}
@@ -128,7 +132,7 @@ export default function TimezonePage() {
                 >
                   <Box sx={{ minWidth: 0 }}>
                     <Typography component="div" sx={{ fontWeight: 600 }}>
-                      {zoneLabel(z)} {i === 0 && <Chip label="gốc" size="small" color="primary" sx={{ ml: 0.5 }} />}
+                      {zoneLabel(z)} {i === 0 && <Chip label={t('gốc')} size="small" color="primary" sx={{ ml: 0.5 }} />}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       {formatOffset(offset)}
@@ -144,7 +148,7 @@ export default function TimezonePage() {
                         size="small"
                         variant="outlined"
                         color="secondary"
-                        label={delta > 0 ? `+${delta} ngày` : `−${-delta} ngày`}
+                        label={delta > 0 ? `+${unitText(delta, 'day')}` : `−${unitText(-delta, 'day')}`}
                       />
                     )}
                   </Stack>

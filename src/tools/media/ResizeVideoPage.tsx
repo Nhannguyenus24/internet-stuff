@@ -12,6 +12,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { PlanError, renameWith } from './ffmpeg.ts'
 import { VIDEO_ACCEPT } from './accept.ts'
 import { JobStatus, LimitsNote, MediaPicker, ResultCard } from './parts.tsx'
@@ -46,7 +47,7 @@ export default function ResizeVideoPage() {
   const convert = () => {
     if (!file || invalid) return
     void run(file, ({ input, info }) => {
-      if (!info.video) throw new PlanError('File này không có hình ảnh.')
+      if (!info.video) throw new PlanError(t('File này không có hình ảnh.'))
       // -2 = ffmpeg tự tính cạnh còn lại theo tỉ lệ gốc và làm tròn về số chẵn (H.264 yêu cầu)
       const scale = custom
         ? keepAspect
@@ -76,8 +77,8 @@ export default function ResizeVideoPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Đổi độ phân giải video"
-        description="Thu nhỏ (hoặc phóng to) video về 1080p, 720p, 480p, 360p hay kích thước tuỳ ý, xuất ra MP4 (H.264)."
+        title={t('Đổi độ phân giải video')}
+        description={t('Thu nhỏ (hoặc phóng to) video về 1080p, 720p, 480p, 360p hay kích thước tuỳ ý, xuất ra MP4 (H.264).')}
       />
 
       <MediaPicker
@@ -88,8 +89,8 @@ export default function ResizeVideoPage() {
           setFile(f)
         }}
         accept={VIDEO_ACCEPT}
-        title="Kéo thả video vào đây"
-        subtitle="hoặc bấm để chọn — MP4, MOV, MKV, WebM, AVI…"
+        title={t('Kéo thả video vào đây')}
+        subtitle={t('hoặc bấm để chọn — MP4, MOV, MKV, WebM, AVI…')}
         onMeta={(m) => setSource({ width: m.width, height: m.height })}
         disabled={running}
       />
@@ -99,7 +100,9 @@ export default function ResizeVideoPage() {
           <Stack spacing={2.5}>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Độ phân giải mới{source.width > 0 ? ` — video gốc ${source.width}×${source.height}` : ''}
+                {source.width > 0
+                  ? t('Độ phân giải mới — video gốc {width}×{height}', { width: source.width, height: source.height })
+                  : t('Độ phân giải mới')}
               </Typography>
               <ToggleButtonGroup
                 exclusive
@@ -108,7 +111,7 @@ export default function ResizeVideoPage() {
                 value={target}
                 disabled={running}
                 onChange={(_, v: Target | null) => v && setTarget(v)}
-                aria-label="Độ phân giải"
+                aria-label={t('Độ phân giải')}
                 sx={{ flexWrap: 'wrap' }}
               >
                 {PRESETS.map((p) => (
@@ -117,12 +120,12 @@ export default function ResizeVideoPage() {
                   </ToggleButton>
                 ))}
                 <ToggleButton value="custom" sx={{ px: 2 }}>
-                  Tuỳ chỉnh
+                  {t('Tuỳ chỉnh')}
                 </ToggleButton>
               </ToggleButtonGroup>
               {upscale && (
                 <Typography variant="body2" color="warning.main" sx={{ mt: 1 }}>
-                  Lớn hơn video gốc — phóng to không làm hình nét hơn, chỉ làm file nặng hơn.
+                  {t('Lớn hơn video gốc — phóng to không làm hình nét hơn, chỉ làm file nặng hơn.')}
                 </Typography>
               )}
             </Box>
@@ -131,11 +134,11 @@ export default function ResizeVideoPage() {
               <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
                 <TextField
                   size="small"
-                  label="Rộng"
+                  label={t('Rộng')}
                   value={customW}
                   disabled={running}
                   error={wInvalid}
-                  helperText={wInvalid ? 'Số nguyên 16–7680' : undefined}
+                  helperText={wInvalid ? t('Số nguyên 16–7680') : undefined}
                   onChange={(e) => setCustomW(e.target.value)}
                   sx={{ width: 140 }}
                   slotProps={{
@@ -146,11 +149,11 @@ export default function ResizeVideoPage() {
                 {!keepAspect && (
                   <TextField
                     size="small"
-                    label="Cao"
+                    label={t('Cao')}
                     value={customH}
                     disabled={running}
                     error={hInvalid}
-                    helperText={hInvalid ? 'Số nguyên 16–7680' : undefined}
+                    helperText={hInvalid ? t('Số nguyên 16–7680') : undefined}
                     onChange={(e) => setCustomH(e.target.value)}
                     sx={{ width: 140 }}
                     slotProps={{
@@ -161,14 +164,18 @@ export default function ResizeVideoPage() {
                 )}
                 <FormControlLabel
                   control={<Switch checked={keepAspect} disabled={running} onChange={(e) => setKeepAspect(e.target.checked)} />}
-                  label="Giữ tỉ lệ khung hình (tự tính chiều cao)"
+                  label={t('Giữ tỉ lệ khung hình (tự tính chiều cao)')}
                 />
               </Stack>
             )}
 
             <Box>
               <Typography variant="body2" id="crf-label">
-                Chất lượng (CRF): <b>{crf}</b> — {crf <= 20 ? 'rất nét, file lớn' : crf <= 25 ? 'cân bằng' : 'file nhỏ, hình kém hơn'}
+                {tRich('Chất lượng (CRF): <b>{crf}</b> — {note}', {
+                  b: (c) => <b>{c}</b>,
+                  crf,
+                  note: crf <= 20 ? t('rất nét, file lớn') : crf <= 25 ? t('cân bằng') : t('file nhỏ, hình kém hơn'),
+                })}
               </Typography>
               <Slider
                 aria-labelledby="crf-label"
@@ -180,14 +187,14 @@ export default function ResizeVideoPage() {
                 marks={[{ value: 18, label: '18' }, { value: 23, label: '23' }, { value: 32, label: '32' }]}
               />
               <Typography variant="caption" color="text.secondary">
-                Số càng nhỏ càng nét. Kích thước lẻ được làm tròn về số chẵn vì H.264 yêu cầu vậy.
+                {t('Số càng nhỏ càng nét. Kích thước lẻ được làm tròn về số chẵn vì H.264 yêu cầu vậy.')}
               </Typography>
             </Box>
 
             {!running && (
               <Box>
                 <Button variant="contained" size="large" disabled={invalid} onClick={convert}>
-                  Đổi độ phân giải
+                  {t('Đổi độ phân giải')}
                 </Button>
               </Box>
             )}

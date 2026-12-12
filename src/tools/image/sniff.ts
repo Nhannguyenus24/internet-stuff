@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 export interface ImageType {
   mime: string
   ext: string
@@ -38,23 +40,23 @@ export function decodeBase64Input(input: string): Uint8Array<ArrayBuffer> {
       try {
         return new TextEncoder().encode(decodeURIComponent(body))
       } catch {
-        throw new Error('Data URI không hợp lệ (phần mã hoá % bị lỗi).')
+        throw new Error(t('Data URI không hợp lệ (phần mã hoá % bị lỗi).'))
       }
     }
     text = body
   }
   text = text.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/')
-  if (text === '') throw new Error('Chưa có dữ liệu Base64.')
+  if (text === '') throw new Error(t('Chưa có dữ liệu Base64.'))
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text)) {
-    throw new Error('Chuỗi có ký tự không thuộc bảng mã Base64 — kiểm tra lại xem có dán thiếu hoặc thừa không.')
+    throw new Error(t('Chuỗi có ký tự không thuộc bảng mã Base64 — kiểm tra lại xem có dán thiếu hoặc thừa không.'))
   }
   text = text.replace(/=+$/, '')
-  if (text.length % 4 === 1) throw new Error('Độ dài chuỗi Base64 không hợp lệ — có vẻ bị cắt mất một phần.')
+  if (text.length % 4 === 1) throw new Error(t('Độ dài chuỗi Base64 không hợp lệ — có vẻ bị cắt mất một phần.'))
   let binary: string
   try {
     binary = atob(text + '='.repeat((4 - (text.length % 4)) % 4))
   } catch {
-    throw new Error('Không giải mã được chuỗi Base64 này.')
+    throw new Error(t('Không giải mã được chuỗi Base64 này.'))
   }
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)

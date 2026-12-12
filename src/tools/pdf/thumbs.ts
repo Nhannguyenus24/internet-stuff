@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import type { LoadedPdf } from './lib.ts'
+import { t } from '../../i18n/index.ts'
 
 GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -21,7 +22,7 @@ async function renderPage(doc: PDFDocumentProxy, pageNumber: number, width: numb
   try {
     await page.render({ canvas, viewport, background: '#ffffff' }).promise
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.8))
-    if (!blob) throw new Error('Không dựng được ảnh trang.')
+    if (!blob) throw new Error(t('Không dựng được ảnh trang.'))
     return blob
   } finally {
     canvas.width = canvas.height = 0

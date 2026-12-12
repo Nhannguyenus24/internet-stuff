@@ -1,10 +1,11 @@
+import { t } from '../../i18n/index.ts'
 /** Đọc/ghi CSV theo RFC 4180 (ô có dấu ngoặc kép, xuống dòng trong ô, "" là dấu ngoặc kép). */
 
 export const DELIMITERS = [
-  { id: ',', label: 'Dấu phẩy ( , )' },
-  { id: ';', label: 'Chấm phẩy ( ; )' },
+  { id: ',', label: t('Dấu phẩy ( , )') },
+  { id: ';', label: t('Chấm phẩy ( ; )') },
   { id: '\t', label: 'Tab' },
-  { id: '|', label: 'Gạch đứng ( | )' },
+  { id: '|', label: t('Gạch đứng ( | )') },
 ] as const
 
 /** Đoán dấu phân cách: ký tự xuất hiện nhiều nhất ngoài dấu ngoặc kép ở vài dòng đầu. */

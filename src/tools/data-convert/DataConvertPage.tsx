@@ -19,6 +19,7 @@ import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
+import { t, tRich } from '../../i18n/index.ts'
 import {
   convert,
   DEFAULT_OPTIONS,
@@ -48,8 +49,8 @@ const isTree = (f: FormatId) => f === 'json' || f === 'xml' || f === 'yaml'
 
 /** Bộ chuyển đổi vạn năng JSON / XML / YAML / CSV / TSV / bảng HTML / chuỗi. */
 export default function DataConvertPage({
-  title = 'Chuyển đổi dữ liệu',
-  description = 'Đổi qua lại giữa JSON, XML, YAML, CSV và TSV; xuất bảng HTML hoặc chuỗi đã thoát ký tự.',
+  title = t('Chuyển đổi dữ liệu'),
+  description = t('Đổi qua lại giữa JSON, XML, YAML, CSV và TSV; xuất bảng HTML hoặc chuỗi đã thoát ký tự.'),
   initialFrom = 'json',
   initialTo = 'yaml',
 }: Props) {
@@ -100,13 +101,13 @@ export default function DataConvertPage({
     if (!file) return
     setFileError('')
     if (file.size > MAX_FILE) {
-      setFileError(`File quá lớn (${(file.size / 1024 / 1024).toFixed(1)} MB) — tối đa 20 MB.`)
+      setFileError(t('File quá lớn ({size} MB) — tối đa 20 MB.', { size: (file.size / 1024 / 1024).toFixed(1) }))
       return
     }
     try {
       setInput(await file.text())
     } catch {
-      setFileError('Không đọc được file này.')
+      setFileError(t('Không đọc được file này.'))
     }
   }
 
@@ -145,10 +146,10 @@ export default function DataConvertPage({
             <TextField
               select
               fullWidth
-              label="Từ"
+              label={t('Từ')}
               value={from}
               onChange={(e) => changeFrom(e.target.value as FormatId)}
-              slotProps={{ htmlInput: { 'aria-label': 'Định dạng nguồn' } }}
+              slotProps={{ htmlInput: { 'aria-label': t('Định dạng nguồn') } }}
             >
               {SOURCES.map((f) => (
                 <MenuItem key={f} value={f}>
@@ -156,9 +157,9 @@ export default function DataConvertPage({
                 </MenuItem>
               ))}
             </TextField>
-            <Tooltip title={canSwap ? 'Đảo chiều (lấy kết quả làm đầu vào)' : 'Cặp này không đảo chiều được'}>
+            <Tooltip title={canSwap ? t('Đảo chiều (lấy kết quả làm đầu vào)') : t('Cặp này không đảo chiều được')}>
               <span>
-                <IconButton onClick={swap} disabled={!canSwap} aria-label="Đảo chiều chuyển đổi" color="primary">
+                <IconButton onClick={swap} disabled={!canSwap} aria-label={t('Đảo chiều chuyển đổi')} color="primary">
                   <SwapHorizIcon />
                 </IconButton>
               </span>
@@ -166,10 +167,10 @@ export default function DataConvertPage({
             <TextField
               select
               fullWidth
-              label="Sang"
+              label={t('Sang')}
               value={to}
               onChange={(e) => setPair(from, e.target.value as FormatId)}
-              slotProps={{ htmlInput: { 'aria-label': 'Định dạng đích' } }}
+              slotProps={{ htmlInput: { 'aria-label': t('Định dạng đích') } }}
             >
               {TARGETS[from].map((f) => (
                 <MenuItem key={f} value={f}>
@@ -190,7 +191,7 @@ export default function DataConvertPage({
             {show.indent && (
               <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
                 <Typography variant="body2" id="dc-indent">
-                  Thụt lề
+                  {t('Thụt lề')}
                 </Typography>
                 <ToggleButtonGroup
                   exclusive
@@ -212,42 +213,42 @@ export default function DataConvertPage({
               <TextField
                 select
                 size="small"
-                label="Dấu phân cách của CSV nguồn"
+                label={t('Dấu phân cách của CSV nguồn')}
                 value={options.csvInDelimiter}
                 onChange={(e) => set({ csvInDelimiter: e.target.value as ConvertOptions['csvInDelimiter'] })}
               >
-                <MenuItem value="auto">Tự nhận diện</MenuItem>
-                <MenuItem value=",">Dấu phẩy ( , )</MenuItem>
-                <MenuItem value=";">Chấm phẩy ( ; )</MenuItem>
+                <MenuItem value="auto">{t('Tự nhận diện')}</MenuItem>
+                <MenuItem value=",">{t('Dấu phẩy ( , )')}</MenuItem>
+                <MenuItem value=";">{t('Chấm phẩy ( ; )')}</MenuItem>
                 <MenuItem value={'\t'}>Tab</MenuItem>
-                <MenuItem value="|">Gạch đứng ( | )</MenuItem>
+                <MenuItem value="|">{t('Gạch đứng ( | )')}</MenuItem>
               </TextField>
             )}
             {show.csvOut && (
               <TextField
                 select
                 size="small"
-                label="Dấu phân cách của CSV kết quả"
+                label={t('Dấu phân cách của CSV kết quả')}
                 value={options.csvOutDelimiter}
                 onChange={(e) => set({ csvOutDelimiter: e.target.value as ConvertOptions['csvOutDelimiter'] })}
               >
-                <MenuItem value=",">Dấu phẩy ( , )</MenuItem>
-                <MenuItem value=";">Chấm phẩy ( ; ) — Excel tiếng Việt</MenuItem>
-                <MenuItem value="|">Gạch đứng ( | )</MenuItem>
+                <MenuItem value=",">{t('Dấu phẩy ( , )')}</MenuItem>
+                <MenuItem value=";">{t('Chấm phẩy ( ; ) — Excel tiếng Việt')}</MenuItem>
+                <MenuItem value="|">{t('Gạch đứng ( | )')}</MenuItem>
               </TextField>
             )}
             {show.xmlNames && (
               <>
                 <TextField
                   size="small"
-                  label="Tên thẻ gốc XML"
+                  label={t('Tên thẻ gốc XML')}
                   value={options.xmlRoot}
                   onChange={(e) => set({ xmlRoot: e.target.value })}
                   slotProps={{ htmlInput: { spellCheck: false } }}
                 />
                 <TextField
                   size="small"
-                  label="Tên thẻ cho phần tử mảng"
+                  label={t('Tên thẻ cho phần tử mảng')}
                   value={options.xmlItem}
                   onChange={(e) => set({ xmlItem: e.target.value })}
                   slotProps={{ htmlInput: { spellCheck: false } }}
@@ -257,25 +258,25 @@ export default function DataConvertPage({
             {show.headerRow && (
               <FormControlLabel
                 control={<Switch checked={options.headerRow} onChange={(e) => set({ headerRow: e.target.checked })} />}
-                label="Dòng đầu là tiêu đề cột"
+                label={t('Dòng đầu là tiêu đề cột')}
               />
             )}
             {show.flatten && (
               <FormControlLabel
                 control={<Switch checked={options.flatten} onChange={(e) => set({ flatten: e.target.checked })} />}
-                label="Trải dữ liệu lồng nhau thành cột a.b.c"
+                label={t('Trải dữ liệu lồng nhau thành cột a.b.c')}
               />
             )}
             {show.unflatten && (
               <FormControlLabel
                 control={<Switch checked={options.unflatten} onChange={(e) => set({ unflatten: e.target.checked })} />}
-                label="Cột a.b.c thành đối tượng lồng nhau"
+                label={t('Cột a.b.c thành đối tượng lồng nhau')}
               />
             )}
             {show.detectTypes && (
               <FormControlLabel
                 control={<Switch checked={options.detectTypes} onChange={(e) => set({ detectTypes: e.target.checked })} />}
-                label="Tự nhận số và true/false"
+                label={t('Tự nhận số và true/false')}
               />
             )}
             {show.xmlAttributes && (
@@ -283,13 +284,13 @@ export default function DataConvertPage({
                 control={
                   <Switch checked={options.xmlAttributes} onChange={(e) => set({ xmlAttributes: e.target.checked })} />
                 }
-                label="Giữ thuộc tính của thẻ XML"
+                label={t('Giữ thuộc tính của thẻ XML')}
               />
             )}
             {show.stringMinify && (
               <FormControlLabel
                 control={<Switch checked={options.stringMinify} onChange={(e) => set({ stringMinify: e.target.checked })} />}
-                label="Nén JSON thành một dòng trước"
+                label={t('Nén JSON thành một dòng trước')}
               />
             )}
           </Box>
@@ -305,20 +306,20 @@ export default function DataConvertPage({
           label={fromInfo.label}
           value={input}
           onChange={setInput}
-          placeholder={`Dán ${fromInfo.label} vào đây…`}
+          placeholder={t('Dán {format} vào đây…', { format: fromInfo.label })}
           noWrap={from !== 'string'}
           minRows={14}
           maxRows={24}
           actions={
             <>
               <Button size="small" onClick={() => setInput(SAMPLES[from])}>
-                Mẫu
+                {t('Mẫu')}
               </Button>
               <Button size="small" onClick={() => fileRef.current?.click()}>
-                Mở file
+                {t('Mở file')}
               </Button>
               <Button size="small" color="inherit" disabled={!input} onClick={() => setInput('')}>
-                Xoá
+                {t('Xoá')}
               </Button>
             </>
           }
@@ -330,10 +331,10 @@ export default function DataConvertPage({
           noWrap={to !== 'string'}
           minRows={14}
           maxRows={24}
-          placeholder="Kết quả hiện ở đây"
+          placeholder={t('Kết quả hiện ở đây')}
           actions={
             <Button size="small" startIcon={<DownloadIcon />} disabled={!output} onClick={download}>
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />
@@ -359,12 +360,12 @@ export default function DataConvertPage({
       {to === 'html' && output && (
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5 }}>
-            Xem trước bảng
+            {t('Xem trước bảng')}
           </Typography>
           {/* sandbox rỗng: nội dung không chạy được script và không đụng được vào trang này */}
           <Box
             component="iframe"
-            title="Xem trước bảng HTML"
+            title={t('Xem trước bảng HTML')}
             sandbox=""
             srcDoc={tablePreviewDocument(output)}
             sx={{ width: '100%', height: 360, border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: '#fff' }}
@@ -381,29 +382,28 @@ function Hint({ from, to }: { from: FormatId; to: FormatId }) {
   if (from === 'xml' && to !== 'string') {
     text = (
       <>
-        Thuộc tính của thẻ nằm ở khoá có tiền tố <code>@_</code>; chữ bên trong thẻ có thuộc tính nằm ở{' '}
-        <code>#text</code>.{isTabular(to) && ' Bảng lấy từ danh sách phần tử lặp lại ngay dưới thẻ gốc.'}
+        {tRich(
+          'Thuộc tính của thẻ nằm ở khoá có tiền tố <code>@_</code>; chữ bên trong thẻ có thuộc tính nằm ở <code>#text</code>.',
+          { code: (c) => <code>{c}</code> },
+        )}
+        {isTabular(to) && <> {t('Bảng lấy từ danh sách phần tử lặp lại ngay dưới thẻ gốc.')}</>}
       </>
     )
   } else if (to === 'xml' && from !== 'string') {
-    text = (
-      <>
-        Khoá bắt đầu bằng <code>@_</code> thành thuộc tính. Tên không hợp lệ cho thẻ XML (có dấu cách, bắt đầu bằng số…)
-        được đổi thành dấu gạch dưới. Dữ liệu đã có đúng một khoá gốc thì dùng luôn khoá đó làm thẻ gốc.
-      </>
+    text = tRich(
+      'Khoá bắt đầu bằng <code>@_</code> thành thuộc tính. Tên không hợp lệ cho thẻ XML (có dấu cách, bắt đầu bằng số…) được đổi thành dấu gạch dưới. Dữ liệu đã có đúng một khoá gốc thì dùng luôn khoá đó làm thẻ gốc.',
+      { code: (c) => <code>{c}</code> },
     )
   } else if (isTabular(to) && isTree(from)) {
-    text = 'Mỗi phần tử của mảng thành một dòng; cột là hợp tất cả các khoá. Giá trị thiếu để trống.'
+    text = t('Mỗi phần tử của mảng thành một dòng; cột là hợp tất cả các khoá. Giá trị thiếu để trống.')
   } else if (from === 'string') {
-    text = (
-      <>
-        Dán chuỗi đã thoát ký tự, ví dụ <code>{'"{\\"a\\":1}"'}</code> — có hay không có cặp ngoặc kép bao ngoài đều được.
-      </>
-    )
+    text = tRich('Dán chuỗi đã thoát ký tự, ví dụ {example} — có hay không có cặp ngoặc kép bao ngoài đều được.', {
+      example: <code>{'"{\\"a\\":1}"'}</code>,
+    })
   } else if (to === 'string') {
-    text = 'Kết quả là một chuỗi nằm trong ngoặc kép, dán thẳng được vào mã nguồn (JSON, JavaScript, Java, C#…).'
+    text = t('Kết quả là một chuỗi nằm trong ngoặc kép, dán thẳng được vào mã nguồn (JSON, JavaScript, Java, C#…).')
   } else if (from === 'yaml') {
-    text = 'YAML có nhiều tài liệu ngăn bởi --- sẽ thành một mảng.'
+    text = t('YAML có nhiều tài liệu ngăn bởi --- sẽ thành một mảng.')
   }
   if (!text) return null
   return (

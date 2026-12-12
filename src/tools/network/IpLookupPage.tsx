@@ -4,8 +4,9 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { Code, KV, QueryForm, Section } from './common.tsx'
-import { addressKind, formatIp, ipGroups, parseIp } from './lib/cidr.ts'
+import { addressKind, formatIp, ipGroups, isPublicIp, parseIp } from './lib/cidr.ts'
 import { DOH_PROVIDERS, dohQuery, reverseName } from './lib/doh.ts'
 import { cleanHost, isDomain, stripBrackets } from './lib/host.ts'
 import { useAsync } from './lib/util.ts'
@@ -34,6 +35,8 @@ interface Result {
   domain?: string
   otherIps: string[]
   kind: string
+  /** Định tuyến được trên Internet (không phải dải nội bộ / dành riêng) */
+  isPublic: boolean
   ptr: string[]
   geo?: Geo
   geoError?: string
@@ -47,11 +50,11 @@ async function geoLookup(ip: string): Promise<Geo> {
     // Để trống ip = hỏi "IP của tôi": ipwho.is trả về IP công khai của chính kết nối này
     res = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`)
   } catch {
-    throw new Error('Không kết nối được tới ipwho.is.')
+    throw new Error(t('Không kết nối được tới ipwho.is.'))
   }
-  if (!res.ok) throw new Error(`ipwho.is trả về mã ${res.status}.`)
+  if (!res.ok) throw new Error(t('ipwho.is trả về mã {status}.', { status: res.status }))
   const geo = (await res.json()) as Geo
-  if (!geo.success) throw new Error(`ipwho.is: ${geo.message ?? 'không tra được IP này'}`)
+  if (!geo.success) throw new Error(`ipwho.is: ${geo.message ?? t('không tra được IP này')}`)
   return geo
 }
 
@@ -78,7 +81,7 @@ export default function IpLookupPage() {
       let otherIps: string[] = []
       if (!mine) {
         const host = cleanHost(input)
-        if (!host) throw new Error('Nhập một địa chỉ IP hoặc tên miền.')
+        if (!host) throw new Error(t('Nhập một địa chỉ IP hoặc tên miền.'))
         const literal = parseIp(stripBrackets(host))
         if (literal) {
           ip = formatIp(literal.value, literal.family)
@@ -88,17 +91,17 @@ export default function IpLookupPage() {
             dohQuery(CLOUDFLARE, host, 'AAAA').catch(() => null),
           ])
           const ips = [...a.answers.filter((x) => x.type === 'A'), ...(aaaa?.answers.filter((x) => x.type === 'AAAA') ?? [])].map((x) => x.data)
-          if (ips.length === 0) throw new Error(`Tên miền ${host} không có bản ghi A/AAAA nào.`)
+          if (ips.length === 0) throw new Error(t('Tên miền {host} không có bản ghi A/AAAA nào.', { host }))
           domain = host
           ip = ips[0]
           otherIps = ips.slice(1)
         } else {
-          throw new Error('Không phải IP hay tên miền hợp lệ.')
+          throw new Error(t('Không phải IP hay tên miền hợp lệ.'))
         }
-        const kind = addressKind(parseIp(ip)!)
-        if (!kind.startsWith('Công khai')) {
+        const target = parseIp(ip)!
+        if (!isPublicIp(target)) {
           // IP nội bộ/dành riêng: không có gì để tra bên ngoài, và không gửi đi đâu cả
-          return { ip, domain, otherIps, kind, ptr: [] }
+          return { ip, domain, otherIps, kind: addressKind(target), isPublic: false, ptr: [] }
         }
       }
       let geo: Geo | undefined
@@ -116,6 +119,7 @@ export default function IpLookupPage() {
         domain,
         otherIps,
         kind: parsed ? addressKind(parsed) : '—',
+        isPublic: parsed ? isPublicIp(parsed) : false,
         ptr: await ptrLookup(ip),
         geo,
         geoError,
@@ -129,26 +133,26 @@ export default function IpLookupPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="IP Lookup"
-        description="Tra vị trí ước lượng, nhà mạng (ASN/ISP) và tên miền ngược (PTR) của một địa chỉ IP hoặc tên miền."
+        title={t('IP Lookup')}
+        description={t('Tra vị trí ước lượng, nhà mạng (ASN/ISP) và tên miền ngược (PTR) của một địa chỉ IP hoặc tên miền.')}
         privacy="online"
-        note="IP cần tra được gửi từ trình duyệt tới ipwho.is (vị trí, nhà mạng) và Cloudflare DNS (bản ghi PTR, phân giải tên miền). IP nội bộ không được gửi đi."
+        note={t('IP cần tra được gửi từ trình duyệt tới ipwho.is (vị trí, nhà mạng) và Cloudflare DNS (bản ghi PTR, phân giải tên miền). IP nội bộ không được gửi đi.')}
       />
       <QueryForm
-        label="Địa chỉ IP hoặc tên miền"
+        label={t('Địa chỉ IP hoặc tên miền')}
         placeholder="8.8.8.8"
         value={input}
         onChange={setInput}
         onSubmit={() => lookup(false)}
         loading={query.loading}
-        button="Tra cứu"
+        button={t('Tra cứu')}
       >
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
           <Button variant="outlined" size="small" disabled={query.loading} onClick={() => lookup(true)}>
-            Xem IP của tôi
+            {t('Xem IP của tôi')}
           </Button>
           <Typography variant="caption" color="text.secondary">
-            Bấm nút này sẽ để ipwho.is nhìn thấy IP công khai của bạn — app không tự làm việc đó.
+            {t('Bấm nút này sẽ để ipwho.is nhìn thấy IP công khai của bạn — app không tự làm việc đó.')}
           </Typography>
         </Stack>
       </QueryForm>
@@ -157,10 +161,12 @@ export default function IpLookupPage() {
 
       {r && (
         <Section title={<Code>{r.ip}</Code>}>
-          {!r.kind.startsWith('Công khai') && (
+          {!r.isPublic && (
             <Alert severity="info" sx={{ mb: 2 }}>
-              Đây là địa chỉ thuộc dải <b>{r.kind}</b> — không định tuyến trên Internet nên không có vị trí hay nhà mạng
-              để tra.
+              {tRich('Đây là địa chỉ thuộc dải <b>{kind}</b> — không định tuyến trên Internet nên không có vị trí hay nhà mạng để tra.', {
+                b: (c) => <b>{c}</b>,
+                kind: r.kind,
+              })}
             </Alert>
           )}
           {r.geoError && (
@@ -170,28 +176,28 @@ export default function IpLookupPage() {
           )}
           <KV
             rows={[
-              ...(r.domain ? ([['Tên miền', <Code key="d">{r.domain}</Code>]] as [string, ReactNode][]) : []),
+              ...(r.domain ? ([[t('Tên miền'), <Code key="d">{r.domain}</Code>]] as [string, ReactNode][]) : []),
               ...(r.otherIps.length
-                ? ([['IP khác của tên miền', <Code key="o">{r.otherIps.join(', ')}</Code>]] as [string, ReactNode][])
+                ? ([[t('IP khác của tên miền'), <Code key="o">{r.otherIps.join(', ')}</Code>]] as [string, ReactNode][])
                 : []),
-              ['Loại địa chỉ', `${g?.type ?? (r.ip.includes(':') ? 'IPv6' : 'IPv4')} · ${r.kind}`],
-              ['Tên miền ngược (PTR)', r.ptr.length ? <Code key="p">{r.ptr.join(', ')}</Code> : '—'],
+              [t('Loại địa chỉ'), `${g?.type ?? (r.ip.includes(':') ? 'IPv6' : 'IPv4')} · ${r.kind}`],
+              [t('Tên miền ngược (PTR)'), r.ptr.length ? <Code key="p">{r.ptr.join(', ')}</Code> : '—'],
               ...(g
                 ? ([
-                    ['Vị trí (ước lượng)', `${g.flag?.emoji ?? ''} ${place || '—'}`.trim()],
-                    ['Toạ độ', g.latitude !== undefined ? `${g.latitude}, ${g.longitude}` : '—'],
-                    ['Múi giờ', [g.timezone?.id, g.timezone?.utc ? `UTC${g.timezone.utc}` : null].filter(Boolean).join(' · ') || '—'],
+                    [t('Vị trí (ước lượng)'), `${g.flag?.emoji ?? ''} ${place || '—'}`.trim()],
+                    [t('Toạ độ'), g.latitude !== undefined ? `${g.latitude}, ${g.longitude}` : '—'],
+                    [t('Múi giờ'), [g.timezone?.id, g.timezone?.utc ? `UTC${g.timezone.utc}` : null].filter(Boolean).join(' · ') || '—'],
                     ['ASN', g.connection?.asn ? `AS${g.connection.asn}` : '—'],
-                    ['Tổ chức', g.connection?.org || '—'],
-                    ['Nhà mạng (ISP)', g.connection?.isp || '—'],
-                    ['Tên miền nhà mạng', g.connection?.domain || '—'],
+                    [t('Tổ chức'), g.connection?.org || '—'],
+                    [t('Nhà mạng (ISP)'), g.connection?.isp || '—'],
+                    [t('Tên miền nhà mạng'), g.connection?.domain || '—'],
                   ] as [string, ReactNode][])
                 : []),
             ]}
           />
           {g && (
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-              Vị trí theo IP chỉ là ước lượng ở mức thành phố/nhà mạng, không phải địa chỉ thật. Dữ liệu: ipwho.is.
+              {t('Vị trí theo IP chỉ là ước lượng ở mức thành phố/nhà mạng, không phải địa chỉ thật. Dữ liệu: ipwho.is.')}
             </Typography>
           )}
         </Section>

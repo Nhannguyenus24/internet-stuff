@@ -4,6 +4,7 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import CheckIcon from '@mui/icons-material/Check'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
+import { t } from '../i18n/index.ts'
 
 interface Props {
   text: string
@@ -28,14 +29,14 @@ export default function CopyButton({ text, label, disabled, size = 'small' }: Pr
   if (label) {
     return (
       <Button size={size} startIcon={icon} disabled={disabled || !text} onClick={copy}>
-        {copied ? 'Đã chép' : label}
+        {copied ? t('Đã chép') : label}
       </Button>
     )
   }
   return (
-    <Tooltip title={copied ? 'Đã chép' : 'Chép'}>
+    <Tooltip title={copied ? t('Đã chép') : t('Chép')}>
       <span>
-        <IconButton size={size} disabled={disabled || !text} onClick={copy} aria-label="Chép vào bộ nhớ tạm">
+        <IconButton size={size} disabled={disabled || !text} onClick={copy} aria-label={t('Chép vào bộ nhớ tạm')}>
           {icon}
         </IconButton>
       </span>

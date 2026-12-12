@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography'
 import FieldHeader from '../../components/FieldHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
 import { EDITOR_LIMIT, MONO, paneSx } from './helpers.ts'
+import { t } from '../../i18n/index.ts'
 
 interface Props {
   label: string
@@ -32,14 +33,13 @@ export default function Editor({ label, value, onChange, placeholder, error, act
       {header === undefined ? <FieldHeader label={label}>{actions}</FieldHeader> : header}
       {tooBig ? (
         <Stack spacing={1.5} sx={{ ...paneSx, p: 3, alignItems: 'flex-start', justifyContent: 'center' }}>
-          <Typography sx={{ fontWeight: 700 }}>Tài liệu lớn — {formatBytes(new Blob([value]).size)}</Typography>
+          <Typography sx={{ fontWeight: 700 }}>{t('Tài liệu lớn — {size}', { size: formatBytes(new Blob([value]).size) })}</Typography>
           <Typography variant="body2" color="text.secondary">
-            Nội dung quá dài để hiện trong ô soạn thảo mà không làm chậm trình duyệt. Mọi thao tác (định dạng, chuyển đổi,
-            xem cây, chép, tải về) vẫn chạy trên toàn bộ dữ liệu.
+            {t('Nội dung quá dài để hiện trong ô soạn thảo mà không làm chậm trình duyệt. Mọi thao tác (định dạng, chuyển đổi, xem cây, chép, tải về) vẫn chạy trên toàn bộ dữ liệu.')}
           </Typography>
           {onDiscard && (
             <Button variant="outlined" color="inherit" onClick={onDiscard}>
-              Bỏ tài liệu này
+              {t('Bỏ tài liệu này')}
             </Button>
           )}
         </Stack>
@@ -52,6 +52,7 @@ export default function Editor({ label, value, onChange, placeholder, error, act
           placeholder={placeholder}
           spellCheck={false}
           wrap="off"
+          dir="ltr"
           aria-label={label}
           aria-invalid={error || undefined}
           sx={{

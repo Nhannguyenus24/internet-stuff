@@ -15,18 +15,19 @@ import type { FindRequest, FindResponse } from './findReplace.worker.ts'
 import type { FindOptions, FindResult } from './lib.ts'
 import { Section } from './ui.tsx'
 import { MONO } from '../../theme.ts'
+import { locale, t } from '../../i18n/index.ts'
 
-const nf = new Intl.NumberFormat('vi-VN')
+const nf = new Intl.NumberFormat(locale())
 /** Quá thời gian này thì coi như biểu thức bị "nổ" và dừng lại */
 const TIMEOUT_MS = 2500
 
 const OPTIONS: { key: keyof FindOptions; label: string; regexOnly?: boolean }[] = [
-  { key: 'regex', label: 'Biểu thức chính quy (regex)' },
-  { key: 'all', label: 'Thay tất cả (g)' },
-  { key: 'ignoreCase', label: 'Không phân biệt hoa/thường (i)' },
-  { key: 'wholeWord', label: 'Chỉ khớp nguyên từ' },
-  { key: 'multiline', label: '^ $ theo từng dòng (m)', regexOnly: true },
-  { key: 'dotAll', label: 'Dấu . khớp cả xuống dòng (s)', regexOnly: true },
+  { key: 'regex', label: t('Biểu thức chính quy (regex)') },
+  { key: 'all', label: t('Thay tất cả (g)') },
+  { key: 'ignoreCase', label: t('Không phân biệt hoa/thường (i)') },
+  { key: 'wholeWord', label: t('Chỉ khớp nguyên từ') },
+  { key: 'multiline', label: t('^ $ theo từng dòng (m)'), regexOnly: true },
+  { key: 'dotAll', label: t('Dấu . khớp cả xuống dòng (s)'), regexOnly: true },
 ]
 
 type State = { result: FindResult | null; busy: boolean; timedOut: boolean }
@@ -92,24 +93,24 @@ export default function FindReplacePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tìm & thay thế"
-        description="Tìm và thay thế hàng loạt trong văn bản — chữ thường hoặc biểu thức chính quy, có xem trước chỗ khớp."
+        title={t('Tìm & thay thế')}
+        description={t('Tìm và thay thế hàng loạt trong văn bản — chữ thường hoặc biểu thức chính quy, có xem trước chỗ khớp.')}
       />
       <Section>
         <Stack spacing={2}>
           <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
             <TextField
-              label="Tìm"
+              label={t('Tìm')}
               value={find}
               onChange={(e) => setFind(e.target.value)}
               error={Boolean(error)}
               slotProps={{ htmlInput: { spellCheck: false, style: { fontFamily: MONO } } }}
             />
             <TextField
-              label="Thay bằng"
+              label={t('Thay bằng')}
               value={replacement}
               onChange={(e) => setReplacement(e.target.value)}
-              helperText={o.regex ? 'Dùng $1, $2… cho nhóm bắt, $& cho cả phần khớp' : undefined}
+              helperText={o.regex ? t('Dùng $1, $2… cho nhóm bắt, $& cho cả phần khớp') : undefined}
               slotProps={{ htmlInput: { spellCheck: false, style: { fontFamily: MONO } } }}
             />
           </Box>
@@ -126,20 +127,23 @@ export default function FindReplacePage() {
           </Stack>
           {error && (
             <Alert severity="error">
-              Biểu thức chính quy không hợp lệ: {error}
+              {t('Biểu thức chính quy không hợp lệ: {error}', { error })}
             </Alert>
           )}
           {timedOut && (
             <Alert severity="error">
-              Biểu thức chạy quá lâu trên văn bản này nên đã bị dừng. Hãy đơn giản hoá biểu thức (tránh lồng các phép lặp như
-              (a+)+) hoặc chia nhỏ văn bản.
+              {t(
+                'Biểu thức chạy quá lâu trên văn bản này nên đã bị dừng. Hãy đơn giản hoá biểu thức (tránh lồng các phép lặp như (a+)+) hoặc chia nhỏ văn bản.',
+              )}
             </Alert>
           )}
           {!error && !timedOut && find !== '' && result && (
             <Alert severity={result.count > 0 ? 'success' : 'info'} role="status">
               {result.count > 0
-                ? `Tìm thấy ${nf.format(result.count)} chỗ khớp${o.all || result.count === 1 ? '' : ' — chỉ thay chỗ đầu tiên'}.`
-                : 'Không tìm thấy chỗ nào khớp.'}
+                ? o.all || result.count === 1
+                  ? t('Tìm thấy {count} chỗ khớp.', { count: nf.format(result.count) })
+                  : t('Tìm thấy {count} chỗ khớp — chỉ thay chỗ đầu tiên.', { count: nf.format(result.count) })
+                : t('Không tìm thấy chỗ nào khớp.')}
             </Alert>
           )}
         </Stack>
@@ -147,19 +151,19 @@ export default function FindReplacePage() {
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
-          label="Văn bản gốc"
+          label={t('Văn bản gốc')}
           value={text}
           onChange={setText}
-          placeholder="Dán văn bản vào đây…"
+          placeholder={t('Dán văn bản vào đây…')}
           minRows={10}
           actions={
             <Button size="small" disabled={!text} onClick={() => setText('')}>
-              Xoá
+              {t('Xoá')}
             </Button>
           }
         />
         <CodeField
-          label="Kết quả sau khi thay"
+          label={t('Kết quả sau khi thay')}
           value={output}
           minRows={10}
           actions={
@@ -169,14 +173,14 @@ export default function FindReplacePage() {
               disabled={!output}
               onClick={() => downloadText(output, 'da-thay-the.txt')}
             >
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />
       </Box>
 
       {result && !error && result.count > 0 && (
-        <Section title="Chỗ khớp trong văn bản gốc">
+        <Section title={t('Chỗ khớp trong văn bản gốc')}>
           <Box
             data-testid="match-preview"
             sx={{
@@ -194,7 +198,7 @@ export default function FindReplacePage() {
           </Box>
           {result.truncated && (
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-              Văn bản dài nên chỉ tô sáng phần đầu — kết quả thay thế vẫn áp dụng cho toàn bộ.
+              {t('Văn bản dài nên chỉ tô sáng phần đầu — kết quả thay thế vẫn áp dụng cho toàn bộ.')}
             </Typography>
           )}
         </Section>

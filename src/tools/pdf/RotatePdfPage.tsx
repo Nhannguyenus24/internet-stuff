@@ -13,6 +13,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { baseName, errorMessage, openPdf, pdfBlob, type LoadedPdf } from './lib.ts'
 import { PageGrid, ResultCard, SinglePdfInput, type OutputFile } from './parts.tsx'
 import { useThumbnails } from './thumbs.ts'
+import { t } from '../../i18n/index.ts'
 
 export default function RotatePdfPage() {
   const [pdf, setPdf] = useState<LoadedPdf | null>(null)
@@ -55,7 +56,7 @@ export default function RotatePdfPage() {
       setOutput({
         name: `${baseName(pdf.file.name)}-xoay.pdf`,
         blob: pdfBlob(await doc.save()),
-        detail: `đã xoay ${changed} trang`,
+        detail: t('đã xoay {count} trang', { count: changed }),
       })
     } catch (e) {
       setError(errorMessage(e))
@@ -64,13 +65,16 @@ export default function RotatePdfPage() {
     }
   }
 
-  const scope = selected.length > 0 ? `${selected.length} trang đã chọn` : 'tất cả trang'
+  const scope =
+    selected.length > 0
+      ? t('Áp dụng cho {count} trang đã chọn.', { count: selected.length })
+      : t('Áp dụng cho tất cả trang.')
 
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Xoay PDF"
-        description="Xoay tất cả hoặc chỉ những trang bạn chọn theo bội số 90°. Nội dung không bị nén lại."
+        title={t('Xoay PDF')}
+        description={t('Xoay tất cả hoặc chỉ những trang bạn chọn theo bội số 90°. Nội dung không bị nén lại.')}
       />
       <SinglePdfInput
         pdf={pdf}
@@ -93,7 +97,7 @@ export default function RotatePdfPage() {
                 disabled={busy}
                 onClick={() => rotate(-90)}
               >
-                Trái 90°
+                {t('Trái 90°')}
               </Button>
               <Button
                 variant="outlined"
@@ -101,13 +105,13 @@ export default function RotatePdfPage() {
                 disabled={busy}
                 onClick={() => rotate(90)}
               >
-                Phải 90°
+                {t('Phải 90°')}
               </Button>
               <Button variant="outlined" startIcon={<SyncIcon />} disabled={busy} onClick={() => rotate(180)}>
                 180°
               </Button>
               <Typography variant="body2" color="text.secondary">
-                Áp dụng cho {scope}.
+                {scope}
               </Typography>
             </Stack>
             <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
@@ -116,10 +120,10 @@ export default function RotatePdfPage() {
                 disabled={busy}
                 onClick={() => setSelected(Array.from({ length: pdf.pageCount }, (_, i) => i))}
               >
-                Chọn tất cả
+                {t('Chọn tất cả')}
               </Button>
               <Button size="small" disabled={busy || selected.length === 0} onClick={() => setSelected([])}>
-                Bỏ chọn
+                {t('Bỏ chọn')}
               </Button>
               <Button
                 size="small"
@@ -130,7 +134,7 @@ export default function RotatePdfPage() {
                   reset()
                 }}
               >
-                Đặt lại góc xoay
+                {t('Đặt lại góc xoay')}
               </Button>
             </Stack>
             <PageGrid
@@ -148,16 +152,16 @@ export default function RotatePdfPage() {
       )}
 
       {busy && <LinearProgress />}
-      {error && <Alert severity="error">Không xoay được. {error}</Alert>}
+      {error && <Alert severity="error">{t('Không xoay được. {error}', { error })}</Alert>}
 
       {pdf && (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <Button variant="contained" size="large" disabled={busy || changed === 0} onClick={save}>
-            Lưu PDF đã xoay
+            {t('Lưu PDF đã xoay')}
           </Button>
           {changed === 0 && (
             <Typography variant="body2" color="text.secondary">
-              Bấm một nút xoay ở trên trước.
+              {t('Bấm một nút xoay ở trên trước.')}
             </Typography>
           )}
         </Stack>

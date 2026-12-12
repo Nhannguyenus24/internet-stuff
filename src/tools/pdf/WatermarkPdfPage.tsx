@@ -35,14 +35,15 @@ import {
   type Position,
   type WatermarkOptions,
 } from './watermark.ts'
+import { t } from '../../i18n/index.ts'
 
 const POSITIONS: { id: Position; label: string }[] = [
-  { id: 'center', label: 'Giữa trang' },
-  { id: 'tile', label: 'Lặp kín trang' },
-  { id: 'tl', label: 'Góc trên trái' },
-  { id: 'tr', label: 'Góc trên phải' },
-  { id: 'bl', label: 'Góc dưới trái' },
-  { id: 'br', label: 'Góc dưới phải' },
+  { id: 'center', label: t('Giữa trang') },
+  { id: 'tile', label: t('Lặp kín trang') },
+  { id: 'tl', label: t('Góc trên trái') },
+  { id: 'tr', label: t('Góc trên phải') },
+  { id: 'bl', label: t('Góc dưới trái') },
+  { id: 'br', label: t('Góc dưới phải') },
 ]
 
 function LabeledSlider({
@@ -74,7 +75,7 @@ function LabeledSlider({
 export default function WatermarkPdfPage() {
   const [pdf, setPdf] = useState<LoadedPdf | null>(null)
   const [kind, setKind] = useState<'text' | 'image'>('text')
-  const [text, setText] = useState('BẢN NHÁP')
+  const [text, setText] = useState(() => t('BẢN NHÁP'))
   const [fontSize, setFontSize] = useState(64)
   const [color, setColor] = useState('#d32f2f')
   const [bold, setBold] = useState(true)
@@ -107,7 +108,7 @@ export default function WatermarkPdfPage() {
     }
     return image ? { mark: { kind, bytes: image.bytes, mime: image.mime, scale }, ...common } : null
   }, [kind, text, fontSize, color, bold, image, scale, opacity, rotation, position])
-  const missing = kind === 'text' ? 'Nhập nội dung watermark.' : 'Chọn ảnh làm watermark.'
+  const missing = kind === 'text' ? t('Nhập nội dung watermark.') : t('Chọn ảnh làm watermark.')
 
   // Trang dùng để xem trước: trang đầu tiên trong phạm vi áp dụng
   const previewPage = rangeError ? 0 : (pageIndices[0] ?? 0)
@@ -192,7 +193,7 @@ export default function WatermarkPdfPage() {
       setOutput({
         name: `${baseName(pdf.file.name)}-watermark.pdf`,
         blob: pdfBlob(await doc.save()),
-        detail: `đã chèn vào ${pageIndices.length} trang`,
+        detail: t('đã chèn vào {count} trang', { count: pageIndices.length }),
       })
     } catch (e) {
       setError(errorMessage(e))
@@ -204,8 +205,8 @@ export default function WatermarkPdfPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Chèn watermark vào PDF"
-        description="Đóng dấu chữ hoặc logo lên các trang PDF — chữ tiếng Việt có dấu hiển thị đầy đủ."
+        title={t('Chèn watermark vào PDF')}
+        description={t('Đóng dấu chữ hoặc logo lên các trang PDF — chữ tiếng Việt có dấu hiển thị đầy đủ.')}
       />
       <SinglePdfInput
         pdf={pdf}
@@ -236,24 +237,24 @@ export default function WatermarkPdfPage() {
                   setRotation(k === 'text' ? 45 : 0)
                 }}
               >
-                <ToggleButton value="text">Chữ</ToggleButton>
-                <ToggleButton value="image">Ảnh / logo</ToggleButton>
+                <ToggleButton value="text">{t('Chữ')}</ToggleButton>
+                <ToggleButton value="image">{t('Ảnh / logo')}</ToggleButton>
               </ToggleButtonGroup>
 
               {kind === 'text' ? (
                 <>
                   <TextField
-                    label="Nội dung"
+                    label={t('Nội dung@@text')}
                     multiline
                     maxRows={4}
                     value={text}
                     disabled={busy}
                     onChange={(e) => tweak(setText)(e.target.value)}
-                    slotProps={{ htmlInput: { 'aria-label': 'Nội dung watermark' } }}
+                    slotProps={{ htmlInput: { 'aria-label': t('Nội dung watermark') } }}
                   />
                   <LabeledSlider
                     id="wm-size"
-                    label={`Cỡ chữ: ${fontSize} pt`}
+                    label={t('Cỡ chữ: {size} pt', { size: fontSize })}
                     value={fontSize}
                     min={8}
                     max={200}
@@ -267,15 +268,15 @@ export default function WatermarkPdfPage() {
                       value={color}
                       disabled={busy}
                       onChange={(e) => tweak(setColor)(e.target.value)}
-                      aria-label="Màu chữ"
+                      aria-label={t('Màu chữ')}
                       sx={{ width: 40, height: 32, p: 0, border: 0, bgcolor: 'transparent', cursor: 'pointer' }}
                     />
-                    <Typography variant="body2">Màu chữ</Typography>
+                    <Typography variant="body2">{t('Màu chữ')}</Typography>
                     <FormControlLabel
                       control={
                         <Switch checked={bold} disabled={busy} onChange={(e) => tweak(setBold)(e.target.checked)} />
                       }
-                      label="Chữ đậm"
+                      label={t('Chữ đậm')}
                     />
                   </Stack>
                 </>
@@ -283,10 +284,10 @@ export default function WatermarkPdfPage() {
                 <>
                   <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
                     <Button variant="outlined" disabled={busy} onClick={() => imageInput.current?.click()}>
-                      {image ? 'Đổi ảnh' : 'Chọn ảnh'}
+                      {image ? t('Đổi ảnh') : t('Chọn ảnh')}
                     </Button>
                     <Typography variant="body2" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
-                      {image?.name ?? 'PNG nền trong suốt cho kết quả đẹp nhất'}
+                      {image?.name ?? t('PNG nền trong suốt cho kết quả đẹp nhất')}
                     </Typography>
                     <input
                       ref={imageInput}
@@ -303,7 +304,7 @@ export default function WatermarkPdfPage() {
                   {imageError && <Alert severity="error">{imageError}</Alert>}
                   <LabeledSlider
                     id="wm-scale"
-                    label={`Chiều rộng: ${scale}% trang`}
+                    label={t('Chiều rộng: {scale}% trang', { scale })}
                     value={scale}
                     min={5}
                     max={100}
@@ -315,7 +316,7 @@ export default function WatermarkPdfPage() {
 
               <LabeledSlider
                 id="wm-opacity"
-                label={`Độ đậm: ${opacity}%`}
+                label={t('Độ đậm: {opacity}%', { opacity })}
                 value={opacity}
                 min={5}
                 max={100}
@@ -324,7 +325,7 @@ export default function WatermarkPdfPage() {
               />
               <LabeledSlider
                 id="wm-rotation"
-                label={`Góc xoay: ${rotation}°`}
+                label={t('Góc xoay: {rotation}°', { rotation })}
                 value={rotation}
                 min={-90}
                 max={90}
@@ -333,10 +334,10 @@ export default function WatermarkPdfPage() {
                 onChange={tweak(setRotation)}
               />
               <FormControl size="small">
-                <InputLabel id="wm-position-label">Vị trí</InputLabel>
+                <InputLabel id="wm-position-label">{t('Vị trí@@position')}</InputLabel>
                 <Select
                   labelId="wm-position-label"
-                  label="Vị trí"
+                  label={t('Vị trí@@position')}
                   value={position}
                   disabled={busy}
                   onChange={(e) => tweak(setPosition)(e.target.value as Position)}
@@ -349,29 +350,29 @@ export default function WatermarkPdfPage() {
                 </Select>
               </FormControl>
               <TextField
-                label="Áp dụng cho trang"
-                placeholder="Để trống = tất cả trang"
+                label={t('Áp dụng cho trang')}
+                placeholder={t('Để trống = tất cả trang')}
                 value={rangeText}
                 disabled={busy}
                 error={Boolean(rangeError)}
-                helperText={rangeError ?? `vd: 1-3, 5 — tài liệu có ${pdf.pageCount} trang`}
+                helperText={rangeError ?? t('vd: 1-3, 5 — tài liệu có {count} trang', { count: pdf.pageCount })}
                 onChange={(e) => tweak(setRangeText)(e.target.value)}
-                slotProps={{ htmlInput: { 'aria-label': 'Áp dụng cho trang' } }}
+                slotProps={{ htmlInput: { 'aria-label': t('Áp dụng cho trang') } }}
               />
             </Stack>
           </Paper>
 
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, mb: 1 }}>
-              Xem trước{preview ? ` — trang ${preview.page + 1}` : ''}
+              {preview ? t('Xem trước — trang {n}', { n: preview.page + 1 }) : t('Xem trước')}
             </Typography>
             {previewError ? (
-              <Alert severity="warning">Không dựng được bản xem trước. {previewError}</Alert>
+              <Alert severity="warning">{t('Không dựng được bản xem trước. {error}', { error: previewError })}</Alert>
             ) : preview ? (
               <Box
                 component="img"
                 src={preview.url}
-                alt={`Xem trước trang ${preview.page + 1} có watermark`}
+                alt={t('Xem trước trang {n} có watermark', { n: preview.page + 1 })}
                 data-testid="wm-preview"
                 sx={{
                   display: 'block',
@@ -390,7 +391,7 @@ export default function WatermarkPdfPage() {
       )}
 
       {busy && <LinearProgress />}
-      {error && <Alert severity="error">Không chèn được watermark. {error}</Alert>}
+      {error && <Alert severity="error">{t('Không chèn được watermark. {error}', { error })}</Alert>}
 
       {pdf && (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
@@ -400,7 +401,7 @@ export default function WatermarkPdfPage() {
             disabled={busy || !options || Boolean(rangeError) || pageIndices.length === 0}
             onClick={apply}
           >
-            Chèn watermark
+            {t('Chèn watermark')}
           </Button>
           {!options && (
             <Typography variant="body2" color="text.secondary">

@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib'
+import { t } from '../../i18n/index.ts'
 
 export interface LoadedPdf {
   file: File
@@ -11,9 +12,9 @@ export const isPdfFile = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.
 function friendly(e: unknown): Error {
   const msg = e instanceof Error ? e.message : String(e)
   if (/encrypt/i.test(msg)) {
-    return new Error('File PDF có mật khẩu bảo vệ — hãy gỡ mật khẩu trước rồi thử lại.')
+    return new Error(t('File PDF có mật khẩu bảo vệ — hãy gỡ mật khẩu trước rồi thử lại.'))
   }
-  return new Error('File bị hỏng hoặc không phải PDF hợp lệ.')
+  return new Error(t('File bị hỏng hoặc không phải PDF hợp lệ.'))
 }
 
 /** Mở PDF bằng pdf-lib, báo lỗi dễ hiểu nếu file có mật khẩu hoặc hỏng. */
@@ -28,11 +29,11 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocument> {
 }
 
 export async function readPdf(file: File): Promise<LoadedPdf> {
-  if (!isPdfFile(file)) throw new Error('Đây không phải file PDF.')
+  if (!isPdfFile(file)) throw new Error(t('Đây không phải file PDF.'))
   const bytes = new Uint8Array(await file.arrayBuffer())
   const doc = await openPdf(bytes)
   const pageCount = doc.getPageCount()
-  if (pageCount === 0) throw new Error('PDF không có trang nào.')
+  if (pageCount === 0) throw new Error(t('PDF không có trang nào.'))
   return { file, bytes, pageCount }
 }
 
@@ -55,18 +56,18 @@ export interface ParsedRanges {
 export function parseRanges(text: string, pageCount: number): ParsedRanges {
   const groups: number[][] = []
   const parts = text.split(/[,;\n]+/).map((p) => p.trim()).filter(Boolean)
-  if (parts.length === 0) return { groups, error: 'Chưa nhập trang nào.' }
+  if (parts.length === 0) return { groups, error: t('Chưa nhập trang nào.') }
   for (const part of parts) {
     const m = /^(\d*)\s*(?:([-–—])\s*(\d*))?$/.exec(part)
     if (!m || (m[1] === '' && (m[3] ?? '') === '')) {
-      return { groups: [], error: `Không hiểu “${part}”. Viết dạng 1-3, 5, 8-10.` }
+      return { groups: [], error: t('Không hiểu “{part}”. Viết dạng 1-3, 5, 8-10.', { part }) }
     }
     const isRange = m[2] !== undefined
     const from = m[1] === '' ? 1 : Number(m[1])
     const to = !isRange ? from : m[3] === '' ? pageCount : Number(m[3])
     for (const n of [from, to]) {
       if (n < 1 || n > pageCount) {
-        return { groups: [], error: `Trang ${n} nằm ngoài tài liệu (có ${pageCount} trang).` }
+        return { groups: [], error: t('Trang {n} nằm ngoài tài liệu (có {pageCount} trang).', { n, pageCount }) }
       }
     }
     const group: number[] = []

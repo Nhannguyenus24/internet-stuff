@@ -7,6 +7,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { Code, KV, QueryForm, Section, ServerGate } from './common.tsx'
 import { netApi, useNetServer } from './lib/api.ts'
 import { cleanHost, stripBrackets } from './lib/host.ts'
@@ -45,18 +46,18 @@ interface SslResult {
 const PORTS = [443, 8443, 465, 993, 995, 853]
 
 const CHAIN_ERRORS: Record<string, string> = {
-  CERT_HAS_EXPIRED: 'chứng chỉ đã hết hạn',
-  CERT_NOT_YET_VALID: 'chứng chỉ chưa đến ngày có hiệu lực',
-  DEPTH_ZERO_SELF_SIGNED_CERT: 'chứng chỉ tự ký',
-  SELF_SIGNED_CERT_IN_CHAIN: 'chuỗi có chứng chỉ tự ký không được tin cậy',
-  UNABLE_TO_VERIFY_LEAF_SIGNATURE: 'thiếu chứng chỉ trung gian',
-  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: 'không tìm thấy CA phát hành (thiếu chứng chỉ trung gian?)',
-  CERT_REVOKED: 'chứng chỉ đã bị thu hồi',
+  CERT_HAS_EXPIRED: t('chứng chỉ đã hết hạn'),
+  CERT_NOT_YET_VALID: t('chứng chỉ chưa đến ngày có hiệu lực'),
+  DEPTH_ZERO_SELF_SIGNED_CERT: t('chứng chỉ tự ký'),
+  SELF_SIGNED_CERT_IN_CHAIN: t('chuỗi có chứng chỉ tự ký không được tin cậy'),
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: t('thiếu chứng chỉ trung gian'),
+  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: t('không tìm thấy CA phát hành (thiếu chứng chỉ trung gian?)'),
+  CERT_REVOKED: t('chứng chỉ đã bị thu hồi'),
 }
 
 const name = (dn: Record<string, string | string[]>) => {
   const pick = (k: string) => (Array.isArray(dn[k]) ? (dn[k] as string[]).join(', ') : (dn[k] as string | undefined))
-  return [pick('CN'), pick('O')].filter(Boolean).join(' — ') || '(không tên)'
+  return [pick('CN'), pick('O')].filter(Boolean).join(' — ') || t('(không tên)')
 }
 
 export default function SslCheckerPage() {
@@ -68,7 +69,7 @@ export default function SslCheckerPage() {
   const submit = () =>
     query.run(async () => {
       const host = cleanHost(input)
-      if (!host) throw new Error('Nhập một tên miền, ví dụ example.com.')
+      if (!host) throw new Error(t('Nhập một tên miền, ví dụ example.com.'))
       const r = await netApi<Omit<SslResult, 'checkedAt'>>('ssl', { host: stripBrackets(host), port: String(port) })
       return { ...r, checkedAt: Date.now() }
     })
@@ -83,14 +84,14 @@ export default function SslCheckerPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="SSL Checker"
-        description="Kiểm tra chứng chỉ SSL/TLS của một máy chủ: ngày hết hạn, tên miền được bảo vệ, chuỗi chứng chỉ, giao thức."
+        title={t('SSL Checker')}
+        description={t('Kiểm tra chứng chỉ SSL/TLS của một máy chủ: ngày hết hạn, tên miền được bảo vệ, chuỗi chứng chỉ, giao thức.')}
         privacy="online"
-        note="Máy của bạn (qua API đi kèm dev server) kết nối TLS thẳng tới máy chủ cần kiểm tra — không qua dịch vụ thứ ba."
+        note={t('Máy của bạn (qua API đi kèm dev server) kết nối TLS thẳng tới máy chủ cần kiểm tra — không qua dịch vụ thứ ba.')}
       />
       <ServerGate server={server}>
         <QueryForm
-          label="Tên miền"
+          label={t('Tên miền')}
           placeholder="example.com"
           value={input}
           onChange={setInput}
@@ -100,7 +101,7 @@ export default function SslCheckerPage() {
           <TextField
             select
             size="small"
-            label="Cổng"
+            label={t('Cổng')}
             value={port}
             onChange={(e) => setPort(Number(e.target.value))}
             sx={{ width: 140 }}
@@ -121,38 +122,55 @@ export default function SslCheckerPage() {
           <Alert severity={severity}>
             {!r.chainValid && (
               <div>
-                <b>Chứng chỉ không được tin cậy:</b> {CHAIN_ERRORS[r.chainError ?? ''] ?? r.chainError}
-                {r.chainError && CHAIN_ERRORS[r.chainError] ? ` (${r.chainError})` : ''}.
+                {tRich('<b>Chứng chỉ không được tin cậy:</b> {reason}.', {
+                  b: (c) => <b>{c}</b>,
+                  reason:
+                    r.chainError && CHAIN_ERRORS[r.chainError]
+                      ? `${CHAIN_ERRORS[r.chainError]} (${r.chainError})`
+                      : (r.chainError ?? ''),
+                })}
               </div>
             )}
             {!r.nameMatch && (
               <div>
-                <b>Sai tên miền:</b> chứng chỉ không cấp cho <Code>{r.host}</Code>.
+                {tRich('<b>Sai tên miền:</b> chứng chỉ không cấp cho <code>{host}</code>.', {
+                  b: (c) => <b>{c}</b>,
+                  code: (c) => <Code>{c}</Code>,
+                  host: r.host,
+                })}
               </div>
             )}
-            {notYet && <div>Chứng chỉ chưa đến ngày có hiệu lực.</div>}
+            {notYet && <div>{t('Chứng chỉ chưa đến ngày có hiệu lực.')}</div>}
             {days < 0 ? (
               <div>
-                <b>Đã hết hạn {Math.abs(days)} ngày trước</b> ({formatDate(leaf.validTo)}).
+                {tRich('<b>Đã hết hạn {days} ngày trước</b> ({date}).', {
+                  b: (c) => <b>{c}</b>,
+                  days: Math.abs(days),
+                  date: formatDate(leaf.validTo),
+                })}
               </div>
             ) : (
               <div>
-                {ok && <b>Chứng chỉ hợp lệ. </b>}
-                Còn <b>{days} ngày</b> — hết hạn {formatDate(leaf.validTo)}.
-                {ok && days < 30 ? ' Nên gia hạn sớm.' : ''}
+                {ok && <b>{t('Chứng chỉ hợp lệ.')} </b>}
+                {tRich('Còn <b>{days} ngày</b> — hết hạn {date}.', {
+                  b: (c) => <b>{c}</b>,
+                  days,
+                  date: formatDate(leaf.validTo),
+                })}
+                {ok && days < 30 ? ` ${t('Nên gia hạn sớm.')}` : ''}
               </div>
             )}
           </Alert>
 
-          <Section title="Chứng chỉ">
+          <Section title={t('Chứng chỉ')}>
             <KV
               rows={[
-                ['Cấp cho', name(leaf.subject)],
-                ['Cấp bởi', name(leaf.issuer)],
-                ['Có hiệu lực từ', formatDate(leaf.validFrom)],
-                ['Hết hạn', formatDate(leaf.validTo)],
+                [t('Cấp cho'), name(leaf.subject)],
+                [t('Cấp bởi'), name(leaf.issuer)],
+                [t('Có hiệu lực từ'), formatDate(leaf.validFrom)],
+                [t('Hết hạn'), formatDate(leaf.validTo)],
                 [
-                  `Tên miền được bảo vệ (${leaf.altNames.length})`,
+                  t('Tên miền được bảo vệ ({count})', { count: leaf.altNames.length }),
                   <Stack key="san" direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
                     {leaf.altNames.slice(0, 60).map((n) => (
                       <Chip key={n} size="small" variant="outlined" label={n} />
@@ -160,26 +178,26 @@ export default function SslCheckerPage() {
                     {leaf.altNames.length > 60 && <Chip size="small" label={`+${leaf.altNames.length - 60}`} />}
                   </Stack>,
                 ],
-                ['Khoá', [leaf.keyType, leaf.keyBits ? `${leaf.keyBits} bit` : null].filter(Boolean).join(', ') || '—'],
-                ['Số sê-ri', <Code key="sn">{leaf.serialNumber}</Code>],
-                ['Vân tay SHA-256', <Code key="fp">{leaf.fingerprint256}</Code>],
+                [t('Khoá'), [leaf.keyType, leaf.keyBits ? `${leaf.keyBits} bit` : null].filter(Boolean).join(', ') || '—'],
+                [t('Số sê-ri'), <Code key="sn">{leaf.serialNumber}</Code>],
+                [t('Vân tay SHA-256'), <Code key="fp">{leaf.fingerprint256}</Code>],
               ]}
             />
           </Section>
 
-          <Section title="Kết nối">
+          <Section title={t('Kết nối')}>
             <KV
               rows={[
-                ['Máy chủ', <Code key="h">{r.host}:{r.port} ({r.ip})</Code>],
-                ['Giao thức', r.protocol ?? '—'],
-                ['Bộ mã hoá', <Code key="c">{r.cipher ?? '—'}</Code>],
+                [t('Máy chủ'), <Code key="h">{r.host}:{r.port} ({r.ip})</Code>],
+                [t('Giao thức'), r.protocol ?? '—'],
+                [t('Bộ mã hoá'), <Code key="c">{r.cipher ?? '—'}</Code>],
                 ['ALPN', r.alpn ?? '—'],
-                ['Thời gian bắt tay', `${r.ms} ms`],
+                [t('Thời gian bắt tay'), `${r.ms} ms`],
               ]}
             />
           </Section>
 
-          <Section title={`Chuỗi chứng chỉ (${r.chain.length})`}>
+          <Section title={t('Chuỗi chứng chỉ ({count})', { count: r.chain.length })}>
             <Stack spacing={1.5}>
               {r.chain.map((c, i) => (
                 <Box key={c.fingerprint256} sx={{ pl: 2, borderLeft: 3, borderColor: i === 0 ? 'primary.main' : 'divider' }}>
@@ -188,12 +206,12 @@ export default function SslCheckerPage() {
                     <Chip
                       size="small"
                       variant="outlined"
-                      label={i === 0 ? 'Máy chủ' : name(c.subject) === name(c.issuer) ? 'CA gốc' : 'CA trung gian'}
+                      label={i === 0 ? t('Máy chủ') : name(c.subject) === name(c.issuer) ? t('CA gốc') : t('CA trung gian')}
                       sx={{ ml: 0.5 }}
                     />
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                    Cấp bởi {name(c.issuer)} · hết hạn {formatDate(c.validTo)}
+                    {t('Cấp bởi {issuer} · hết hạn {date}', { issuer: name(c.issuer), date: formatDate(c.validTo) })}
                   </Typography>
                 </Box>
               ))}

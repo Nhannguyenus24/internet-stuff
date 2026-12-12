@@ -21,6 +21,7 @@ import CopyButton from '../../components/CopyButton.tsx'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadBlob } from '../../lib/download.ts'
+import { t } from '../../i18n/index.ts'
 import { DELIMITERS, detectDelimiter, parseCsv, toCsv } from './csv.ts'
 import { readXlsx, rowsToXlsx, type Sheet } from './xlsx.ts'
 
@@ -37,7 +38,7 @@ function PreviewTable({ rows, header }: { rows: string[][]; header: boolean }) {
   return (
     <Box>
       <Box sx={{ overflowX: 'auto', border: 1, borderColor: 'divider', borderRadius: 2 }}>
-        <Table size="small" aria-label="Xem trước dữ liệu">
+        <Table size="small" aria-label={t('Xem trước dữ liệu')}>
           <TableBody>
             {shown.map((row, r) => (
               <TableRow key={r}>
@@ -61,8 +62,9 @@ function PreviewTable({ rows, header }: { rows: string[][]; header: boolean }) {
         </Table>
       </Box>
       <Typography variant="caption" color="text.secondary">
-        {rows.length} dòng × {totalColumns} cột
-        {(rows.length > PREVIEW_ROWS || totalColumns > PREVIEW_COLS) && ' — chỉ xem trước phần đầu'}
+        {rows.length > PREVIEW_ROWS || totalColumns > PREVIEW_COLS
+          ? t('{rows} dòng × {columns} cột — chỉ xem trước phần đầu', { rows: rows.length, columns: totalColumns })
+          : t('{rows} dòng × {columns} cột', { rows: rows.length, columns: totalColumns })}
       </Typography>
     </Box>
   )
@@ -81,14 +83,14 @@ function DelimiterSelect({
     <TextField
       select
       size="small"
-      label="Dấu phân cách"
+      label={t('Dấu phân cách')}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       sx={{ minWidth: 200 }}
     >
       {auto !== undefined && (
         <MenuItem value="auto">
-          Tự nhận ({DELIMITERS.find((d) => d.id === auto)?.label ?? auto})
+          {t('Tự nhận ({delimiter})', { delimiter: DELIMITERS.find((d) => d.id === auto)?.label ?? auto })}
         </MenuItem>
       )}
       {DELIMITERS.map((d) => (
@@ -127,7 +129,7 @@ function CsvToXlsx() {
     try {
       downloadBlob(await rowsToXlsx(rows, { headerRow, detectNumbers }), `${name}.xlsx`)
     } catch (e) {
-      setError(`Không tạo được file XLSX. ${e instanceof Error ? e.message : ''}`)
+      setError(t('Không tạo được file XLSX. {message}', { message: e instanceof Error ? e.message : '' }))
     } finally {
       setBusy(false)
     }
@@ -138,12 +140,12 @@ function CsvToXlsx() {
       <FileDropzone
         accept=".csv,.tsv,.txt,text/csv,text/plain"
         multiple={false}
-        title="Kéo thả file CSV vào đây"
-        subtitle="hoặc bấm để chọn — cũng có thể dán nội dung vào ô bên dưới"
+        title={t('Kéo thả file CSV vào đây')}
+        subtitle={t('hoặc bấm để chọn — cũng có thể dán nội dung vào ô bên dưới')}
         onFiles={load}
       />
       <CodeField
-        label="Nội dung CSV"
+        label={t('Nội dung CSV')}
         value={text}
         onChange={setText}
         noWrap
@@ -157,7 +159,7 @@ function CsvToXlsx() {
               setText('Họ tên,Tuổi,Thành phố,Ghi chú\nNguyễn Văn A,30,Hà Nội,"Thích phở, bún chả"\nTrần Thị B,25,Đà Nẵng,"Nói: ""xin chào"""\nLê C,41,TP. Hồ Chí Minh,Mã 00123\n')
             }
           >
-            Mẫu
+            {t('Mẫu')}
           </Button>
         }
       />
@@ -166,11 +168,11 @@ function CsvToXlsx() {
           <DelimiterSelect value={delimiter} onChange={setDelimiter} auto={detected} />
           <FormControlLabel
             control={<Switch checked={headerRow} onChange={(e) => setHeaderRow(e.target.checked)} />}
-            label="Dòng đầu là tiêu đề (in đậm, cố định)"
+            label={t('Dòng đầu là tiêu đề (in đậm, cố định)')}
           />
           <FormControlLabel
             control={<Switch checked={detectNumbers} onChange={(e) => setDetectNumbers(e.target.checked)} />}
-            label="Tự nhận ô số"
+            label={t('Tự nhận ô số')}
           />
         </Stack>
       </Paper>
@@ -184,7 +186,7 @@ function CsvToXlsx() {
           disabled={rows.length === 0 || busy}
           onClick={save}
         >
-          {busy ? 'Đang tạo…' : 'Tải file XLSX'}
+          {busy ? t('Đang tạo…') : t('Tải file XLSX')}
         </Button>
       </Box>
     </Stack>
@@ -215,7 +217,7 @@ function XlsxToCsv() {
       setName(baseName(file.name))
     } catch {
       setError(
-        'Không đọc được file này. Chỉ hỗ trợ .xlsx — không đọc được .xls đời cũ hoặc file có mật khẩu.',
+        t('Không đọc được file này. Chỉ hỗ trợ .xlsx — không đọc được .xls đời cũ hoặc file có mật khẩu.'),
       )
     } finally {
       setBusy(false)
@@ -235,11 +237,11 @@ function XlsxToCsv() {
       <FileDropzone
         accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         multiple={false}
-        title="Kéo thả file XLSX vào đây"
-        subtitle="hoặc bấm để chọn một file Excel (.xlsx)"
+        title={t('Kéo thả file XLSX vào đây')}
+        subtitle={t('hoặc bấm để chọn một file Excel (.xlsx)')}
         onFiles={load}
       />
-      {busy && <Typography color="text.secondary">Đang đọc file…</Typography>}
+      {busy && <Typography color="text.secondary">{t('Đang đọc file…')}</Typography>}
       {error && <Alert severity="error">{error}</Alert>}
       {sheet && (
         <>
@@ -248,27 +250,27 @@ function XlsxToCsv() {
               <TextField
                 select
                 size="small"
-                label="Trang tính"
+                label={t('Trang tính')}
                 value={index}
                 onChange={(e) => setIndex(Number(e.target.value))}
                 sx={{ minWidth: 200 }}
               >
                 {sheets.map((s, i) => (
                   <MenuItem key={i} value={i}>
-                    {s.name} ({s.rows.length} dòng)
+                    {t('{name} ({count} dòng)', { name: s.name, count: s.rows.length })}
                   </MenuItem>
                 ))}
               </TextField>
               <DelimiterSelect value={delimiter} onChange={setDelimiter} />
               <FormControlLabel
                 control={<Switch checked={bom} onChange={(e) => setBom(e.target.checked)} />}
-                label="Thêm BOM UTF-8 (để Excel hiện đúng tiếng Việt)"
+                label={t('Thêm BOM UTF-8 (để Excel hiện đúng tiếng Việt)')}
               />
             </Stack>
           </Paper>
           <PreviewTable rows={sheet.rows} header={false} />
           <CodeField
-            label={csv.length > PREVIEW_CHARS ? 'CSV (xem trước phần đầu)' : 'CSV'}
+            label={csv.length > PREVIEW_CHARS ? t('CSV (xem trước phần đầu)') : 'CSV'}
             value={csv.length > PREVIEW_CHARS ? csv.slice(0, PREVIEW_CHARS) + '…' : csv}
             noWrap
             minRows={5}
@@ -276,9 +278,9 @@ function XlsxToCsv() {
           />
           <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
             <Button variant="contained" size="large" startIcon={<DownloadIcon />} onClick={save}>
-              Tải file CSV
+              {t('Tải file CSV')}
             </Button>
-            <CopyButton text={csv} label="Chép toàn bộ" size="medium" />
+            <CopyButton text={csv} label={t('Chép toàn bộ')} size="medium" />
           </Stack>
         </>
       )}
@@ -291,8 +293,8 @@ export default function CsvXlsxPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="CSV ↔ XLSX"
-        description="Đổi file CSV thành bảng tính Excel (.xlsx) và xuất trang tính Excel ra CSV."
+        title={t('CSV ↔ XLSX')}
+        description={t('Đổi file CSV thành bảng tính Excel (.xlsx) và xuất trang tính Excel ra CSV.')}
       />
       <ToggleButtonGroup
         exclusive
@@ -301,7 +303,7 @@ export default function CsvXlsxPage() {
         color="primary"
         value={direction}
         onChange={(_, v: 'csv' | 'xlsx' | null) => v && setDirection(v)}
-        aria-label="Chiều chuyển đổi"
+        aria-label={t('Chiều chuyển đổi')}
       >
         <ToggleButton value="csv">CSV → XLSX</ToggleButton>
         <ToggleButton value="xlsx">XLSX → CSV</ToggleButton>

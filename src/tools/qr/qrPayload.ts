@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 export type QrType = 'text' | 'wifi' | 'vcard' | 'email' | 'sms' | 'phone'
 
 export interface QrFields {
@@ -64,10 +66,10 @@ const cleanPhone = (s: string) => s.replace(/[^\d+*#]/g, '')
 export function buildPayload(type: QrType, f: QrFields): { payload: string; missing?: string } {
   switch (type) {
     case 'text':
-      return f.text ? { payload: f.text } : { payload: '', missing: 'Nhập văn bản hoặc đường dẫn.' }
+      return f.text ? { payload: f.text } : { payload: '', missing: t('Nhập văn bản hoặc đường dẫn.') }
     case 'wifi': {
-      if (!f.wifiSsid) return { payload: '', missing: 'Nhập tên mạng Wi-Fi (SSID).' }
-      if (f.wifiSecurity !== 'nopass' && !f.wifiPassword) return { payload: '', missing: 'Nhập mật khẩu Wi-Fi, hoặc chọn “Không mật khẩu”.' }
+      if (!f.wifiSsid) return { payload: '', missing: t('Nhập tên mạng Wi-Fi (SSID).') }
+      if (f.wifiSecurity !== 'nopass' && !f.wifiPassword) return { payload: '', missing: t('Nhập mật khẩu Wi-Fi, hoặc chọn “Không mật khẩu”.') }
       const parts = [`T:${f.wifiSecurity}`, `S:${wifiEscape(f.wifiSsid)}`]
       if (f.wifiSecurity !== 'nopass') parts.push(`P:${wifiEscape(f.wifiPassword)}`)
       if (f.wifiHidden) parts.push('H:true')
@@ -76,7 +78,7 @@ export function buildPayload(type: QrType, f: QrFields): { payload: string; miss
     case 'vcard': {
       const first = f.vFirstName.trim()
       const last = f.vLastName.trim()
-      if (!first && !last && !f.vOrg.trim()) return { payload: '', missing: 'Nhập ít nhất họ tên hoặc tên công ty.' }
+      if (!first && !last && !f.vOrg.trim()) return { payload: '', missing: t('Nhập ít nhất họ tên hoặc tên công ty.') }
       // Tên hiển thị theo thứ tự tiếng Việt: họ trước, tên sau
       const fn = [last, first].filter(Boolean).join(' ') || f.vOrg.trim()
       const lines = ['BEGIN:VCARD', 'VERSION:3.0', `N:${vEscape(last)};${vEscape(first)};;;`, `FN:${vEscape(fn)}`]
@@ -91,7 +93,7 @@ export function buildPayload(type: QrType, f: QrFields): { payload: string; miss
     }
     case 'email': {
       const to = f.emailTo.trim()
-      if (!to) return { payload: '', missing: 'Nhập địa chỉ email người nhận.' }
+      if (!to) return { payload: '', missing: t('Nhập địa chỉ email người nhận.') }
       const q = [
         f.emailSubject && `subject=${encodeURIComponent(f.emailSubject)}`,
         f.emailBody && `body=${encodeURIComponent(f.emailBody)}`,
@@ -100,12 +102,12 @@ export function buildPayload(type: QrType, f: QrFields): { payload: string; miss
     }
     case 'sms': {
       const n = cleanPhone(f.smsNumber)
-      if (!n) return { payload: '', missing: 'Nhập số điện thoại.' }
+      if (!n) return { payload: '', missing: t('Nhập số điện thoại.') }
       return { payload: `SMSTO:${n}:${f.smsMessage}` }
     }
     case 'phone': {
       const n = cleanPhone(f.phone)
-      return n ? { payload: `tel:${n}` } : { payload: '', missing: 'Nhập số điện thoại.' }
+      return n ? { payload: `tel:${n}` } : { payload: '', missing: t('Nhập số điện thoại.') }
     }
   }
 }

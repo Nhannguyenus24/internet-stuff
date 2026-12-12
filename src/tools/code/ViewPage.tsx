@@ -16,6 +16,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { InputActions } from './parts.tsx'
 import { TreeView, type ExpandMode } from './tree.tsx'
 import { valueToTree, xmlToTree, type TreeNode } from './treeData.ts'
+import { t } from '../../i18n/index.ts'
 
 type ViewLang = 'xml' | 'yaml' | 'html'
 
@@ -73,10 +74,10 @@ export default function ViewPage() {
         let next: TreeNode
         if (langId === 'xml') {
           const check = XMLValidator.validate(input)
-          if (check !== true) throw new Error(`${check.err.msg} (dòng ${check.err.line}, cột ${check.err.col})`)
+          if (check !== true) throw new Error(t('{message} (dòng {line}, cột {column})', { message: check.err.msg, line: check.err.line, column: check.err.col }))
           const doc = new DOMParser().parseFromString(input, 'application/xml')
           const perr = doc.getElementsByTagName('parsererror')[0]
-          if (perr) throw new Error((perr.querySelector('div')?.textContent ?? perr.textContent ?? 'XML không đúng cú pháp.').trim())
+          if (perr) throw new Error((perr.querySelector('div')?.textContent ?? perr.textContent ?? t('XML không đúng cú pháp.')).trim())
           next = xmlToTree(doc)
         } else {
           const { parseAllDocuments } = await import('yaml')
@@ -85,7 +86,7 @@ export default function ViewPage() {
           const bad = list.flatMap((d) => d.errors)[0]
           if (bad) throw new Error(bad.message.split('\n')[0])
           const values = list.map((d) => d.toJS() as unknown)
-          next = valueToTree(values.length === 1 ? values[0] : values, values.length === 1 ? undefined : 'tài liệu')
+          next = valueToTree(values.length === 1 ? values[0] : values, values.length === 1 ? undefined : t('tài liệu'))
         }
         if (run === runRef.current) {
           setTree(next)
@@ -117,7 +118,7 @@ export default function ViewPage() {
     <Stack spacing={3}>
       <ToolHeader
         title="Xem XML / YAML / HTML"
-        description="Duyệt XML và YAML dưới dạng cây thu gọn được; xem trước HTML trong khung cách ly, không chạy script."
+        description={t('Duyệt XML và YAML dưới dạng cây thu gọn được; xem trước HTML trong khung cách ly, không chạy script.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
@@ -126,7 +127,7 @@ export default function ViewPage() {
             exclusive
             color="primary"
             value={langId}
-            aria-label="Loại tài liệu"
+            aria-label={t('Loại tài liệu')}
             onChange={(_, v: ViewLang | null) => {
               if (!v) return
               setLangId(v)
@@ -143,17 +144,17 @@ export default function ViewPage() {
           {langId !== 'html' && (
             <Stack direction="row" spacing={1}>
               <Button variant="outlined" size="small" disabled={!tree} onClick={() => expand('all')}>
-                Mở hết
+                {t('Mở hết')}
               </Button>
               <Button variant="outlined" size="small" disabled={!tree} onClick={() => expand('none')}>
-                Thu gọn hết
+                {t('Thu gọn hết')}
               </Button>
             </Stack>
           )}
           {langId === 'html' && (
             <FormControlLabel
               control={<Switch checked={allowRemote} onChange={(e) => setAllowRemote(e.target.checked)} />}
-              label="Cho tải ảnh và CSS từ mạng"
+              label={t('Cho tải ảnh và CSS từ mạng')}
             />
           )}
         </Stack>
@@ -161,10 +162,10 @@ export default function ViewPage() {
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <CodeField
-          label={`Nguồn ${lang.label}`}
+          label={t('Nguồn {lang}', { lang: lang.label })}
           value={input}
           onChange={setInput}
-          placeholder={`Dán ${lang.label} vào đây…`}
+          placeholder={t('Dán {lang} vào đây…', { lang: lang.label })}
           minRows={16}
           maxRows={30}
           noWrap
@@ -172,14 +173,14 @@ export default function ViewPage() {
         />
 
         <Box sx={{ minWidth: 0 }}>
-          <FieldHeader label={langId === 'html' ? 'Xem trước' : 'Dạng cây'} />
+          <FieldHeader label={langId === 'html' ? t('Xem trước') : t('Dạng cây')} />
           {error && <Alert severity="error">{error}</Alert>}
           {langId !== 'html' && !error && (
             <Paper variant="outlined" sx={{ p: 1.5, minHeight: 200, maxHeight: 640, overflow: 'auto' }}>
               {tree ? (
                 <TreeView root={tree} mode={mode} resetKey={resetKey} />
               ) : (
-                <Typography color="text.secondary">Cây sẽ hiện ở đây.</Typography>
+                <Typography color="text.secondary">{t('Cây sẽ hiện ở đây.')}</Typography>
               )}
             </Paper>
           )}
@@ -188,7 +189,7 @@ export default function ViewPage() {
               <Paper variant="outlined" sx={{ overflow: 'hidden', bgcolor: '#ffffff' }}>
                 <Box
                   component="iframe"
-                  title="Xem trước HTML"
+                  title={t('Xem trước HTML')}
                   sandbox=""
                   srcDoc={preview ? srcDoc : ''}
                   referrerPolicy="no-referrer"
@@ -196,8 +197,9 @@ export default function ViewPage() {
                 />
               </Paper>
               <Typography variant="body2" color="text.secondary">
-                Khung cách ly hoàn toàn: script, biểu mẫu và liên kết không hoạt động
-                {allowRemote ? '; ảnh và CSS từ mạng đang được phép tải.' : '; không tải gì từ mạng.'}
+                {allowRemote
+                  ? t('Khung cách ly hoàn toàn: script, biểu mẫu và liên kết không hoạt động; ảnh và CSS từ mạng đang được phép tải.')
+                  : t('Khung cách ly hoàn toàn: script, biểu mẫu và liên kết không hoạt động; không tải gì từ mạng.')}
               </Typography>
             </Stack>
           )}

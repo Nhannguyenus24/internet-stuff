@@ -1,3 +1,11 @@
+import { locale } from '../../i18n/index.ts'
+
+/** Dấu thập phân của ngôn ngữ đang dùng ("," hoặc ".") */
+export function decimalSeparator(): ',' | '.' {
+  const sep = new Intl.NumberFormat(locale()).formatToParts(1.5).find((p) => p.type === 'decimal')?.value
+  return sep === ',' ? ',' : '.'
+}
+
 /**
  * Đọc số người dùng gõ: chấp nhận cả dấu phẩy lẫn dấu chấm thập phân
  * ("1,5", "1.5", "1.234,56", "1,234.56", "1 000"). Trả NaN nếu không hợp lệ.
@@ -19,7 +27,7 @@ export function parseNumber(raw: string): number {
   return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN
 }
 
-/** Hiển thị số kiểu Việt Nam (1.234,56), tối đa `digits` chữ số có nghĩa; số quá lớn/nhỏ dùng dạng mũ. */
+/** Hiển thị số theo ngôn ngữ đang dùng (vi: 1.234,56), tối đa `digits` chữ số có nghĩa; số quá lớn/nhỏ dùng dạng mũ. */
 export function formatNumber(n: number, digits = 10): string {
   if (Number.isNaN(n)) return '—'
   if (!Number.isFinite(n)) return n > 0 ? '∞' : '−∞'
@@ -27,9 +35,9 @@ export function formatNumber(n: number, digits = 10): string {
   const abs = Math.abs(n)
   if (abs >= 1e15 || abs < 1e-7) {
     const [mant, exp] = n.toExponential(Math.min(digits, 8) - 1).split('e')
-    return `${mant.replace(/\.?0+$/, '').replace('.', ',').replace('-', '−')} × 10^${Number(exp)}`
+    return `${new Intl.NumberFormat(locale(), { maximumSignificantDigits: 8 }).format(Number(mant)).replace('-', '−')} × 10^${Number(exp)}`
   }
-  return new Intl.NumberFormat('vi-VN', { maximumSignificantDigits: digits }).format(n).replace('-', '−')
+  return new Intl.NumberFormat(locale(), { maximumSignificantDigits: digits }).format(n).replace('-', '−')
 }
 
 /** Dạng số thuần để chép (dấu chấm thập phân, không phân cách nghìn). */

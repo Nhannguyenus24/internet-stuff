@@ -33,6 +33,7 @@ import { byteLength, parse, print, SAMPLE, stats } from './lib.ts'
 import { ErrorAlert, OpenFileButton } from './parts.tsx'
 import { repair, type RepairResult } from './repair.ts'
 import { canShare, decodeShare, encodeShare } from './share.ts'
+import { locale, t } from '../../i18n/index.ts'
 
 const TreeView = lazy(() => import('./TreeView.tsx'))
 const GraphView = lazy(() => import('./GraphView.tsx'))
@@ -90,13 +91,15 @@ async function fetchText(url: URL): Promise<string> {
     res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' })
   } catch {
     throw new Error(
-      'Trình duyệt không đọc được địa chỉ này. Thường là do máy chủ đó không cho phép trang web khác lấy dữ liệu (CORS), hoặc địa chỉ sai, hoặc mất mạng. Cách khác: mở địa chỉ trong tab mới, lưu thành file rồi dùng "Mở file".',
+      t('Trình duyệt không đọc được địa chỉ này. Thường là do máy chủ đó không cho phép trang web khác lấy dữ liệu (CORS), hoặc địa chỉ sai, hoặc mất mạng. Cách khác: mở địa chỉ trong tab mới, lưu thành file rồi dùng "Mở file".'),
     )
   }
-  if (!res.ok) throw new Error(`Máy chủ trả về lỗi ${res.status}${res.statusText ? ` (${res.statusText})` : ''}.`)
-  if (Number(res.headers.get('content-length')) > URL_LIMIT) throw new Error('Dữ liệu ở địa chỉ này lớn hơn 20 MB.')
+  if (!res.ok) throw new Error(
+      t('Máy chủ trả về lỗi {status}.', { status: res.statusText ? `${res.status} (${res.statusText})` : res.status }),
+    )
+  if (Number(res.headers.get('content-length')) > URL_LIMIT) throw new Error(t('Dữ liệu ở địa chỉ này lớn hơn 20 MB.'))
   const text = await res.text()
-  if (text.length > URL_LIMIT) throw new Error('Dữ liệu ở địa chỉ này lớn hơn 20 MB.')
+  if (text.length > URL_LIMIT) throw new Error(t('Dữ liệu ở địa chỉ này lớn hơn 20 MB.'))
   return text
 }
 
@@ -167,9 +170,9 @@ export default function JsonFormatPage() {
       decodeShare(data)
         .then((text) => {
           load(text)
-          setNotice('Đã mở JSON từ liên kết chia sẻ.')
+          setNotice(t('Đã mở JSON từ liên kết chia sẻ.'))
         })
-        .catch(() => setNotice('Liên kết chia sẻ bị hỏng hoặc bị cắt cụt nên không mở được.'))
+        .catch(() => setNotice(t('Liên kết chia sẻ bị hỏng hoặc bị cắt cụt nên không mở được.')))
     }
     if (data || url) setParams({}, { replace: true })
   }, [params, setParams])
@@ -177,13 +180,13 @@ export default function JsonFormatPage() {
   // Tự cập nhật: chờ ngừng gõ một chút, tài liệu càng lớn chờ càng lâu
   useEffect(() => {
     if (!auto || input === applied) return
-    const t = setTimeout(() => setApplied(input), input.length > 200_000 ? 700 : 250)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setApplied(input), input.length > 200_000 ? 700 : 250)
+    return () => clearTimeout(timer)
   }, [auto, input, applied])
 
   // Nhớ nội dung cho lần sau
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       if (remember && input !== '' && input.length <= STORE_LIMIT) {
         store.set(STORE_KEY, input)
         setStored(true)
@@ -192,7 +195,7 @@ export default function JsonFormatPage() {
         setStored(false)
       }
     }, 500)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
   }, [remember, input])
 
   const toggleRemember = (on: boolean) => {
@@ -224,7 +227,7 @@ export default function JsonFormatPage() {
     try {
       return convert(value.v, action, INDENTS[indent])
     } catch (e) {
-      return `Không chuyển được: ${e instanceof Error ? e.message : String(e)}`
+      return t('Không chuyển được: {error}', { error: e instanceof Error ? e.message : String(e) })
     }
   }, [result, action, indent, sortKeys, value])
 
@@ -260,7 +263,7 @@ export default function JsonFormatPage() {
   const loadUrl = async (text: string) => {
     const url = httpUrl(text)
     if (!url) {
-      setUrlError('Địa chỉ phải bắt đầu bằng http:// hoặc https://')
+      setUrlError(t('Địa chỉ phải bắt đầu bằng http:// hoặc https://'))
       return
     }
     setUrlBusy(true)
@@ -269,7 +272,7 @@ export default function JsonFormatPage() {
       load(await fetchText(url))
       setUrlOpen(false)
       setPendingUrl(null)
-      setNotice(`Đã tải dữ liệu từ ${url.host}.`)
+      setNotice(t('Đã tải dữ liệu từ {host}.', { host: url.host }))
     } catch (e) {
       setUrlError(e instanceof Error ? e.message : String(e))
       setUrlOpen(true)
@@ -290,9 +293,13 @@ export default function JsonFormatPage() {
     }
   }
 
-  const target = TARGETS.find((t) => t.id === action)
+  const target = TARGETS.find((item) => item.id === action)
   const outputLabel =
-    action === 'format' ? 'JSON đã định dạng' : action === 'minify' ? 'JSON đã thu gọn' : `Kết quả ${target?.label}`
+    action === 'format'
+      ? t('JSON đã định dạng')
+      : action === 'minify'
+        ? t('JSON đã thu gọn')
+        : t('Kết quả {format}', { format: target?.label ?? '' })
   const fileName = action === 'format' ? 'data.json' : action === 'minify' ? 'data.min.json' : `data.${target?.ext}`
   const mime = target?.mime ?? 'application/json'
   const outputShown = output.length > OUTPUT_PREVIEW ? output.slice(0, OUTPUT_PREVIEW) : output
@@ -302,9 +309,9 @@ export default function JsonFormatPage() {
   return (
     <Stack spacing={2.5}>
       <ToolHeader
-        title="JSON Formatter"
-        description="Trình soạn JSON hai khung: làm đẹp, thu gọn, kiểm tra, sửa lỗi, xem dạng cây hoặc sơ đồ, đổi sang XML / CSV / YAML."
-        note="Xử lý ngay trên máy bạn. Chỉ khi bạn bấm “Tải từ URL” hoặc rê chuột vào một đường dẫn ảnh trong cây thì trình duyệt mới gọi tới địa chỉ đó."
+        title={t('JSON Formatter')}
+        description={t('Trình soạn JSON hai khung: làm đẹp, thu gọn, kiểm tra, sửa lỗi, xem dạng cây hoặc sơ đồ, đổi sang XML / CSV / YAML.')}
+        note={t('Xử lý ngay trên máy bạn. Chỉ khi bạn bấm “Tải từ URL” hoặc rê chuột vào một đường dẫn ảnh trong cây thì trình duyệt mới gọi tới địa chỉ đó.')}
       />
 
       {pendingUrl && (
@@ -313,19 +320,19 @@ export default function JsonFormatPage() {
           action={
             <Stack direction="row" spacing={1}>
               <Button color="inherit" disabled={!pendingParsed || urlBusy} onClick={() => loadUrl(pendingUrl)}>
-                Tải
+                {t('Tải@@load')}
               </Button>
               <Button color="inherit" onClick={() => setPendingUrl(null)}>
-                Bỏ qua
+                {t('Bỏ qua')}
               </Button>
             </Stack>
           }
         >
-          Liên kết bạn vừa mở muốn tải JSON từ địa chỉ dưới đây. Chỉ bấm “Tải” nếu bạn tin địa chỉ này:
+          {t('Liên kết bạn vừa mở muốn tải JSON từ địa chỉ dưới đây. Chỉ bấm “Tải” nếu bạn tin địa chỉ này:')}
           <Box component="div" sx={{ fontFamily: 'monospace', overflowWrap: 'anywhere', mt: 0.5 }}>
             {pendingUrl}
           </Box>
-          {!pendingParsed && <Box sx={{ mt: 0.5 }}>Đây không phải địa chỉ http/https hợp lệ.</Box>}
+          {!pendingParsed && <Box sx={{ mt: 0.5 }}>{t('Đây không phải địa chỉ http/https hợp lệ.')}</Box>}
         </Alert>
       )}
       {notice && (
@@ -338,13 +345,13 @@ export default function JsonFormatPage() {
         <Stack spacing={1.5}>
           <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <Button variant={action === 'format' ? 'contained' : 'outlined'} onClick={() => run('format')}>
-              Định dạng
+              {t('Định dạng')}
             </Button>
             <Button variant={action === 'minify' ? 'contained' : 'outlined'} onClick={() => run('minify')}>
-              Thu gọn
+              {t('Thu gọn')}
             </Button>
             <Button variant="outlined" onClick={validate}>
-              Kiểm tra
+              {t('Kiểm tra')}
             </Button>
             <Button
               variant={target ? 'contained' : 'outlined'}
@@ -352,29 +359,29 @@ export default function JsonFormatPage() {
               onClick={(e) => setConvertAnchor(e.currentTarget)}
               aria-haspopup="menu"
             >
-              {target ? `Đã chuyển sang ${target.label}` : 'Chuyển sang…'}
+              {target ? t('Đã chuyển sang {format}', { format: target.label }) : t('Chuyển sang…')}
             </Button>
             <Menu anchorEl={convertAnchor} open={Boolean(convertAnchor)} onClose={() => setConvertAnchor(null)}>
-              {TARGETS.map((t) => (
+              {TARGETS.map((item) => (
                 <MenuItem
-                  key={t.id}
-                  selected={t.id === action}
+                  key={item.id}
+                  selected={item.id === action}
                   onClick={() => {
                     setConvertAnchor(null)
-                    run(t.id)
+                    run(item.id)
                   }}
                 >
-                  JSON sang {t.label}
+                  {t('JSON sang {format}', { format: item.label })}
                 </MenuItem>
               ))}
             </Menu>
             <Button variant="outlined" color="secondary" startIcon={<BuildIcon />} disabled={!input.trim()} onClick={runFix}>
-              Sửa JSON
+              {t('Sửa JSON')}
             </Button>
           </Stack>
           <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <Typography variant="body2" color="text.secondary">
-              Thụt lề
+              {t('Thụt lề')}
             </Typography>
             <ToggleButtonGroup
               exclusive
@@ -382,28 +389,28 @@ export default function JsonFormatPage() {
               color="primary"
               value={indent}
               onChange={(_, v: IndentId | null) => v && setIndent(v)}
-              aria-label="Kiểu thụt lề"
+              aria-label={t('Kiểu thụt lề')}
             >
-              <ToggleButton value="2">2 dấu cách</ToggleButton>
+              <ToggleButton value="2">{t('2 dấu cách')}</ToggleButton>
               <ToggleButton value="3">3</ToggleButton>
               <ToggleButton value="4">4</ToggleButton>
-              <ToggleButton value="tab">Tab</ToggleButton>
+              <ToggleButton value="tab">{t('Tab')}</ToggleButton>
             </ToggleButtonGroup>
             <FormControlLabel
               control={<Switch checked={auto} onChange={(e) => setAuto(e.target.checked)} />}
-              label="Tự cập nhật"
+              label={t('Tự cập nhật')}
             />
             <FormControlLabel
               control={<Switch checked={sortKeys} onChange={(e) => setSortKeys(e.target.checked)} />}
-              label="Sắp xếp khoá A→Z"
+              label={t('Sắp xếp khoá A→Z')}
             />
             <FormControlLabel
               control={<Switch checked={remember} onChange={(e) => toggleRemember(e.target.checked)} />}
-              label="Nhớ nội dung cho lần sau"
+              label={t('Nhớ nội dung cho lần sau')}
             />
             {stored && (
               <Button size="small" color="inherit" onClick={forget}>
-                Xoá dữ liệu đã lưu
+                {t('Xoá dữ liệu đã lưu')}
               </Button>
             )}
           </Stack>
@@ -413,19 +420,18 @@ export default function JsonFormatPage() {
       {fix && (
         <Alert severity={fix.ok ? (fix.changes.length ? 'success' : 'info') : 'error'} onClose={() => setFix(null)}>
           {!fix.ok && fix.error}
-          {fix.ok && fix.changes.length === 0 && 'JSON này đã hợp lệ, không cần sửa gì.'}
+          {fix.ok && fix.changes.length === 0 && t('JSON này đã hợp lệ, không cần sửa gì.')}
           {fix.ok && fix.changes.length > 0 && (
             <>
-              <Typography sx={{ fontWeight: 700 }}>Đã sửa và thay vào ô đầu vào:</Typography>
+              <Typography sx={{ fontWeight: 700 }}>{t('Đã sửa và thay vào ô đầu vào:')}</Typography>
               <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
                 {fix.changes.map((c) => (
                   <li key={c.label}>
-                    {c.label}
-                    {c.count > 1 ? ` (${c.count} chỗ)` : ''}
+                    {c.count > 1 ? t('{label} ({count} chỗ)', { label: c.label, count: c.count }) : c.label}
                   </li>
                 ))}
               </Box>
-              Máy chỉ đoán ý bạn — hãy xem lại kết quả trước khi dùng.
+              {t('Máy chỉ đoán ý bạn — hãy xem lại kết quả trước khi dùng.')}
             </>
           )}
         </Alert>
@@ -434,18 +440,18 @@ export default function JsonFormatPage() {
       <Box sx={twoColumns}>
         <Editor
           wrapperRef={inputWrap}
-          label="JSON đầu vào"
+          label={t('JSON đầu vào')}
           value={input}
           onChange={setInput}
           onDiscard={() => load('')}
-          placeholder='Dán JSON vào đây, vd {"a": 1}'
+          placeholder={t('Dán JSON vào đây, vd {"a": 1}')}
           error={result?.ok === false}
           actions={
             <>
               <Button size="small" onClick={() => load(SAMPLE)}>
-                Dán mẫu
+                {t('Dán mẫu')}
               </Button>
-              <OpenFileButton accept=".json,.json5,.txt,.geojson,application/json,text/plain" onText={(t) => load(t)} />
+              <OpenFileButton accept=".json,.json5,.txt,.geojson,application/json,text/plain" onText={(text) => load(text)} />
               <Button
                 size="small"
                 onClick={() => {
@@ -453,10 +459,10 @@ export default function JsonFormatPage() {
                   setUrlOpen(true)
                 }}
               >
-                Tải từ URL
+                {t('Tải từ URL')}
               </Button>
               <Button size="small" color="inherit" disabled={!input} onClick={() => load('')}>
-                Xoá
+                {t('Xoá')}
               </Button>
             </>
           }
@@ -471,22 +477,22 @@ export default function JsonFormatPage() {
                   color="primary"
                   value={view}
                   onChange={(_, v: View | null) => v && setView(v)}
-                  aria-label="Cách xem kết quả"
+                  aria-label={t('Cách xem kết quả')}
                 >
-                  <ToggleButton value="text">Văn bản</ToggleButton>
-                  <ToggleButton value="tree">Cây</ToggleButton>
-                  <ToggleButton value="graph">Sơ đồ</ToggleButton>
+                  <ToggleButton value="text">{t('Văn bản')}</ToggleButton>
+                  <ToggleButton value="tree">{t('Cây')}</ToggleButton>
+                  <ToggleButton value="graph">{t('Sơ đồ')}</ToggleButton>
                 </ToggleButtonGroup>
             }
           >
             <Button size="small" disabled={!output} onClick={() => downloadText(output, fileName, mime)}>
-              Tải về
+              {t('Tải về')}
             </Button>
             <Button size="small" disabled={!output} onClick={() => printText(output)}>
-              In
+              {t('In')}
             </Button>
             <Button size="small" disabled={!input.trim() || !canShare} onClick={makeShare}>
-              Chia sẻ
+              {t('Chia sẻ')}
             </Button>
             <CopyButton text={output} />
           </FieldHeader>
@@ -500,22 +506,24 @@ export default function JsonFormatPage() {
                 </Suspense>
               ) : (
                 <Typography color="text.secondary" sx={{ p: 2 }}>
-                  {result?.ok === false ? 'JSON đang có lỗi nên chưa vẽ được.' : 'Chưa có dữ liệu để hiển thị.'}
+                  {result?.ok === false ? t('JSON đang có lỗi nên chưa vẽ được.') : t('Chưa có dữ liệu để hiển thị.')}
                 </Typography>
               )}
             </Box>
           )}
           {view === 'text' && output.length > OUTPUT_PREVIEW && (
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              Kết quả dài {formatBytes(byteLength(output))} — chỉ hiện phần đầu. Nút Chép, Tải về, In vẫn dùng toàn bộ.
+              {t('Kết quả dài {size} — chỉ hiện phần đầu. Nút Chép, Tải về, In vẫn dùng toàn bộ.', {
+                size: formatBytes(byteLength(output)),
+              })}
             </Typography>
           )}
         </Box>
       </Box>
 
       {stale && (
-        <Alert severity="info" action={<Button color="inherit" onClick={() => run(action)}>Cập nhật</Button>}>
-          Đầu vào đã đổi nhưng “Tự cập nhật” đang tắt — kết quả bên phải là của lần bấm trước.
+        <Alert severity="info" action={<Button color="inherit" onClick={() => run(action)}>{t('Cập nhật')}</Button>}>
+          {t('Đầu vào đã đổi nhưng “Tự cập nhật” đang tắt — kết quả bên phải là của lần bấm trước.')}
         </Alert>
       )}
       {input.length > EDITOR_LIMIT && result === null && <LinearProgress />}
@@ -524,31 +532,31 @@ export default function JsonFormatPage() {
       )}
       {info && (
         <Alert severity="success" onClose={() => setValidated(null)}>
-          <Typography sx={{ fontWeight: 700 }}>JSON hợp lệ</Typography>
+          <Typography sx={{ fontWeight: 700 }}>{t('JSON hợp lệ')}</Typography>
           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 1 }}>
-            <Chip size="small" label={`Gốc: ${info.rootType}`} />
-            <Chip size="small" label={`${info.keys} khoá`} />
-            <Chip size="small" label={`${info.items} phần tử mảng`} />
-            <Chip size="small" label={`Lồng sâu ${info.depth} cấp`} />
+            <Chip size="small" label={t('Gốc: {type}', { type: info.rootType })} />
+            <Chip size="small" label={t('{count} khoá', { count: info.keys })} />
+            <Chip size="small" label={t('{count} phần tử mảng', { count: info.items })} />
+            <Chip size="small" label={t('Lồng sâu {depth} cấp', { depth: info.depth })} />
             <Chip size="small" label={formatBytes(byteLength(applied))} />
           </Stack>
         </Alert>
       )}
-      {validated !== null && validated.trim() === '' && <Alert severity="info">Chưa có JSON để kiểm tra.</Alert>}
+      {validated !== null && validated.trim() === '' && <Alert severity="info">{t('Chưa có JSON để kiểm tra.')}</Alert>}
       {remember && input.length > STORE_LIMIT && (
         <Typography variant="body2" color="text.secondary">
-          Tài liệu này lớn hơn {formatBytes(STORE_LIMIT)} nên không được nhớ cho lần sau.
+          {t('Tài liệu này lớn hơn {size} nên không được nhớ cho lần sau.', { size: formatBytes(STORE_LIMIT) })}
         </Typography>
       )}
 
       <Dialog open={urlOpen} onClose={() => !urlBusy && setUrlOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Tải JSON từ URL</DialogTitle>
+        <DialogTitle>{t('Tải JSON từ URL')}</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField
               autoFocus
               fullWidth
-              label="Địa chỉ (http/https)"
+              label={t('Địa chỉ (http/https)')}
               value={urlText}
               onChange={(e) => setUrlText(e.target.value)}
               onKeyDown={(e) => {
@@ -558,8 +566,7 @@ export default function JsonFormatPage() {
               slotProps={{ htmlInput: { inputMode: 'url', spellCheck: false } }}
             />
             <Typography variant="body2" color="text.secondary">
-              Trình duyệt của bạn sẽ gọi thẳng tới địa chỉ này (không gửi cookie). Máy chủ đó phải cho phép trang web
-              khác đọc dữ liệu (CORS) thì mới tải được.
+              {t('Trình duyệt của bạn sẽ gọi thẳng tới địa chỉ này (không gửi cookie). Máy chủ đó phải cho phép trang web khác đọc dữ liệu (CORS) thì mới tải được.')}
             </Typography>
             {urlBusy && <LinearProgress />}
             {urlError && <Alert severity="error">{urlError}</Alert>}
@@ -567,19 +574,19 @@ export default function JsonFormatPage() {
         </DialogContent>
         <DialogActions>
           <Button color="inherit" disabled={urlBusy} onClick={() => setUrlOpen(false)}>
-            Đóng
+            {t('Đóng')}
           </Button>
           <Button variant="contained" disabled={urlBusy || !urlText.trim()} onClick={() => loadUrl(urlText)}>
-            Tải
+            {t('Tải@@load')}
           </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog open={share !== null} onClose={() => setShare(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Chia sẻ bằng liên kết</DialogTitle>
+        <DialogTitle>{t('Chia sẻ bằng liên kết')}</DialogTitle>
         <DialogContent>
           {share?.error ? (
-            <Alert severity="error">Không tạo được liên kết: {share.error}</Alert>
+            <Alert severity="error">{t('Không tạo được liên kết: {error}', { error: share.error })}</Alert>
           ) : (
             share && (
               <Stack spacing={2} sx={{ pt: 1 }}>
@@ -587,22 +594,24 @@ export default function JsonFormatPage() {
                   fullWidth
                   multiline
                   maxRows={5}
-                  label="Liên kết"
+                  label={t('Liên kết')}
                   value={share.link}
-                  slotProps={{ htmlInput: { readOnly: true, 'aria-label': 'Liên kết chia sẻ', style: { fontFamily: 'monospace', overflowWrap: 'anywhere' } } }}
+                  slotProps={{ htmlInput: { readOnly: true, 'aria-label': t('Liên kết chia sẻ'), style: { fontFamily: 'monospace', overflowWrap: 'anywhere' } } }}
                 />
                 <Typography variant="body2" color="text.secondary">
-                  Toàn bộ JSON được nén và nằm ngay trong liên kết ({share.link.length.toLocaleString('vi-VN')} ký tự) —
-                  không lưu trên máy chủ nào, không có tài khoản, không hết hạn. Ai có liên kết là đọc được dữ liệu.
+                  {t(
+                    'Toàn bộ JSON được nén và nằm ngay trong liên kết ({count} ký tự) — không lưu trên máy chủ nào, không có tài khoản, không hết hạn. Ai có liên kết là đọc được dữ liệu.',
+                    { count: share.link.length.toLocaleString(locale()) },
+                  )}
                 </Typography>
                 {share.link.length > 100_000 ? (
                   <Alert severity="error">
-                    Liên kết quá dài, nhiều trình duyệt và ứng dụng sẽ không mở được. Hãy tải file về và gửi file thay thế.
+                    {t('Liên kết quá dài, nhiều trình duyệt và ứng dụng sẽ không mở được. Hãy tải file về và gửi file thay thế.')}
                   </Alert>
                 ) : (
                   share.link.length > 8000 && (
                     <Alert severity="warning">
-                      Liên kết khá dài: một số ứng dụng chat hoặc email có thể cắt cụt. Với dữ liệu lớn nên gửi file.
+                      {t('Liên kết khá dài: một số ứng dụng chat hoặc email có thể cắt cụt. Với dữ liệu lớn nên gửi file.')}
                     </Alert>
                   )
                 )}
@@ -612,9 +621,9 @@ export default function JsonFormatPage() {
         </DialogContent>
         <DialogActions>
           <Button color="inherit" onClick={() => setShare(null)}>
-            Đóng
+            {t('Đóng')}
           </Button>
-          {share && !share.error && <CopyButton text={share.link} label="Chép liên kết" size="medium" />}
+          {share && !share.error && <CopyButton text={share.link} label={t('Chép liên kết')} size="medium" />}
         </DialogActions>
       </Dialog>
     </Stack>

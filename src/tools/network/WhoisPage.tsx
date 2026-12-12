@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { locale, t, tRich } from '../../i18n/index.ts'
 import { Code, KV, MONO, QueryForm, Section } from './common.tsx'
 import { netApi, useNetServer } from './lib/api.ts'
 import { cleanHost, isDomain, toUnicodeHost } from './lib/host.ts'
@@ -75,7 +76,7 @@ async function rdapFromBrowser(host: string): Promise<Outcome['rdap'] | 'not-fou
     const url = `${base.replace(/\/?$/, '/')}domain/${name}`
     const res = await fetch(url, { headers: { accept: 'application/rdap+json' } })
     if (res.ok) return { url, data: (await res.json()) as RdapDomain, domain: name }
-    if (res.status !== 404 && res.status !== 400) throw new Error(`Máy chủ RDAP trả về mã ${res.status}.`)
+    if (res.status !== 404 && res.status !== 400) throw new Error(t('Máy chủ RDAP trả về mã {status}.', { status: res.status }))
   }
   return 'not-found'
 }
@@ -88,22 +89,22 @@ function vcard(e: RdapEntity | undefined, field: string): string | undefined {
 const findEntity = (list: RdapEntity[] | undefined, role: string) => list?.find((e) => e.roles?.includes(role))
 
 const STATUS_VI: Record<string, string> = {
-  active: 'đang hoạt động',
-  inactive: 'chưa kích hoạt',
-  'client transfer prohibited': 'khoá chuyển nhà đăng ký',
-  'client delete prohibited': 'khoá xoá',
-  'client update prohibited': 'khoá cập nhật',
-  'server transfer prohibited': 'registry khoá chuyển',
-  'server delete prohibited': 'registry khoá xoá',
-  'server update prohibited': 'registry khoá cập nhật',
-  'client hold': 'bị nhà đăng ký tạm ngưng',
-  'server hold': 'bị registry tạm ngưng',
-  'redemption period': 'đang trong thời gian chuộc lại',
-  'pending delete': 'chờ xoá',
-  'pending transfer': 'đang chuyển nhà đăng ký',
-  'auto renew period': 'vừa tự gia hạn',
-  'renew period': 'vừa gia hạn',
-  'add period': 'vừa đăng ký',
+  active: t('đang hoạt động'),
+  inactive: t('chưa kích hoạt'),
+  'client transfer prohibited': t('khoá chuyển nhà đăng ký'),
+  'client delete prohibited': t('khoá xoá'),
+  'client update prohibited': t('khoá cập nhật'),
+  'server transfer prohibited': t('registry khoá chuyển'),
+  'server delete prohibited': t('registry khoá xoá'),
+  'server update prohibited': t('registry khoá cập nhật'),
+  'client hold': t('bị nhà đăng ký tạm ngưng'),
+  'server hold': t('bị registry tạm ngưng'),
+  'redemption period': t('đang trong thời gian chuộc lại'),
+  'pending delete': t('chờ xoá'),
+  'pending transfer': t('đang chuyển nhà đăng ký'),
+  'auto renew period': t('vừa tự gia hạn'),
+  'renew period': t('vừa gia hạn'),
+  'add period': t('vừa đăng ký'),
 }
 
 export default function WhoisPage() {
@@ -113,7 +114,7 @@ export default function WhoisPage() {
 
   const lookup = async (): Promise<Omit<Outcome, 'checkedAt'>> => {
     const host = cleanHost(input)
-    if (!host || !isDomain(host)) throw new Error('Nhập một tên miền, ví dụ example.com.')
+    if (!host || !isDomain(host)) throw new Error(t('Nhập một tên miền, ví dụ example.com.'))
     const problems: string[] = []
     const tld = host.slice(host.lastIndexOf('.') + 1)
     // 1) RDAP thẳng từ trình duyệt (chạy được cả khi app là trang tĩnh)
@@ -122,13 +123,13 @@ export default function WhoisPage() {
       if (rdap && rdap !== 'not-found') return { domain: host, via: 'browser', rdap, problems }
       problems.push(
         rdap === 'not-found'
-          ? 'Không tìm thấy tên miền này trong RDAP (có thể chưa được đăng ký).'
-          : `Tên miền .${tld} chưa có dịch vụ RDAP trong danh mục của IANA.`,
+          ? t('Không tìm thấy tên miền này trong RDAP (có thể chưa được đăng ký).')
+          : t('Tên miền .{tld} chưa có dịch vụ RDAP trong danh mục của IANA.', { tld }),
       )
     } catch (e) {
       problems.push(
         e instanceof TypeError
-          ? 'Trình duyệt không gọi được máy chủ RDAP của tên miền này (bị chặn CORS hoặc lỗi mạng).'
+          ? t('Trình duyệt không gọi được máy chủ RDAP của tên miền này (bị chặn CORS hoặc lỗi mạng).')
           : e instanceof Error
             ? e.message
             : String(e),
@@ -136,7 +137,7 @@ export default function WhoisPage() {
     }
     // 2) Nhờ API đi kèm dev server: RDAP phía server, không có thì WHOIS cổng 43
     if (server.state !== 'ok') {
-      problems.push('Tra WHOIS kiểu cũ (cổng 43) cần chạy app bằng npm run dev hoặc vite preview.')
+      problems.push(t('Tra WHOIS kiểu cũ (cổng 43) cần chạy app bằng npm run dev hoặc vite preview.'))
       return { domain: host, via: 'browser', problems }
     }
     const r = await netApi<{
@@ -168,33 +169,32 @@ export default function WhoisPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="WHOIS Lookup"
-        description="Xem thông tin đăng ký của một tên miền: nhà đăng ký, ngày đăng ký, ngày hết hạn, trạng thái, nameserver."
+        title={t('WHOIS Lookup')}
+        description={t('Xem thông tin đăng ký của một tên miền: nhà đăng ký, ngày đăng ký, ngày hết hạn, trạng thái, nameserver.')}
         privacy="online"
-        note="Tên miền bạn nhập được gửi tới IANA (data.iana.org, để tìm máy chủ) và máy chủ RDAP/WHOIS của cơ quan quản lý đuôi tên miền đó."
+        note={t('Tên miền bạn nhập được gửi tới IANA (data.iana.org, để tìm máy chủ) và máy chủ RDAP/WHOIS của cơ quan quản lý đuôi tên miền đó.')}
       />
       <QueryForm
-        label="Tên miền"
+        label={t('Tên miền')}
         placeholder="example.com"
         value={input}
         onChange={setInput}
         onSubmit={submit}
         loading={query.loading}
-        button="Tra cứu"
+        button={t('Tra cứu')}
       />
 
       {query.error && <Alert severity="error">{query.error}</Alert>}
 
       {out && !out.rdap && !out.whois && (
         <Alert severity="warning">
-          <b>Không lấy được thông tin đăng ký của {toUnicodeHost(out.domain)}.</b>
+          <b>{t('Không lấy được thông tin đăng ký của {domain}.', { domain: toUnicodeHost(out.domain) })}</b>
           <Box component="ul" sx={{ m: 0, mt: 0.5, pl: 2.5 }}>
             {out.problems.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </Box>
-          Một số đuôi tên miền quốc gia (ví dụ .vn) không mở RDAP hay WHOIS công khai — hãy tra trên trang tra cứu
-          của chính cơ quan quản lý đuôi đó.
+          {t('Một số đuôi tên miền quốc gia (ví dụ .vn) không mở RDAP hay WHOIS công khai — hãy tra trên trang tra cứu của chính cơ quan quản lý đuôi đó.')}
         </Alert>
       )}
 
@@ -202,25 +202,25 @@ export default function WhoisPage() {
         <>
           {days !== null && (
             <Alert severity={days < 0 ? 'error' : days < 30 ? 'warning' : 'info'}>
-              {days < 0 ? (
-                <>Tên miền đã quá hạn {Math.abs(days)} ngày ({formatDate(expiry)}).</>
-              ) : (
-                <>
-                  Còn <b>{days.toLocaleString('vi-VN')} ngày</b> đến hạn — hết hạn {formatDate(expiry)}.
-                </>
-              )}
+              {days < 0
+                ? t('Tên miền đã quá hạn {days} ngày ({date}).', { days: Math.abs(days), date: formatDate(expiry) })
+                : tRich('Còn <b>{days} ngày</b> đến hạn — hết hạn {date}.', {
+                    b: (c) => <b>{c}</b>,
+                    days: days.toLocaleString(locale()),
+                    date: formatDate(expiry),
+                  })}
             </Alert>
           )}
-          <Section title={<>Đăng ký của <Code>{toUnicodeHost((d.ldhName ?? out.rdap.domain).toLowerCase())}</Code></>}>
+          <Section title={tRich('Đăng ký của <code>{domain}</code>', { code: (c) => <Code>{c}</Code>, domain: toUnicodeHost((d.ldhName ?? out.rdap.domain).toLowerCase()) })}>
             <KV
               rows={[
-                ['Nhà đăng ký', vcard(registrar, 'fn') ?? registrar?.handle ?? '—'],
-                ...(ianaId ? ([['Mã IANA', ianaId]] as [string, string][]) : []),
-                ['Ngày đăng ký', formatDate(event('registration'))],
-                ['Cập nhật gần nhất', formatDate(event('last changed'))],
-                ['Ngày hết hạn', formatDate(expiry)],
+                [t('Nhà đăng ký'), vcard(registrar, 'fn') ?? registrar?.handle ?? '—'],
+                ...(ianaId ? ([[t('Mã IANA'), ianaId]] as [string, string][]) : []),
+                [t('Ngày đăng ký'), formatDate(event('registration'))],
+                [t('Cập nhật gần nhất'), formatDate(event('last changed'))],
+                [t('Ngày hết hạn'), formatDate(expiry)],
                 [
-                  'Trạng thái',
+                  t('Trạng thái'),
                   <Stack key="st" direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
                     {(d.status ?? []).map((s) => (
                       <Chip key={s} size="small" variant="outlined" label={STATUS_VI[s] ? `${STATUS_VI[s]} (${s})` : s} />
@@ -237,21 +237,23 @@ export default function WhoisPage() {
                     {(d.nameservers ?? []).length === 0 && '—'}
                   </Stack>,
                 ],
-                ['DNSSEC', d.secureDNS?.delegationSigned ? 'đã ký' : 'chưa ký'],
-                ['Chủ sở hữu', vcard(registrant, 'fn') ?? vcard(registrant, 'org') ?? 'được ẩn (bảo vệ quyền riêng tư)'],
+                ['DNSSEC', d.secureDNS?.delegationSigned ? t('đã ký') : t('chưa ký')],
+                [t('Chủ sở hữu'), vcard(registrant, 'fn') ?? vcard(registrant, 'org') ?? t('được ẩn (bảo vệ quyền riêng tư)')],
                 ...(abuse
-                  ? ([['Báo cáo lạm dụng', [vcard(abuse, 'email'), vcard(abuse, 'tel')].filter(Boolean).join(' · ') || '—']] as [string, string][])
+                  ? ([[t('Báo cáo lạm dụng'), [vcard(abuse, 'email'), vcard(abuse, 'tel')].filter(Boolean).join(' · ') || '—']] as [string, string][])
                   : []),
               ]}
             />
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
-              Nguồn: <Code>{out.rdap.url}</Code> ({out.via === 'browser' ? 'gọi từ trình duyệt' : 'gọi qua API của app'})
+              {out.via === 'browser'
+                ? tRich('Nguồn: <code>{url}</code> (gọi từ trình duyệt)', { code: (c) => <Code>{c}</Code>, url: out.rdap.url })
+                : tRich('Nguồn: <code>{url}</code> (gọi qua API của app)', { code: (c) => <Code>{c}</Code>, url: out.rdap.url })}
             </Typography>
           </Section>
           <Accordion variant="outlined" disableGutters>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>Dữ liệu RDAP gốc (JSON)</AccordionSummary>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>{t('Dữ liệu RDAP gốc (JSON)')}</AccordionSummary>
             <AccordionDetails>
-              <CopyButton label="Chép JSON" text={raw} />
+              <CopyButton label={t('Chép JSON')} text={raw} />
               <Box component="pre" sx={{ m: 0, mt: 1, fontFamily: MONO, fontSize: '0.9375rem', overflowX: 'auto', maxHeight: 480 }}>
                 {raw}
               </Box>
@@ -262,14 +264,17 @@ export default function WhoisPage() {
 
       {out?.whois && (
         <Section
-          title={<>WHOIS của <Code>{out.whois.domain}</Code></>}
-          action={<CopyButton label="Chép" text={out.whois.text} />}
+          title={tRich('WHOIS của <code>{domain}</code>', { code: (c) => <Code>{c}</Code>, domain: out.whois.domain })}
+          action={<CopyButton label={t('Chép')} text={out.whois.text} />}
         >
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-            Đuôi tên miền này chưa có RDAP nên dùng WHOIS kiểu cũ (văn bản thô) từ <Code>{out.whois.server}</Code>.
+            {tRich('Đuôi tên miền này chưa có RDAP nên dùng WHOIS kiểu cũ (văn bản thô) từ <code>{server}</code>.', {
+              code: (c) => <Code>{c}</Code>,
+              server: out.whois.server,
+            })}
           </Typography>
           <Box component="pre" sx={{ m: 0, fontFamily: MONO, fontSize: '0.9375rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 520, overflowY: 'auto' }}>
-            {out.whois.text.trim() || '(máy chủ WHOIS không trả về gì)'}
+            {out.whois.text.trim() || t('(máy chủ WHOIS không trả về gì)')}
           </Box>
         </Section>
       )}

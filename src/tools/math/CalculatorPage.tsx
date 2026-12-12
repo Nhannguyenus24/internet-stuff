@@ -10,8 +10,11 @@ import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { Section } from '../text/ui.tsx'
 import { CalcError, evaluate, tidy } from './calc.ts'
-import { formatNumber, plainNumber } from './number.ts'
+import { t } from '../../i18n/index.ts'
+import { decimalSeparator, formatNumber, plainNumber } from './number.ts'
 import { MONO } from '../../theme.ts'
+
+const DECIMAL = decimalSeparator()
 
 type Key = { label: string; insert?: string; action?: 'clear' | 'back' | 'equals'; kind?: 'fn' | 'op' | 'eq' | 'danger'; aria?: string }
 
@@ -19,12 +22,12 @@ const k = (label: string, insert = label, kind?: Key['kind'], aria?: string): Ke
 
 // 6 cột: 2 cột hàm khoa học + bàn phím số
 const KEYS: Key[] = [
-  k('sin', 'sin(', 'fn'), k('cos', 'cos(', 'fn'), k('tan', 'tan(', 'fn'), k('(', '(', 'op'), k(')', ')', 'op'), { label: 'C', action: 'clear', kind: 'danger', aria: 'Xoá hết' },
-  k('sin⁻¹', 'asin(', 'fn', 'arcsin'), k('cos⁻¹', 'acos(', 'fn', 'arccos'), k('tan⁻¹', 'atan(', 'fn', 'arctan'), k('x!', '!', 'op', 'giai thừa'), k('%', '%', 'op', 'phần trăm'), { label: '⌫', action: 'back', kind: 'danger', aria: 'Xoá một ký tự' },
-  k('ln', 'ln(', 'fn'), k('log', 'log(', 'fn'), k('7'), k('8'), k('9'), k('÷', '÷', 'op', 'chia'),
-  k('√', 'sqrt(', 'fn', 'căn bậc hai'), k('∛', 'cbrt(', 'fn', 'căn bậc ba'), k('4'), k('5'), k('6'), k('×', '×', 'op', 'nhân'),
-  k('xʸ', '^', 'op', 'luỹ thừa'), k('|x|', 'abs(', 'fn', 'giá trị tuyệt đối'), k('1'), k('2'), k('3'), k('−', '−', 'op', 'trừ'),
-  k('π', 'π', 'fn', 'pi'), k('e', 'e', 'fn', 'hằng số e'), k('0'), k(',', ',', undefined, 'dấu thập phân'), k('Ans', 'Ans', 'fn', 'kết quả trước'), k('+', '+', 'op', 'cộng'),
+  k('sin', 'sin(', 'fn'), k('cos', 'cos(', 'fn'), k('tan', 'tan(', 'fn'), k('(', '(', 'op'), k(')', ')', 'op'), { label: 'C', action: 'clear', kind: 'danger', aria: t('Xoá hết') },
+  k('sin⁻¹', 'asin(', 'fn', 'arcsin'), k('cos⁻¹', 'acos(', 'fn', 'arccos'), k('tan⁻¹', 'atan(', 'fn', 'arctan'), k('x!', '!', 'op', t('giai thừa')), k('%', '%', 'op', t('phần trăm')), { label: '⌫', action: 'back', kind: 'danger', aria: t('Xoá một ký tự') },
+  k('ln', 'ln(', 'fn'), k('log', 'log(', 'fn'), k('7'), k('8'), k('9'), k('÷', '÷', 'op', t('chia')),
+  k('√', 'sqrt(', 'fn', t('căn bậc hai')), k('∛', 'cbrt(', 'fn', t('căn bậc ba')), k('4'), k('5'), k('6'), k('×', '×', 'op', t('nhân')),
+  k('xʸ', '^', 'op', t('luỹ thừa')), k('|x|', 'abs(', 'fn', t('giá trị tuyệt đối')), k('1'), k('2'), k('3'), k('−', '−', 'op', t('trừ')),
+  k('π', 'π', 'fn', 'pi'), k('e', 'e', 'fn', t('hằng số e')), k('0'), k(DECIMAL, DECIMAL, undefined, t('dấu thập phân')), k('Ans', 'Ans', 'fn', t('kết quả trước')), k('+', '+', 'op', t('cộng')),
 ]
 
 interface HistoryItem {
@@ -89,10 +92,10 @@ export default function CalculatorPage() {
       const result = tidy(evaluate(expr, { angle, ans }))
       setAns(result)
       setHistory((h) => [{ id: nextId++, expr: expr.trim(), result }, ...h].slice(0, 30))
-      setExpr(plainNumber(result).replace('.', ','))
+      setExpr(plainNumber(result).replace('.', DECIMAL))
       setError('')
     } catch (e) {
-      setError(e instanceof CalcError ? e.message : 'Không tính được biểu thức này')
+      setError(e instanceof CalcError ? e.message : t('Không tính được biểu thức này'))
     }
     inputRef.current?.focus()
   }
@@ -109,8 +112,8 @@ export default function CalculatorPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Máy tính khoa học"
-        description="Gõ biểu thức bằng bàn phím hoặc bấm nút: lượng giác, logarit, luỹ thừa, căn, giai thừa, π, e."
+        title={t('Máy tính khoa học')}
+        description={t('Gõ biểu thức bằng bàn phím hoặc bấm nút: lượng giác, logarit, luỹ thừa, căn, giai thừa, π, e.')}
       />
       <Box sx={{ display: 'grid', gap: 3, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.4fr) minmax(0, 1fr)' } }}>
         <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
@@ -122,10 +125,10 @@ export default function CalculatorPage() {
                 color="primary"
                 value={angle}
                 onChange={(_, v: 'deg' | 'rad' | null) => v && setAngle(v)}
-                aria-label="Đơn vị góc"
+                aria-label={t('Đơn vị góc')}
               >
-                <ToggleButton value="deg">Độ</ToggleButton>
-                <ToggleButton value="rad">Radian</ToggleButton>
+                <ToggleButton value="deg">{t('Độ')}</ToggleButton>
+                <ToggleButton value="rad">{t('Radian')}</ToggleButton>
               </ToggleButtonGroup>
               <Typography variant="caption" color="text.secondary">
                 Ans = {formatNumber(ans, 12)}
@@ -150,8 +153,8 @@ export default function CalculatorPage() {
                 spellCheck={false}
                 autoComplete="off"
                 inputMode="decimal"
-                placeholder="vd: 2 × sin(30) + √16"
-                aria-label="Biểu thức"
+                placeholder={t('vd: 2 × sin(30) + √16')}
+                aria-label={t('Biểu thức')}
                 aria-invalid={Boolean(error)}
                 onChange={(e) => change(e.target.value)}
                 onKeyDown={(e) => {
@@ -172,7 +175,7 @@ export default function CalculatorPage() {
               />
               <Typography
                 role="status"
-                aria-label="Kết quả"
+                aria-label={t('Kết quả')}
                 sx={{
                   minHeight: 36,
                   textAlign: 'right',
@@ -209,32 +212,31 @@ export default function CalculatorPage() {
               <Button
                 variant="contained"
                 onClick={equals}
-                aria-label="Bằng"
+                aria-label={t('Bằng')}
                 sx={{ gridColumn: '1 / -1', height: { xs: 44, sm: 50 }, fontSize: '1.25rem' }}
               >
                 =
               </Button>
             </Box>
             <Typography variant="caption" color="text.secondary">
-              Enter để tính, Esc để xoá. Dùng được dấu phẩy thập phân, nhân ẩn (2π, 3(4+1)) và ^ cho luỹ thừa. Dấu % là
-              chia cho 100 (50% × 200 = 100).
+              {t('Enter để tính, Esc để xoá. Dùng được dấu phẩy thập phân, nhân ẩn (2π, 3(4+1)) và ^ cho luỹ thừa. Dấu % là chia cho 100 (50% × 200 = 100).')}
             </Typography>
           </Stack>
         </Paper>
 
         <Section
-          title="Lịch sử"
+          title={t('Lịch sử')}
           action={
             history.length > 0 ? (
               <Button size="small" onClick={() => setHistory([])}>
-                Xoá lịch sử
+                {t('Xoá lịch sử')}
               </Button>
             ) : undefined
           }
         >
           {history.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
-              Các phép tính đã thực hiện sẽ hiện ở đây. Bấm vào một dòng để dùng lại.
+              {t('Các phép tính đã thực hiện sẽ hiện ở đây. Bấm vào một dòng để dùng lại.')}
             </Typography>
           ) : (
             <Stack spacing={0.5} sx={{ maxHeight: 420, overflowY: 'auto' }}>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../../i18n/index.ts'
 
 /** Trạng thái của API chạy kèm dev server (server/net-api.ts). */
 export type ServerState =
@@ -45,16 +46,16 @@ export async function netApi<T>(endpoint: string, params: Record<string, string>
       headers: { 'X-Net-Api': '1' },
     })
   } catch {
-    throw new Error('Không gọi được API của app — dev server còn chạy không?')
+    throw new Error(t('Không gọi được API của app — dev server còn chạy không?'))
   }
   let body: unknown
   try {
     body = await res.json()
   } catch {
-    throw new Error('API của app trả về dữ liệu không hợp lệ.')
+    throw new Error(t('API của app trả về dữ liệu không hợp lệ.'))
   }
   if (!res.ok) {
-    throw new Error((body as { error?: string }).error ?? `API báo lỗi ${res.status}.`)
+    throw new Error((body as { error?: string }).error ?? t('API báo lỗi {status}.', { status: res.status }))
   }
   return body as T
 }

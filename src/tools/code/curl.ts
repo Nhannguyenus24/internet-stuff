@@ -1,5 +1,7 @@
 /** Phân tích một lệnh curl thành các phần có cấu trúc. Chỉ đọc chuỗi — không bao giờ chạy lệnh hay gửi request. */
 
+import { t } from '../../i18n/index.ts'
+
 export class CurlError extends Error {}
 
 interface Word {
@@ -36,7 +38,7 @@ export function shellSplit(src: string): Word[] {
       while (i < n && src[i] !== '\n') i++
     } else if (c === "'") {
       const close = src.indexOf("'", i + 1)
-      if (close < 0) throw new CurlError("Thiếu dấu nháy đơn ' đóng chuỗi.")
+      if (close < 0) throw new CurlError(t("Thiếu dấu nháy đơn ' đóng chuỗi."))
       cur = (cur ?? '') + src.slice(i + 1, close)
       quoted = true
       i = close + 1
@@ -44,7 +46,7 @@ export function shellSplit(src: string): Word[] {
       let j = i + 2
       let text = ''
       for (;;) {
-        if (j >= n) throw new CurlError("Thiếu dấu nháy đơn ' đóng chuỗi $'…'.")
+        if (j >= n) throw new CurlError(t("Thiếu dấu nháy đơn ' đóng chuỗi $'…'."))
         const d = src[j]
         if (d === "'") break
         if (d !== '\\') {
@@ -81,7 +83,7 @@ export function shellSplit(src: string): Word[] {
       let j = i + 1
       let text = ''
       for (;;) {
-        if (j >= n) throw new CurlError('Thiếu dấu nháy kép " đóng chuỗi.')
+        if (j >= n) throw new CurlError(t('Thiếu dấu nháy kép " đóng chuỗi.'))
         const d = src[j]
         if (d === '"') break
         if (d === '\\' && j + 1 < n) {
@@ -146,22 +148,22 @@ const SHORT_FLAGS: Record<string, string> = {
 }
 
 const FLAG_MEANING: Record<string, string> = {
-  location: 'Tự đi theo chuyển hướng (3xx)',
-  insecure: 'Bỏ qua kiểm tra chứng chỉ TLS — không an toàn',
-  head: 'Chỉ lấy header (phương thức HEAD)',
-  get: 'Gửi dữ liệu -d qua chuỗi truy vấn với GET',
-  silent: 'Không in tiến trình',
-  'show-error': 'Vẫn in lỗi khi ở chế độ im lặng',
-  verbose: 'In chi tiết quá trình kết nối',
-  include: 'In cả header của phản hồi',
-  fail: 'Thoát với mã lỗi khi HTTP ≥ 400',
-  compressed: 'Yêu cầu phản hồi nén (gzip, br…) và tự giải nén',
-  'remote-name': 'Lưu ra file theo tên trên máy chủ',
-  http2: 'Dùng HTTP/2',
-  'http1.1': 'Dùng HTTP/1.1',
-  http3: 'Dùng HTTP/3',
-  'no-buffer': 'Không đệm đầu ra',
-  globoff: 'Tắt cú pháp {} [] trong URL',
+  location: t('Tự đi theo chuyển hướng (3xx)'),
+  insecure: t('Bỏ qua kiểm tra chứng chỉ TLS — không an toàn'),
+  head: t('Chỉ lấy header (phương thức HEAD)'),
+  get: t('Gửi dữ liệu -d qua chuỗi truy vấn với GET'),
+  silent: t('Không in tiến trình'),
+  'show-error': t('Vẫn in lỗi khi ở chế độ im lặng'),
+  verbose: t('In chi tiết quá trình kết nối'),
+  include: t('In cả header của phản hồi'),
+  fail: t('Thoát với mã lỗi khi HTTP ≥ 400'),
+  compressed: t('Yêu cầu phản hồi nén (gzip, br…) và tự giải nén'),
+  'remote-name': t('Lưu ra file theo tên trên máy chủ'),
+  http2: t('Dùng HTTP/2'),
+  'http1.1': t('Dùng HTTP/1.1'),
+  http3: t('Dùng HTTP/3'),
+  'no-buffer': t('Không đệm đầu ra'),
+  globoff: t('Tắt cú pháp {} [] trong URL'),
 }
 
 export interface CurlOption {
@@ -193,13 +195,13 @@ export function parseCurl(src: string): ParsedCurl {
   let words = shellSplit(src.trim())
   const warnings: string[] = []
   if (words[0]?.value === '$' && !words[0].quoted) words = words.slice(1) // dấu nhắc lệnh dán kèm
-  if (words.length === 0) throw new CurlError('Chưa có lệnh nào.')
+  if (words.length === 0) throw new CurlError(t('Chưa có lệnh nào.'))
   if (!/(^|[\\/])curl(\.exe)?$/i.test(words[0].value)) {
-    throw new CurlError('Lệnh phải bắt đầu bằng "curl".')
+    throw new CurlError(t('Lệnh phải bắt đầu bằng "curl".'))
   }
   const stop = words.findIndex((w, idx) => idx > 0 && !w.quoted && /^(\||\|\||&&|;|>|>>|2>&1|&)$/.test(w.value))
   if (stop > 0) {
-    warnings.push(`Phần từ "${words[stop].value}" trở đi là lệnh shell khác (ống dẫn / chuyển hướng) — đã bỏ qua.`)
+    warnings.push(t('Phần từ "{word}" trở đi là lệnh shell khác (ống dẫn / chuyển hướng) — đã bỏ qua.', { word: words[stop].value }))
     words = words.slice(0, stop)
   }
 
@@ -209,7 +211,7 @@ export function parseCurl(src: string): ParsedCurl {
   let optionsEnded = false
   const takeValue = (name: string): string => {
     const w = words[k++]
-    if (!w) throw new CurlError(`Tuỳ chọn --${name} thiếu giá trị.`)
+    if (!w) throw new CurlError(t('Tuỳ chọn --{name} thiếu giá trị.', { name }))
     return w.value
   }
 
@@ -232,7 +234,7 @@ export function parseCurl(src: string): ParsedCurl {
         if (name === 'url') urls.push(value)
         ordered.push({ name, value })
       } else {
-        if (eq > 0) warnings.push(`Không rõ tuỳ chọn ${w} — giữ nguyên như một cờ.`)
+        if (eq > 0) warnings.push(t('Không rõ tuỳ chọn {option} — giữ nguyên như một cờ.', { option: w }))
         ordered.push({ name: eq > 0 ? w.slice(2) : name })
       }
       continue
@@ -249,7 +251,7 @@ export function parseCurl(src: string): ParsedCurl {
       const flag = SHORT_FLAGS[ch]
       if (flag) ordered.push({ name: flag })
       else {
-        warnings.push(`Không rõ tuỳ chọn ngắn -${ch}.`)
+        warnings.push(t('Không rõ tuỳ chọn ngắn -{flag}.', { flag: ch }))
         ordered.push({ name: `-${ch}` })
       }
     }
@@ -310,10 +312,10 @@ export function parseCurl(src: string): ParsedCurl {
             ? 'PUT'
             : 'GET')
 
-  if (urls.length === 0) warnings.push('Không thấy URL trong lệnh.')
-  if (has('insecure')) warnings.push('Lệnh có -k / --insecure: bỏ qua kiểm tra chứng chỉ TLS.')
+  if (urls.length === 0) warnings.push(t('Không thấy URL trong lệnh.'))
+  if (has('insecure')) warnings.push(t('Lệnh có -k / --insecure: bỏ qua kiểm tra chứng chỉ TLS.'))
   if (data.some((d) => d.option !== 'data-raw' && d.option !== 'data-urlencode' && d.value.startsWith('@'))) {
-    warnings.push('Dữ liệu bắt đầu bằng @ nghĩa là curl sẽ đọc nội dung từ file đó.')
+    warnings.push(t('Dữ liệu bắt đầu bằng @ nghĩa là curl sẽ đọc nội dung từ file đó.'))
   }
 
   return { urls, method, methodExplicit: explicit !== undefined, headers, data, form, user, flags, others, ordered, warnings }

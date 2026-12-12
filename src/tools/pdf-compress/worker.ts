@@ -1,9 +1,20 @@
 import loadGhostscript from '@okathira/ghostpdl-wasm'
 import wasmUrl from '@okathira/ghostpdl-wasm/gs.wasm?url'
-import { buildArgs, type WorkerRequest, type WorkerResponse } from './engine.ts'
+import { buildArgs, type WorkerErrorCode, type WorkerRequest, type WorkerResponse } from './engine.ts'
 
 const ctx = self as unknown as Worker
 const send = (msg: WorkerResponse, transfer: Transferable[] = []) => ctx.postMessage(msg, transfer)
+
+/** Lỗi có mã: luồng chính dịch ra thông báo theo ngôn ngữ đang dùng */
+class CodedError extends Error {
+  code: WorkerErrorCode
+  exitCode?: number
+  constructor(code: WorkerErrorCode, exitCode?: number) {
+    super(code)
+    this.code = code
+    this.exitCode = exitCode
+  }
+}
 
 // Biên dịch WASM một lần; mỗi lần nén dùng một instance mới để Ghostscript luôn sạch trạng thái.
 let compiled: Promise<WebAssembly.Module> | undefined
@@ -43,7 +54,7 @@ async function compress({ id, file, options }: WorkerRequest): Promise<ArrayBuff
   try {
     code = gs.callMain(buildArgs(options, 'in.pdf', 'out.pdf'))
   } catch (e) {
-    throw new Error(describe(errors) || String(e), { cause: e })
+    throw describe(errors) ?? new Error(String(e), { cause: e })
   }
 
   let out: Uint8Array | undefined
@@ -53,20 +64,21 @@ async function compress({ id, file, options }: WorkerRequest): Promise<ArrayBuff
     // không có file kết quả
   }
   if (code !== 0 || !out || out.length < 100) {
-    throw new Error(describe(errors) || `Ghostscript thoát với mã ${code}`)
+    throw describe(errors) ?? new CodedError('exit', code)
   }
   // Sao chép ra khỏi bộ nhớ WASM để chuyển về luồng chính
   return out.slice().buffer as ArrayBuffer
 }
 
-function describe(errors: string[]): string {
+function describe(errors: string[]): Error | undefined {
   const text = errors.join('\n')
-  if (/password|encrypt/i.test(text)) return 'File PDF có mật khẩu — hãy gỡ mật khẩu trước khi nén.'
-  if (/out of memory|Cannot enlarge memory|VMerror/i.test(text)) return 'Hết bộ nhớ — file quá lớn cho trình duyệt này.'
+  if (/password|encrypt/i.test(text)) return new CodedError('password')
+  if (/out of memory|Cannot enlarge memory|VMerror/i.test(text)) return new CodedError('memory')
   if (/Unrecoverable error|Undefined in|syntaxerror|No pages will be processed/i.test(text)) {
-    return 'File bị hỏng hoặc không phải PDF hợp lệ.'
+    return new CodedError('invalid')
   }
-  return errors.slice(-3).join(' ').trim()
+  const tail = errors.slice(-3).join(' ').trim()
+  return tail ? new Error(tail) : undefined
 }
 
 ctx.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
@@ -75,6 +87,11 @@ ctx.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
     const buffer = await compress(ev.data)
     send({ id, type: 'done', buffer }, [buffer])
   } catch (e) {
-    send({ id, type: 'error', message: e instanceof Error ? e.message : String(e) })
+    send({
+      id,
+      type: 'error',
+      message: e instanceof Error ? e.message : String(e),
+      ...(e instanceof CodedError ? { code: e.code, exitCode: e.exitCode } : {}),
+    })
   }
 }

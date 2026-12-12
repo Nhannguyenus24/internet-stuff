@@ -1,4 +1,5 @@
 import jsQR from 'jsqr'
+import { t } from '../../i18n/index.ts'
 
 export interface Decoded {
   text: string
@@ -84,7 +85,7 @@ export async function decodeFile(file: Blob): Promise<Decoded | null> {
     try {
       await img.decode()
     } catch {
-      throw new Error('Trình duyệt không đọc được ảnh này (định dạng không hỗ trợ hoặc file hỏng).')
+      throw new Error(t('Trình duyệt không đọc được ảnh này (định dạng không hỗ trợ hoặc file hỏng).'))
     }
     return await decode(img, img.naturalWidth || 512, img.naturalHeight || 512, true)
   } finally {

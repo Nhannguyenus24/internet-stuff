@@ -1,5 +1,7 @@
 // Máy tính khoa học: tự phân tích cú pháp (recursive descent), không dùng eval.
 
+import { t } from '../../i18n/index.ts'
+
 export class CalcError extends Error {}
 
 export interface CalcContext {
@@ -28,7 +30,7 @@ function tokenize(src: string): Token[] {
     if (/[\d.,]/.test(ch)) {
       // Số: chấp nhận dấu phẩy thập phân và dạng 1.5e-3
       const m = /^(\d+[.,]?\d*|[.,]\d+)(e[+-]?\d+)?/i.exec(src.slice(i))
-      if (!m) throw new CalcError(`Số không hợp lệ ở vị trí ${i + 1}`)
+      if (!m) throw new CalcError(t('Số không hợp lệ ở vị trí {position}', { position: i + 1 }))
       out.push({ t: 'num', v: Number(m[0].replace(',', '.')), pos: i })
       i += m[0].length
       continue
@@ -55,7 +57,7 @@ function tokenize(src: string): Token[] {
       out.push({ t: 'op', v: op, pos: i++ })
       continue
     }
-    throw new CalcError(`Ký tự lạ “${ch}” ở vị trí ${i + 1}`)
+    throw new CalcError(t('Ký tự lạ “{char}” ở vị trí {position}', { char: ch, position: i + 1 }))
   }
   return out
 }
@@ -66,8 +68,8 @@ const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E, tau: 2 * Mat
 const snap = (v: number) => Math.round(v * 1e15) / 1e15
 
 function factorial(n: number): number {
-  if (n < 0 || !Number.isInteger(n)) throw new CalcError('Giai thừa chỉ áp dụng cho số nguyên không âm')
-  if (n > 170) throw new CalcError('Kết quả quá lớn')
+  if (n < 0 || !Number.isInteger(n)) throw new CalcError(t('Giai thừa chỉ áp dụng cho số nguyên không âm'))
+  if (n > 170) throw new CalcError(t('Kết quả quá lớn'))
   let r = 1
   for (let i = 2; i <= n; i++) r *= i
   return r
@@ -83,12 +85,12 @@ function callFunction(name: string, x: number, ctx: CalcContext): number {
       return snap(Math.cos(toRad(x)))
     case 'tan': {
       const r = toRad(x)
-      if (Math.abs(snap(Math.cos(r))) === 0) throw new CalcError('tan không xác định tại góc này')
+      if (Math.abs(snap(Math.cos(r))) === 0) throw new CalcError(t('tan không xác định tại góc này'))
       return snap(Math.tan(r))
     }
     case 'asin':
     case 'acos':
-      if (x < -1 || x > 1) throw new CalcError(`${name} chỉ nhận giá trị từ −1 đến 1`)
+      if (x < -1 || x > 1) throw new CalcError(t('{name} chỉ nhận giá trị từ −1 đến 1', { name }))
       return snap(fromRad(name === 'asin' ? Math.asin(x) : Math.acos(x)))
     case 'atan':
       return snap(fromRad(Math.atan(x)))
@@ -101,10 +103,10 @@ function callFunction(name: string, x: number, ctx: CalcContext): number {
     case 'ln':
     case 'log':
     case 'log2':
-      if (x <= 0) throw new CalcError('Logarit chỉ xác định với số dương')
+      if (x <= 0) throw new CalcError(t('Logarit chỉ xác định với số dương'))
       return name === 'ln' ? Math.log(x) : name === 'log' ? Math.log10(x) : Math.log2(x)
     case 'sqrt':
-      if (x < 0) throw new CalcError('Không lấy được căn bậc hai của số âm')
+      if (x < 0) throw new CalcError(t('Không lấy được căn bậc hai của số âm'))
       return Math.sqrt(x)
     case 'cbrt':
       return Math.cbrt(x)
@@ -119,7 +121,7 @@ function callFunction(name: string, x: number, ctx: CalcContext): number {
     case 'round':
       return Math.round(x)
     default:
-      throw new CalcError(`Không biết hàm “${name}”`)
+      throw new CalcError(t('Không biết hàm “{name}”', { name }))
   }
 }
 
@@ -131,17 +133,17 @@ export const FUNCTIONS = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', '
  */
 export function evaluate(src: string, ctx: CalcContext): number {
   const tokens = tokenize(src)
-  if (tokens.length === 0) throw new CalcError('Chưa nhập biểu thức')
+  if (tokens.length === 0) throw new CalcError(t('Chưa nhập biểu thức'))
   let p = 0
   const peek = () => tokens[p] as Token | undefined
   const isOp = (v: string) => {
-    const t = peek()
-    return t?.t === 'op' && t.v === v
+    const tok = peek()
+    return tok?.t === 'op' && tok.v === v
   }
   const fail = (): never => {
-    const t = peek()
-    if (!t) throw new CalcError('Biểu thức chưa hoàn chỉnh')
-    throw new CalcError(`Lỗi cú pháp ở vị trí ${t.pos + 1}`)
+    const tok = peek()
+    if (!tok) throw new CalcError(t('Biểu thức chưa hoàn chỉnh'))
+    throw new CalcError(t('Lỗi cú pháp ở vị trí {position}', { position: tok.pos + 1 }))
   }
 
   function expr(): number {
@@ -166,12 +168,12 @@ export function evaluate(src: string, ctx: CalcContext): number {
       } else if (isOp('/')) {
         p++
         const d = unary()
-        if (d === 0) throw new CalcError('Không thể chia cho 0')
+        if (d === 0) throw new CalcError(t('Không thể chia cho 0'))
         v /= d
       } else {
         // Nhân ẩn: theo sau là tên (hàm/hằng) hoặc dấu mở ngoặc
-        const t = peek()
-        if (t && (t.t === 'id' || (t.t === 'op' && t.v === '('))) v *= power()
+        const tok = peek()
+        if (tok && (tok.t === 'id' || (tok.t === 'op' && tok.v === '('))) v *= power()
         else return v
       }
     }
@@ -195,7 +197,7 @@ export function evaluate(src: string, ctx: CalcContext): number {
       p++
       const exp = unary() // kết hợp phải, cho phép 2^-3
       const r = Math.pow(base, exp)
-      if (Number.isNaN(r)) throw new CalcError('Luỹ thừa không xác định (cơ số âm với số mũ lẻ)')
+      if (Number.isNaN(r)) throw new CalcError(t('Luỹ thừa không xác định (cơ số âm với số mũ lẻ)'))
       return r
     }
     return base
@@ -215,38 +217,38 @@ export function evaluate(src: string, ctx: CalcContext): number {
   }
 
   function primary(): number {
-    const t = peek()
-    if (!t) return fail()
-    if (t.t === 'num') {
+    const tok = peek()
+    if (!tok) return fail()
+    if (tok.t === 'num') {
       p++
-      return t.v
+      return tok.v
     }
-    if (t.t === 'op' && t.v === '(') {
+    if (tok.t === 'op' && tok.v === '(') {
       p++
       const v = expr()
       if (!isOp(')')) {
-        if (!peek()) throw new CalcError('Thiếu dấu đóng ngoặc )')
+        if (!peek()) throw new CalcError(t('Thiếu dấu đóng ngoặc )'))
         fail()
       }
       p++
       return v
     }
-    if (t.t === 'id') {
+    if (tok.t === 'id') {
       p++
-      if (t.v === 'ans') return ctx.ans
-      if (t.v in CONSTANTS) return CONSTANTS[t.v]
-      if (!FUNCTIONS.includes(t.v)) throw new CalcError(`Không biết “${t.v}”`)
+      if (tok.v === 'ans') return ctx.ans
+      if (tok.v in CONSTANTS) return CONSTANTS[tok.v]
+      if (!FUNCTIONS.includes(tok.v)) throw new CalcError(t('Không biết “{name}”', { name: tok.v }))
       // Hàm: sin(…) hoặc √9, sin 30 (đối số là một thừa số)
       const arg = isOp('(') ? primary() : unary()
-      return callFunction(t.v, arg, ctx)
+      return callFunction(tok.v, arg, ctx)
     }
     return fail()
   }
 
   const result = expr()
   if (p < tokens.length) fail()
-  if (Number.isNaN(result)) throw new CalcError('Kết quả không xác định')
-  if (!Number.isFinite(result)) throw new CalcError('Kết quả quá lớn')
+  if (Number.isNaN(result)) throw new CalcError(t('Kết quả không xác định'))
+  if (!Number.isFinite(result)) throw new CalcError(t('Kết quả quá lớn'))
   return result
 }
 

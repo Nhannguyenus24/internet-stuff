@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { blockText, type Block, type PdfText } from './pdfText.ts'
 import { sanitizeCss, sanitizeTree } from './sanitize.ts'
+import { language, t } from '../../i18n/index.ts'
 
 // ───────────────────────── EPUB → HTML ─────────────────────────
 
@@ -60,7 +61,7 @@ const byLocalName = (root: Document | Element, name: string) =>
 function parseXml(text: string, what: string): Document {
   const doc = new DOMParser().parseFromString(text, 'application/xml')
   if (doc.getElementsByTagName('parsererror').length > 0) {
-    throw new Error(`EPUB lỗi cấu trúc: không đọc được ${what}.`)
+    throw new Error(t('EPUB lỗi cấu trúc: không đọc được {what}.', { what }))
   }
   return doc
 }
@@ -103,15 +104,15 @@ export function readEpub(data: Uint8Array): EpubContent {
   try {
     files = unzipSync(data)
   } catch (e) {
-    throw new Error('Không mở được file — file hỏng hoặc không phải EPUB.', { cause: e })
+    throw new Error(t('Không mở được file — file hỏng hoặc không phải EPUB.'), { cause: e })
   }
   if (files['META-INF/encryption.xml'] && files['META-INF/rights.xml']) {
-    throw new Error('EPUB này có khoá bản quyền (DRM) nên không đọc được.')
+    throw new Error(t('EPUB này có khoá bản quyền (DRM) nên không đọc được.'))
   }
   const containerFile = files['META-INF/container.xml']
-  if (!containerFile) throw new Error('Không phải EPUB hợp lệ (thiếu META-INF/container.xml).')
+  if (!containerFile) throw new Error(t('Không phải EPUB hợp lệ (thiếu META-INF/container.xml).'))
   const opfPath = byLocalName(parseXml(strFromU8(containerFile), 'container.xml'), 'rootfile')[0]?.getAttribute('full-path')
-  if (!opfPath || !files[opfPath]) throw new Error('Không phải EPUB hợp lệ (không tìm thấy file OPF).')
+  if (!opfPath || !files[opfPath]) throw new Error(t('Không phải EPUB hợp lệ (không tìm thấy file OPF).'))
   const opf = parseXml(strFromU8(files[opfPath]), 'file OPF')
 
   const manifest = new Map<string, { path: string; type: string }>()
@@ -198,7 +199,7 @@ export function readEpub(data: Uint8Array): EpubContent {
     out.body.appendChild(section)
     chapters++
   }
-  if (chapters === 0) throw new Error('EPUB không có chương nào đọc được.')
+  if (chapters === 0) throw new Error(t('EPUB không có chương nào đọc được.'))
 
   const meta = (name: string) => byLocalName(opf, name)[0]?.textContent?.trim() ?? ''
   return {
@@ -224,6 +225,8 @@ export interface EpubOptions {
 interface Chapter {
   title: string
   blocks: Block[]
+  /** Chương chia theo số trang (không phải theo tiêu đề) */
+  byPages?: boolean
 }
 
 /** Ký tự điều khiển (trừ tab/xuống dòng) không hợp lệ trong XML 1.0 */
@@ -252,7 +255,7 @@ export function splitChapters(pdf: PdfText, o: EpubOptions): Chapter[] {
     if (top !== undefined) {
       for (const b of all) {
         if (isBreak(b) || chapters.length === 0) {
-          chapters.push({ title: isBreak(b) ? blockText(b) : 'Mở đầu', blocks: [] })
+          chapters.push({ title: isBreak(b) ? blockText(b) : t('Mở đầu'), blocks: [] })
         }
         chapters[chapters.length - 1].blocks.push(b)
       }
@@ -266,7 +269,11 @@ export function splitChapters(pdf: PdfText, o: EpubOptions): Chapter[] {
     if (blocks.length === 0) continue
     const from = group[0].number
     const to = group[group.length - 1].number
-    chapters.push({ title: from === to ? `Trang ${from}` : `Trang ${from}–${to}`, blocks })
+    chapters.push({
+      title: from === to ? t('Trang {from}', { from }) : t('Trang {from}–{to}', { from, to }),
+      blocks,
+      byPages: true,
+    })
   }
   return chapters
 }
@@ -274,10 +281,10 @@ export function splitChapters(pdf: PdfText, o: EpubOptions): Chapter[] {
 function blockXhtml(b: Block): string {
   const inner = b.runs
     .map((r) => {
-      let t = xml(r.text)
-      if (r.italic) t = `<em>${t}</em>`
-      if (r.bold && b.kind !== 'heading') t = `<strong>${t}</strong>`
-      return t
+      let s = xml(r.text)
+      if (r.italic) s = `<em>${s}</em>`
+      if (r.bold && b.kind !== 'heading') s = `<strong>${s}</strong>`
+      return s
     })
     .join('')
   const tag = b.kind === 'heading' ? `h${b.level ?? 3}` : 'p'
@@ -286,16 +293,17 @@ function blockXhtml(b: Block): string {
 
 export function buildEpub(pdf: PdfText, o: EpubOptions): Blob {
   const chapters = splitChapters(pdf, o)
-  if (chapters.length === 0) throw new Error('PDF không có chữ để đưa vào EPUB.')
-  const title = o.title.trim() || 'Tài liệu'
+  if (chapters.length === 0) throw new Error(t('PDF không có chữ để đưa vào EPUB.'))
+  const title = o.title.trim() || t('Tài liệu')
   const author = o.author.trim()
+  const lang = language().code
   const uuid = crypto.randomUUID()
   const modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z')
   const name = (i: number) => `ch${String(i + 1).padStart(3, '0')}.xhtml`
 
   const page = (heading: string, body: string, extraHead = '') => `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="vi" xml:lang="vi">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${lang}" xml:lang="${lang}">
 <head>
 <meta charset="utf-8"/>
 <title>${xml(heading)}</title>
@@ -307,11 +315,11 @@ ${body}
 </html>`
 
   const opf = `<?xml version="1.0" encoding="utf-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="vi">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="${lang}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="bookid">urn:uuid:${uuid}</dc:identifier>
 <dc:title>${xml(title)}</dc:title>
-<dc:language>vi</dc:language>${author ? `\n<dc:creator>${xml(author)}</dc:creator>` : ''}
+<dc:language>${lang}</dc:language>${author ? `\n<dc:creator>${xml(author)}</dc:creator>` : ''}
 <meta property="dcterms:modified">${modified}</meta>
 </metadata>
 <manifest>
@@ -326,9 +334,9 @@ ${chapters.map((_, i) => `<itemref idref="ch${i + 1}"/>`).join('\n')}
 </package>`
 
   const nav = page(
-    'Mục lục',
+    t('Mục lục'),
     `<nav epub:type="toc" id="toc">
-<h1>Mục lục</h1>
+<h1>${xml(t('Mục lục'))}</h1>
 <ol>
 ${chapters.map((c, i) => `<li><a href="${name(i)}">${xml(c.title)}</a></li>`).join('\n')}
 </ol>

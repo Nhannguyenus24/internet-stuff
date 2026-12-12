@@ -20,6 +20,7 @@ import {
 } from './codec.ts'
 import TransformPage, { type TransformMode } from './TransformPage.tsx'
 import { MONO } from '../../theme.ts'
+import { t } from '../../i18n/index.ts'
 
 
 function NumberBases() {
@@ -32,10 +33,10 @@ function NumberBases() {
       <Stack spacing={2}>
         <Box>
           <Typography variant="h6" component="h2">
-            Đổi hệ đếm
+            {t('Đổi hệ đếm')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Gõ vào ô bất kỳ, các ô còn lại tự cập nhật. Số lớn tuỳ ý (BigInt), nhận cả số âm.
+            {t('Gõ vào ô bất kỳ, các ô còn lại tự cập nhật. Số lớn tuỳ ý (BigInt), nhận cả số âm.')}
           </Typography>
         </Box>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
@@ -48,7 +49,7 @@ function NumberBases() {
                 label={b.label}
                 value={text}
                 error={editing && invalid}
-                helperText={editing && invalid ? 'Không hợp lệ ở hệ đếm này' : undefined}
+                helperText={editing && invalid ? t('Không hợp lệ ở hệ đếm này') : undefined}
                 onChange={(e) => setEdit({ base: b.id, text: e.target.value })}
                 onFocus={() => setEdit({ base: b.id, text })}
                 slotProps={{
@@ -76,19 +77,19 @@ export default function HexPage() {
   const modes: TransformMode[] = [
     {
       id: 'encode',
-      label: 'Văn bản → Hex',
-      inputLabel: 'Văn bản',
-      outputLabel: 'Hex (byte UTF-8)',
+      label: t('Văn bản → Hex'),
+      inputLabel: t('Văn bản'),
+      outputLabel: t('Hex (byte UTF-8)'),
       sample: 'Xin chào 👋',
       reverse: 'decode',
       run: (s) => textToHex(s, sep, upper),
     },
     {
       id: 'decode',
-      label: 'Hex → Văn bản',
+      label: t('Hex → Văn bản'),
       inputLabel: 'Hex',
-      outputLabel: 'Văn bản',
-      placeholder: '58 69 6e   hoặc   58:69:6E   hoặc   0x58 0x69 0x6e',
+      outputLabel: t('Văn bản'),
+      placeholder: t('58 69 6e   hoặc   58:69:6E   hoặc   0x58 0x69 0x6e'),
       sample: '58 69 6e 20 63 68 c3 a0 6f 20 f0 9f 91 8b',
       reverse: 'encode',
       run: hexToText,
@@ -96,8 +97,8 @@ export default function HexPage() {
   ]
   return (
     <TransformPage
-      title="Hex Converter"
-      description="Đổi văn bản sang dãy byte thập lục phân (UTF-8) và ngược lại, kèm bộ đổi hệ đếm thập phân / hex / nhị phân / bát phân."
+      title={t('Hex Converter')}
+      description={t('Đổi văn bản sang dãy byte thập lục phân (UTF-8) và ngược lại, kèm bộ đổi hệ đếm thập phân / hex / nhị phân / bát phân.')}
       modes={modes}
       options={(modeId) =>
         modeId === 'encode' ? (
@@ -105,24 +106,24 @@ export default function HexPage() {
             <TextField
               select
               size="small"
-              label="Ngăn cách byte"
+              label={t('Ngăn cách byte')}
               value={sep}
               onChange={(e) => setSep(e.target.value as HexSeparator)}
               sx={{ minWidth: 190 }}
             >
-              <MenuItem value="space">Dấu cách (58 69)</MenuItem>
-              <MenuItem value="none">Viết liền (5869)</MenuItem>
-              <MenuItem value="colon">Dấu hai chấm (58:69)</MenuItem>
-              <MenuItem value="0x">Tiền tố 0x (0x58 0x69)</MenuItem>
+              <MenuItem value="space">{t('Dấu cách (58 69)')}</MenuItem>
+              <MenuItem value="none">{t('Viết liền (5869)')}</MenuItem>
+              <MenuItem value="colon">{t('Dấu hai chấm (58:69)')}</MenuItem>
+              <MenuItem value="0x">{t('Tiền tố 0x (0x58 0x69)')}</MenuItem>
             </TextField>
             <FormControlLabel
               control={<Switch checked={upper} onChange={(e) => setUpper(e.target.checked)} />}
-              label="Chữ HOA"
+              label={t('Chữ HOA')}
             />
           </Stack>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            Bỏ qua dấu cách, dấu “:”, “-”, dấu phẩy và tiền tố 0x / \x.
+            {t('Bỏ qua dấu cách, dấu “:”, “-”, dấu phẩy và tiền tố 0x / \\x.')}
           </Typography>
         )
       }

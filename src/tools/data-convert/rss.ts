@@ -1,6 +1,7 @@
 /** Đọc RSS 2.0 / RSS 1.0 (RDF) / Atom thành một cấu trúc JSON thống nhất. Thuần logic. */
 import { XMLParser } from 'fast-xml-parser'
 import { validateXml } from './convert.ts'
+import { t } from '../../i18n/index.ts'
 
 type Dict = Record<string, unknown>
 const isDict = (v: unknown): v is Dict => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -180,5 +181,5 @@ export function normalizeFeed(raw: Dict): Feed {
       items,
     }) as Feed
   }
-  throw new Error('Đây là XML hợp lệ nhưng không phải RSS hay Atom (không thấy thẻ <rss>, <feed> hoặc <rdf:RDF>).')
+  throw new Error(t('Đây là XML hợp lệ nhưng không phải RSS hay Atom (không thấy thẻ <rss>, <feed> hoặc <rdf:RDF>).'))
 }

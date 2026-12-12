@@ -1,4 +1,5 @@
 import JSON5 from 'json5'
+import { t } from '../../i18n/index.ts'
 
 export interface RepairResult {
   ok: boolean
@@ -42,14 +43,14 @@ function lenient(src: string, note: (label: string) => void): string {
       if (c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '﻿' || c === ' ') {
         i++
       } else if (c === '/' && src[i + 1] === '/') {
-        note('Bỏ chú thích')
+        note(t('Bỏ chú thích@@done'))
         while (i < n && src[i] !== '\n') i++
       } else if (c === '/' && src[i + 1] === '*') {
-        note('Bỏ chú thích')
+        note(t('Bỏ chú thích@@done'))
         const end = src.indexOf('*/', i + 2)
         i = end === -1 ? n : end + 2
       } else if (c === '#' ) {
-        note('Bỏ chú thích')
+        note(t('Bỏ chú thích@@done'))
         while (i < n && src[i] !== '\n') i++
       } else {
         return
@@ -60,13 +61,13 @@ function lenient(src: string, note: (label: string) => void): string {
   const quoted = (): string => {
     const open = src[i]
     const close = open === '"' || open === "'" ? open : CLOSER[open]
-    if (open === "'") note('Đổi nháy đơn thành nháy kép')
-    else if (open !== '"') note('Đổi nháy cong thành nháy kép')
+    if (open === "'") note(t('Đổi nháy đơn thành nháy kép'))
+    else if (open !== '"') note(t('Đổi nháy cong thành nháy kép'))
     i++
     let out = ''
     for (;;) {
       if (i >= n) {
-        note('Đóng chuỗi còn thiếu dấu nháy')
+        note(t('Đóng chuỗi còn thiếu dấu nháy'))
         break
       }
       const c = src[i]
@@ -84,23 +85,23 @@ function lenient(src: string, note: (label: string) => void): string {
           out += String.fromCharCode(parseInt(src.slice(i + 2, i + 6), 16))
           i += 6
         } else if (e === 'x' && /^[0-9a-fA-F]{2}$/.test(src.slice(i + 2, i + 4))) {
-          note('Sửa ký tự thoát không hợp lệ')
+          note(t('Sửa ký tự thoát không hợp lệ'))
           out += String.fromCharCode(parseInt(src.slice(i + 2, i + 4), 16))
           i += 4
         } else if (e in SIMPLE_ESC) {
-          if (e === 'v' || e === '0') note('Sửa ký tự thoát không hợp lệ')
+          if (e === 'v' || e === '0') note(t('Sửa ký tự thoát không hợp lệ'))
           out += SIMPLE_ESC[e]
           i += 2
         } else if (e === '\n') {
           i += 2 // nối dòng kiểu JS
         } else {
-          if (!'"\\/'.includes(e) && !(e === "'" && open === "'")) note('Sửa ký tự thoát không hợp lệ')
+          if (!'"\\/'.includes(e) && !(e === "'" && open === "'")) note(t('Sửa ký tự thoát không hợp lệ'))
           out += e
           i += 2
         }
       } else {
         if (c === '\n' || c === '\r' || c === '\t') {
-          if (open === '"') note('Thoát ký tự xuống dòng/tab trong chuỗi')
+          if (open === '"') note(t('Thoát ký tự xuống dòng/tab trong chuỗi'))
         }
         out += c
         i++
@@ -128,7 +129,7 @@ function lenient(src: string, note: (label: string) => void): string {
       raw = raw.replace(/^(-?)\./, '$10.').replace(/\.(?=$|[eE])/, '')
       raw = raw.replace(/^(-?)0+(?=\d)/, '$1')
     }
-    if (raw !== original) note('Chuẩn hoá số (dấu +, số 0 thừa, hệ 16…)')
+    if (raw !== original) note(t('Chuẩn hoá số (dấu +, số 0 thừa, hệ 16…)'))
     return raw
   }
 
@@ -146,7 +147,7 @@ function lenient(src: string, note: (label: string) => void): string {
     const c = src[i]
     if (c === undefined) {
       if (depth === 0) throw new GiveUp()
-      note('Thêm giá trị null còn thiếu')
+      note(t('Thêm giá trị null còn thiếu'))
       return 'null'
     }
     if (c === '{') return object()
@@ -156,19 +157,19 @@ function lenient(src: string, note: (label: string) => void): string {
     if (num !== null) return num
     if (c === '}' || c === ']' || c === ',' || c === ':') {
       if (depth === 0) throw new GiveUp()
-      note('Thêm giá trị null còn thiếu')
+      note(t('Thêm giá trị null còn thiếu'))
       return 'null'
     }
     const word = bareword(',}];')
     if (word === '') throw new GiveUp()
     const mapped = WORDS[word.toLowerCase().replace(/^[+-]/, '')]
     if (mapped !== undefined) {
-      if (word !== mapped) note(`Đổi ${word} thành ${mapped}`)
+      if (word !== mapped) note(t('Đổi {word} thành {mapped}', { word, mapped }))
       return mapped
     }
     // Cả tài liệu chỉ là chữ trần (hoặc HTML…) thì không phải JSON hỏng — không đoán bừa
     if (depth === 0 || /[{}[\]<>]/.test(word)) throw new GiveUp()
-    note('Thêm dấu nháy cho chuỗi không có nháy')
+    note(t('Thêm dấu nháy cho chuỗi không có nháy'))
     return JSON.stringify(word)
   }
 
@@ -184,7 +185,7 @@ function lenient(src: string, note: (label: string) => void): string {
       skip()
       const c = src[i]
       if (c === undefined) {
-        note('Đóng ngoặc còn thiếu')
+        note(t('Đóng ngoặc còn thiếu'))
         break
       }
       if (c === '}') {
@@ -193,12 +194,12 @@ function lenient(src: string, note: (label: string) => void): string {
       }
       if (c === ']') {
         // ngoặc đóng sai loại: coi như đóng đối tượng
-        note('Sửa ngoặc đóng sai loại')
+        note(t('Sửa ngoặc đóng sai loại'))
         i++
         break
       }
       if (c === ',') {
-        note('Bỏ dấu phẩy thừa')
+        note(t('Bỏ dấu phẩy thừa'))
         i++
         continue
       }
@@ -208,16 +209,16 @@ function lenient(src: string, note: (label: string) => void): string {
       } else {
         key = bareword(':=,}')
         if (key === '' || /[{}[\]]/.test(key)) throw new GiveUp()
-        note('Thêm dấu nháy cho tên khoá')
+        note(t('Thêm dấu nháy cho tên khoá'))
       }
       skip()
       if (src[i] === ':') {
         i++
       } else if (src[i] === '=') {
-        note('Đổi dấu = thành dấu :')
+        note(t('Đổi dấu = thành dấu :'))
         i += src[i + 1] === '>' ? 2 : 1
       } else {
-        note('Thêm dấu : còn thiếu')
+        note(t('Thêm dấu : còn thiếu'))
       }
       const v = value()
       parts.push(`${JSON.stringify(key)}:${v}`)
@@ -225,12 +226,12 @@ function lenient(src: string, note: (label: string) => void): string {
       if (src[i] === ',') {
         i++
         skip()
-        if (src[i] === '}' || src[i] === undefined) note('Bỏ dấu phẩy thừa')
+        if (src[i] === '}' || src[i] === undefined) note(t('Bỏ dấu phẩy thừa'))
       } else if (src[i] === ';') {
-        note('Đổi dấu ; thành dấu ,')
+        note(t('Đổi dấu ; thành dấu ,'))
         i++
       } else if (src[i] !== '}' && src[i] !== undefined && src[i] !== ']') {
-        note('Thêm dấu phẩy còn thiếu')
+        note(t('Thêm dấu phẩy còn thiếu'))
       }
     }
     depth--
@@ -245,7 +246,7 @@ function lenient(src: string, note: (label: string) => void): string {
       skip()
       const c = src[i]
       if (c === undefined) {
-        note('Đóng ngoặc còn thiếu')
+        note(t('Đóng ngoặc còn thiếu'))
         break
       }
       if (c === ']') {
@@ -253,12 +254,12 @@ function lenient(src: string, note: (label: string) => void): string {
         break
       }
       if (c === '}') {
-        note('Sửa ngoặc đóng sai loại')
+        note(t('Sửa ngoặc đóng sai loại'))
         i++
         break
       }
       if (c === ',') {
-        note('Bỏ dấu phẩy thừa')
+        note(t('Bỏ dấu phẩy thừa'))
         i++
         continue
       }
@@ -267,9 +268,9 @@ function lenient(src: string, note: (label: string) => void): string {
       if (src[i] === ',') {
         i++
         skip()
-        if (src[i] === ']' || src[i] === undefined) note('Bỏ dấu phẩy thừa')
+        if (src[i] === ']' || src[i] === undefined) note(t('Bỏ dấu phẩy thừa'))
       } else if (src[i] !== ']' && src[i] !== undefined && src[i] !== '}') {
-        note('Thêm dấu phẩy còn thiếu')
+        note(t('Thêm dấu phẩy còn thiếu'))
       }
     }
     depth--
@@ -285,7 +286,7 @@ function lenient(src: string, note: (label: string) => void): string {
       continue
     }
     if (src[i] === '}' || src[i] === ']') {
-      note('Bỏ ngoặc đóng thừa')
+      note(t('Bỏ ngoặc đóng thừa'))
       i++
       continue
     }
@@ -294,7 +295,7 @@ function lenient(src: string, note: (label: string) => void): string {
     if (i === before) throw new GiveUp()
   }
   if (roots.length > 1) {
-    note('Gộp nhiều giá trị gốc thành một mảng')
+    note(t('Gộp nhiều giá trị gốc thành một mảng'))
     return `[${roots.join(',')}]`
   }
   return roots[0]
@@ -305,17 +306,17 @@ function unwrap(text: string, note: (label: string) => void): string {
   let s = text.trim()
   const fence = /^```[\w-]*\s*\n([\s\S]*?)\n?```$/.exec(s)
   if (fence) {
-    note('Bỏ khung ``` của Markdown')
+    note(t('Bỏ khung ``` của Markdown'))
     s = fence[1].trim()
   }
   const assign = /^(?:export\s+default\s+|(?:(?:export\s+)?(?:const|let|var)\s+)?[\w$.]+\s*=\s*)(?=[[{])/.exec(s)
   if (assign) {
-    note('Bỏ phần gán biến phía trước')
+    note(t('Bỏ phần gán biến phía trước'))
     s = s.slice(assign[0].length).replace(/;\s*$/, '')
   }
   const jsonp = /^[\w$.]+\s*\(\s*(?=[[{])/.exec(s)
   if (jsonp && /\)\s*;?\s*$/.test(s)) {
-    note('Bỏ lời gọi hàm bao ngoài (JSONP)')
+    note(t('Bỏ lời gọi hàm bao ngoài (JSONP)'))
     s = s.slice(jsonp[0].length).replace(/\)\s*;?\s*$/, '')
   }
   return s
@@ -331,7 +332,7 @@ function isValid(text: string): boolean {
 }
 
 export function repair(input: string): RepairResult {
-  if (input.trim() === '') return { ok: false, text: '', changes: [], error: 'Chưa có gì để sửa.' }
+  if (input.trim() === '') return { ok: false, text: '', changes: [], error: t('Chưa có gì để sửa.') }
   if (isValid(input)) return { ok: true, text: input, changes: [] }
 
   const counts = new Map<string, number>()
@@ -348,7 +349,7 @@ export function repair(input: string): RepairResult {
   try {
     const text = JSON.stringify(JSON5.parse(input))
     if (text !== undefined) {
-      return { ok: true, text, changes: [{ label: 'Đọc theo cú pháp JSON5 rồi ghi lại thành JSON chuẩn', count: 1 }] }
+      return { ok: true, text, changes: [{ label: t('Đọc theo cú pháp JSON5 rồi ghi lại thành JSON chuẩn'), count: 1 }] }
     }
   } catch {
     // rơi xuống dưới
@@ -357,6 +358,6 @@ export function repair(input: string): RepairResult {
     ok: false,
     text: '',
     changes: [],
-    error: 'Không tự sửa được — cấu trúc hỏng quá nặng. Hãy xem vị trí lỗi bên dưới và sửa tay.',
+    error: t('Không tự sửa được — cấu trúc hỏng quá nặng. Hãy xem vị trí lỗi bên dưới và sửa tay.'),
   }
 }

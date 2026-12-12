@@ -16,6 +16,7 @@ import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
+import { t, tRich } from '../../i18n/index.ts'
 import { baseName, checkerboard } from './util.ts'
 
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
@@ -48,7 +49,7 @@ export default function SvgOptimizePage() {
 
   const outcome = useMemo<Outcome>(() => {
     if (input.trim() === '') return null
-    if (!/<svg[\s>]/i.test(input)) return { ok: false, message: 'Không tìm thấy thẻ <svg> — đây có vẻ không phải mã SVG.' }
+    if (!/<svg[\s>]/i.test(input)) return { ok: false, message: t('Không tìm thấy thẻ <svg> — đây có vẻ không phải mã SVG.') }
     try {
       const { data } = optimize(input, {
         multipass,
@@ -58,7 +59,7 @@ export default function SvgOptimizePage() {
       return { ok: true, data }
     } catch (e) {
       const message = e instanceof Error ? e.message.split('\n')[0] : String(e)
-      return { ok: false, message: `SVG bị lỗi cú pháp: ${message}` }
+      return { ok: false, message: t('SVG bị lỗi cú pháp: {message}', { message }) }
     }
   }, [input, multipass, precision, keepViewBox])
 
@@ -66,7 +67,7 @@ export default function SvgOptimizePage() {
     const f = files[0]
     if (!f) return
     if (f.type !== 'image/svg+xml' && !/\.svg$/i.test(f.name)) {
-      setOpenError('Chỉ nhận file .svg.')
+      setOpenError(t('Chỉ nhận file .svg.'))
       return
     }
     setOpenError('')
@@ -93,15 +94,15 @@ export default function SvgOptimizePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tối ưu SVG"
-        description="Bỏ siêu dữ liệu thừa, làm gọn đường vẽ và số thập phân bằng SVGO — hình hiển thị vẫn như cũ."
+        title={t('Tối ưu SVG')}
+        description={t('Bỏ siêu dữ liệu thừa, làm gọn đường vẽ và số thập phân bằng SVGO — hình hiển thị vẫn như cũ.')}
       />
 
       <FileDropzone
         accept="image/svg+xml,.svg"
         multiple={false}
-        title="Kéo thả file SVG vào đây"
-        subtitle="hoặc bấm để chọn — cũng có thể dán mã vào ô bên dưới"
+        title={t('Kéo thả file SVG vào đây')}
+        subtitle={t('hoặc bấm để chọn — cũng có thể dán mã vào ô bên dưới')}
         onFiles={open}
       />
       {openError && <Alert severity="error">{openError}</Alert>}
@@ -111,16 +112,16 @@ export default function SvgOptimizePage() {
           <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
             <FormControlLabel
               control={<Switch checked={multipass} onChange={(e) => setMultipass(e.target.checked)} />}
-              label="Tối ưu nhiều lượt"
+              label={t('Tối ưu nhiều lượt')}
             />
             <FormControlLabel
               control={<Switch checked={keepViewBox} onChange={(e) => setKeepViewBox(e.target.checked)} />}
-              label="Giữ viewBox (để co giãn được)"
+              label={t('Giữ viewBox (để co giãn được)')}
             />
           </Stack>
           <Box sx={{ maxWidth: 420 }}>
             <Typography variant="body2" id="svg-precision-label">
-              Số chữ số thập phân: <b>{precision}</b>
+              {tRich('Số chữ số thập phân: <b>{precision}</b>', { b: (c) => <b>{c}</b>, precision })}
             </Typography>
             <Slider
               aria-labelledby="svg-precision-label"
@@ -132,7 +133,7 @@ export default function SvgOptimizePage() {
               onChange={(_, v) => setPrecision(v as number)}
             />
             <Typography variant="body2" color="text.secondary">
-              Càng ít chữ số file càng nhỏ, nhưng dưới 2 có thể làm hình méo nhẹ.
+              {t('Càng ít chữ số file càng nhỏ, nhưng dưới 2 có thể làm hình méo nhẹ.')}
             </Typography>
           </Box>
         </Stack>
@@ -140,7 +141,7 @@ export default function SvgOptimizePage() {
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
-          label={`SVG gốc${input ? ` · ${formatBytes(before)}` : ''}`}
+          label={input ? t('SVG gốc · {size}', { size: formatBytes(before) }) : t('SVG gốc')}
           value={input}
           onChange={(v) => {
             setInput(v)
@@ -160,7 +161,7 @@ export default function SvgOptimizePage() {
                   setFileName('')
                 }}
               >
-                Dán mẫu
+                {t('Dán mẫu')}
               </Button>
               <Button
                 size="small"
@@ -170,13 +171,13 @@ export default function SvgOptimizePage() {
                   setFileName('')
                 }}
               >
-                Xoá
+                {t('Xoá')}
               </Button>
             </>
           }
         />
         <CodeField
-          label={`Đã tối ưu${output ? ` · ${formatBytes(after)}` : ''}`}
+          label={output ? t('Đã tối ưu · {size}', { size: formatBytes(after) }) : t('Đã tối ưu')}
           value={output}
           minRows={10}
           maxRows={18}
@@ -187,7 +188,7 @@ export default function SvgOptimizePage() {
               disabled={!output}
               onClick={() => downloadText(output, outName, 'image/svg+xml;charset=utf-8')}
             >
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />
@@ -202,24 +203,24 @@ export default function SvgOptimizePage() {
             {saved > 0 ? (
               <Chip label={`−${saved}%`} color="success" size="small" />
             ) : (
-              <Chip label="Đã gọn sẵn" size="small" />
+              <Chip label={t('Đã gọn sẵn')} size="small" />
             )}
           </Stack>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontWeight: 600 }}>
-                Trước
+                {t('Trước')}
               </Typography>
               <Box sx={previewSx}>
-                <img src={toDataUrl(input)} alt="SVG gốc" style={imgStyle} />
+                <img src={toDataUrl(input)} alt={t('SVG gốc')} style={imgStyle} />
               </Box>
             </Box>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontWeight: 600 }}>
-                Sau
+                {t('Sau')}
               </Typography>
               <Box sx={previewSx}>
-                <img src={toDataUrl(output)} alt="SVG đã tối ưu" style={imgStyle} />
+                <img src={toDataUrl(output)} alt={t('SVG đã tối ưu')} style={imgStyle} />
               </Box>
             </Box>
           </Box>

@@ -17,12 +17,13 @@ import DownloadIcon from '@mui/icons-material/Download'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { t, tRich } from '../../i18n/index.ts'
 import { detectFormats, loadImage, toBlob, type OutputFormat } from '../image-convert/convert.ts'
 import { FormatQuality } from './FormatQuality.tsx'
 import { baseName, checkerboard, isImageFile } from './util.ts'
 
 const ASPECTS = [
-  { id: 'free', label: 'Tự do', value: undefined },
+  { id: 'free', label: t('Tự do'), value: undefined },
   { id: '1:1', label: '1:1', value: 1 },
   { id: '4:3', label: '4:3', value: 4 / 3 },
   { id: '3:2', label: '3:2', value: 3 / 2 },
@@ -168,7 +169,7 @@ export default function ResizeCropPage() {
       canvas.width = out.w
       canvas.height = out.h
       const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('Ảnh quá lớn so với bộ nhớ của trình duyệt.')
+      if (!ctx) throw new Error(t('Ảnh quá lớn so với bộ nhớ của trình duyệt.'))
       if (!format.alpha) {
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(0, 0, out.w, out.h)
@@ -177,7 +178,7 @@ export default function ResizeCropPage() {
       ctx.drawImage(img, region.x, region.y, region.w, region.h, 0, 0, out.w, out.h)
       const blob = await toBlob(canvas, format.mime, format.lossy ? quality / 100 : undefined)
       canvas.width = canvas.height = 0
-      if (!blob || blob.type !== format.mime) throw new Error(`Không xuất được ${format.label} — ảnh có thể quá lớn.`)
+      if (!blob || blob.type !== format.mime) throw new Error(t('Không xuất được {format} — ảnh có thể quá lớn.', { format: format.label }))
       release(result?.url)
       setResult({
         url: track(blob),
@@ -196,15 +197,15 @@ export default function ResizeCropPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Đổi kích thước / Cắt ảnh"
-        description="Kéo trên ảnh để chọn vùng cắt, rồi đặt kích thước xuất theo pixel hoặc phần trăm."
+        title={t('Đổi kích thước / Cắt ảnh')}
+        description={t('Kéo trên ảnh để chọn vùng cắt, rồi đặt kích thước xuất theo pixel hoặc phần trăm.')}
       />
 
       <FileDropzone
         accept="image/*"
         multiple={false}
-        title={source ? 'Chọn ảnh khác' : 'Kéo thả một ảnh vào đây'}
-        subtitle="hoặc bấm để chọn — JPG, PNG, WebP, AVIF, GIF, BMP, SVG…"
+        title={source ? t('Chọn ảnh khác') : t('Kéo thả một ảnh vào đây')}
+        subtitle={t('hoặc bấm để chọn — JPG, PNG, WebP, AVIF, GIF, BMP, SVG…')}
         onFiles={open}
       />
       {loadError && <Alert severity="error">{loadError}</Alert>}
@@ -225,7 +226,7 @@ export default function ResizeCropPage() {
                   color="primary"
                   value={aspectId}
                   onChange={(_, id: string | null) => id && changeAspect(id)}
-                  aria-label="Tỉ lệ vùng cắt"
+                  aria-label={t('Tỉ lệ vùng cắt')}
                   sx={{ flexWrap: 'wrap' }}
                 >
                   {ASPECTS.map((a) => (
@@ -243,7 +244,7 @@ export default function ResizeCropPage() {
                     setPx(null)
                   }}
                 >
-                  Bỏ vùng cắt
+                  {t('Bỏ vùng cắt')}
                 </Button>
               </Stack>
               <Box sx={{ display: 'flex', justifyContent: 'center', borderRadius: 1, overflow: 'hidden', bgcolor: 'action.hover' }}>
@@ -260,21 +261,25 @@ export default function ResizeCropPage() {
                 >
                   <img
                     src={source.url}
-                    alt="Ảnh gốc"
+                    alt={t('Ảnh gốc')}
                     style={{ display: 'block', maxWidth: '100%', maxHeight: '60vh' }}
                   />
                 </ReactCrop>
               </Box>
               <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                Ảnh gốc {source.width}×{source.height} · {formatBytes(source.file.size)}
-                {hasCrop && (
-                  <>
-                    {' · vùng cắt '}
-                    <b>
-                      {region.w}×{region.h}
-                    </b>
-                  </>
-                )}
+                {hasCrop
+                  ? tRich('Ảnh gốc {width}×{height} · {size} · vùng cắt <b>{crop}</b>', {
+                      b: (c) => <b>{c}</b>,
+                      width: source.width,
+                      height: source.height,
+                      size: formatBytes(source.file.size),
+                      crop: `${region.w}×${region.h}`,
+                    })
+                  : t('Ảnh gốc {width}×{height} · {size}', {
+                      width: source.width,
+                      height: source.height,
+                      size: formatBytes(source.file.size),
+                    })}
               </Typography>
             </Stack>
           </Paper>
@@ -283,7 +288,7 @@ export default function ResizeCropPage() {
             <Stack spacing={2.5}>
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                  Kích thước xuất
+                  {t('Kích thước xuất')}
                 </Typography>
                 <ToggleButtonGroup
                   exclusive
@@ -292,20 +297,20 @@ export default function ResizeCropPage() {
                   color="primary"
                   value={sizeMode}
                   onChange={(_, m: 'percent' | 'px' | null) => m && setSizeMode(m)}
-                  aria-label="Cách đặt kích thước"
+                  aria-label={t('Cách đặt kích thước')}
                 >
-                  <ToggleButton value="percent">Theo phần trăm</ToggleButton>
-                  <ToggleButton value="px">Theo pixel</ToggleButton>
+                  <ToggleButton value="percent">{t('Theo phần trăm')}</ToggleButton>
+                  <ToggleButton value="px">{t('Theo pixel')}</ToggleButton>
                 </ToggleButtonGroup>
               </Box>
 
               {sizeMode === 'percent' ? (
                 <TextField
                   size="small"
-                  label="Tỉ lệ"
+                  label={t('Tỉ lệ')}
                   value={percent}
                   error={!percentValid}
-                  helperText={!percentValid ? 'Nhập số từ 1 đến 1000' : undefined}
+                  helperText={!percentValid ? t('Nhập số từ 1 đến 1000') : undefined}
                   onChange={(e) => setPercent(e.target.value)}
                   sx={{ maxWidth: 160 }}
                   slotProps={{
@@ -317,7 +322,7 @@ export default function ResizeCropPage() {
                 <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <TextField
                     size="small"
-                    label="Rộng"
+                    label={t('Rộng')}
                     value={pxW}
                     error={!validSide(Number(pxW))}
                     onChange={(e) => editPx('w', e.target.value)}
@@ -329,7 +334,7 @@ export default function ResizeCropPage() {
                   />
                   <TextField
                     size="small"
-                    label="Cao"
+                    label={t('Cao')}
                     value={pxH}
                     error={!validSide(Number(pxH))}
                     onChange={(e) => editPx('h', e.target.value)}
@@ -341,7 +346,7 @@ export default function ResizeCropPage() {
                   />
                   <FormControlLabel
                     control={<Switch checked={lock} onChange={(e) => setLock(e.target.checked)} />}
-                    label="Giữ tỉ lệ"
+                    label={t('Giữ tỉ lệ')}
                   />
                 </Stack>
               )}
@@ -351,13 +356,9 @@ export default function ResizeCropPage() {
                 color={sizeValid ? 'text.secondary' : 'error'}
                 sx={{ fontVariantNumeric: 'tabular-nums' }}
               >
-                {sizeValid ? (
-                  <>
-                    Ảnh xuất ra: <b>{out.w}×{out.h}</b> px
-                  </>
-                ) : (
-                  `Kích thước phải là số nguyên từ 1 đến ${MAX_SIDE} px mỗi cạnh.`
-                )}
+                {sizeValid
+                  ? tRich('Ảnh xuất ra: <b>{size}</b> px', { b: (c) => <b>{c}</b>, size: `${out.w}×${out.h}` })
+                  : t('Kích thước phải là số nguyên từ 1 đến {max} px mỗi cạnh.', { max: MAX_SIDE })}
               </Typography>
 
               <FormatQuality
@@ -376,7 +377,7 @@ export default function ResizeCropPage() {
                   disabled={busy || !format || !sizeValid}
                   onClick={exportImage}
                 >
-                  {busy ? 'Đang xuất…' : 'Xuất ảnh'}
+                  {busy ? t('Đang xuất…') : t('Xuất ảnh')}
                 </Button>
               </Box>
               {error && <Alert severity="error">{error}</Alert>}
@@ -389,7 +390,7 @@ export default function ResizeCropPage() {
                 <Box
                   component="img"
                   src={result.url}
-                  alt="Kết quả"
+                  alt={t('Kết quả')}
                   sx={{ width: 72, height: 72, flexShrink: 0, objectFit: 'contain', borderRadius: 1, ...checkerboard }}
                 />
                 <Box sx={{ flexGrow: 1, minWidth: 0 }}>
@@ -408,7 +409,7 @@ export default function ResizeCropPage() {
                   startIcon={<DownloadIcon />}
                   sx={{ flexShrink: 0 }}
                 >
-                  Tải về
+                  {t('Tải về')}
                 </Button>
               </Stack>
             </Paper>

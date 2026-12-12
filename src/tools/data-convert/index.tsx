@@ -8,6 +8,7 @@ import RssFeedIcon from '@mui/icons-material/RssFeed'
 import SyncAltIcon from '@mui/icons-material/SyncAlt'
 import TableChartIcon from '@mui/icons-material/TableChart'
 import type { ToolDef } from '../types.ts'
+import { t } from '../../i18n/index.ts'
 
 const category = 'Chuyển đổi file' as const
 
@@ -15,8 +16,8 @@ export const tools: ToolDef[] = [
   {
     id: 'data-convert',
     path: '/convert/data',
-    name: 'Chuyển đổi dữ liệu',
-    description: 'JSON, XML, YAML, CSV, TSV — đổi qua lại mọi cặp, xuất bảng HTML hoặc chuỗi.',
+    name: t('Chuyển đổi dữ liệu'),
+    description: t('JSON, XML, YAML, CSV, TSV — đổi qua lại mọi cặp, xuất bảng HTML hoặc chuỗi.'),
     category,
     icon: <SyncAltIcon />,
     keywords: [
@@ -33,8 +34,8 @@ export const tools: ToolDef[] = [
   {
     id: 'csv-json',
     path: '/convert/csv-json',
-    name: 'CSV ↔ JSON',
-    description: 'Bảng CSV thành mảng JSON và ngược lại, hỗ trợ dữ liệu lồng nhau.',
+    name: t('CSV ↔ JSON'),
+    description: t('Bảng CSV thành mảng JSON và ngược lại, hỗ trợ dữ liệu lồng nhau.'),
     category,
     icon: <DataArrayIcon />,
     keywords: ['csv to json', 'json to csv', 'csv', 'json', 'tsv', 'convert', 'chuyen doi', 'bang', 'flatten', 'excel'],
@@ -43,8 +44,8 @@ export const tools: ToolDef[] = [
   {
     id: 'json-yaml',
     path: '/convert/json-yaml',
-    name: 'JSON ↔ YAML',
-    description: 'Chuyển qua lại giữa JSON và YAML.',
+    name: t('JSON ↔ YAML'),
+    description: t('Chuyển qua lại giữa JSON và YAML.'),
     category,
     icon: <DataObjectIcon />,
     keywords: ['json to yaml', 'yaml to json', 'json', 'yaml', 'yml', 'convert', 'chuyen doi', 'cau hinh', 'config'],
@@ -53,8 +54,8 @@ export const tools: ToolDef[] = [
   {
     id: 'xml-json',
     path: '/convert/xml-json',
-    name: 'XML ↔ JSON',
-    description: 'Chuyển XML thành JSON và ngược lại, giữ thuộc tính.',
+    name: t('XML ↔ JSON'),
+    description: t('Chuyển XML thành JSON và ngược lại, giữ thuộc tính.'),
     category,
     icon: <AccountTreeIcon />,
     keywords: ['xml to json', 'json to xml', 'xml', 'json', 'convert', 'chuyen doi', 'attribute', 'thuoc tinh'],
@@ -63,8 +64,8 @@ export const tools: ToolDef[] = [
   {
     id: 'csv-xlsx',
     path: '/convert/csv-xlsx',
-    name: 'CSV ↔ XLSX',
-    description: 'Đổi CSV thành file Excel và xuất trang tính Excel ra CSV.',
+    name: t('CSV ↔ XLSX'),
+    description: t('Đổi CSV thành file Excel và xuất trang tính Excel ra CSV.'),
     category,
     icon: <TableChartIcon />,
     keywords: ['csv', 'xlsx', 'excel', 'spreadsheet', 'bang tinh', 'chuyen csv sang excel', 'bom', 'utf-8'],
@@ -73,8 +74,8 @@ export const tools: ToolDef[] = [
   {
     id: 'excel-html',
     path: '/convert/excel-html',
-    name: 'Excel sang bảng HTML',
-    description: 'Xuất một trang tính .xlsx thành mã <table> sạch, có xem trước.',
+    name: t('Excel sang bảng HTML'),
+    description: t('Xuất một trang tính .xlsx thành mã <table> sạch, có xem trước.'),
     category,
     icon: <GridOnIcon />,
     keywords: ['excel to html', 'xlsx to html', 'html table', 'bang html', 'excel', 'xlsx', 'table', 'trang tinh'],
@@ -83,8 +84,8 @@ export const tools: ToolDef[] = [
   {
     id: 'rss-json',
     path: '/convert/rss-json',
-    name: 'RSS / Atom sang JSON',
-    description: 'Đọc feed RSS hoặc Atom (dán XML hoặc tải từ URL) và xuất JSON gọn.',
+    name: t('RSS / Atom sang JSON'),
+    description: t('Đọc feed RSS hoặc Atom (dán XML hoặc tải từ URL) và xuất JSON gọn.'),
     category,
     icon: <RssFeedIcon />,
     keywords: ['rss to json', 'atom to json', 'rss', 'atom', 'feed', 'xml', 'tin tuc', 'podcast', 'nguon cap du lieu'],
@@ -93,8 +94,8 @@ export const tools: ToolDef[] = [
   {
     id: 'txt-markdown',
     path: '/convert/txt-markdown',
-    name: 'TXT ↔ Markdown',
-    description: 'Markdown thành văn bản thuần hoặc HTML, và TXT thành Markdown.',
+    name: t('TXT ↔ Markdown'),
+    description: t('Markdown thành văn bản thuần hoặc HTML, và TXT thành Markdown.'),
     category,
     icon: <ArticleIcon />,
     keywords: ['txt', 'text', 'markdown', 'md', 'html', 'van ban', 'strip markdown', 'bo dinh dang'],

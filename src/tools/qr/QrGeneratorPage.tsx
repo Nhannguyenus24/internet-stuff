@@ -16,18 +16,19 @@ import Typography from '@mui/material/Typography'
 import DownloadIcon from '@mui/icons-material/Download'
 import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { downloadBlob, downloadText } from '../../lib/download.ts'
 import ColorInput from '../color/ColorInput.tsx'
 import { contrastRatio, luminance, parseHex } from '../color/colorMath.ts'
 import { buildPayload, EMPTY_FIELDS, type QrFields, type QrType } from './qrPayload.ts'
 
 const TYPES: { id: QrType; label: string }[] = [
-  { id: 'text', label: 'Văn bản / URL' },
-  { id: 'wifi', label: 'Wi-Fi' },
-  { id: 'vcard', label: 'Danh thiếp' },
-  { id: 'email', label: 'Email' },
-  { id: 'sms', label: 'SMS' },
-  { id: 'phone', label: 'Điện thoại' },
+  { id: 'text', label: t('Văn bản / URL') },
+  { id: 'wifi', label: t('Wi-Fi') },
+  { id: 'vcard', label: t('Danh thiếp') },
+  { id: 'email', label: t('Email') },
+  { id: 'sms', label: t('SMS') },
+  { id: 'phone', label: t('Điện thoại') },
 ]
 
 type Level = 'L' | 'M' | 'Q' | 'H'
@@ -71,8 +72,8 @@ export default function QrGeneratorPage() {
         const msg = e instanceof Error ? e.message : String(e)
         setError(
           /too big|amount of data/i.test(msg)
-            ? 'Nội dung quá dài so với sức chứa của mã QR ở mức sửa lỗi này — hãy rút gọn hoặc giảm mức sửa lỗi.'
-            : `Không tạo được mã QR: ${msg}`,
+            ? t('Nội dung quá dài so với sức chứa của mã QR ở mức sửa lỗi này — hãy rút gọn hoặc giảm mức sửa lỗi.')
+            : t('Không tạo được mã QR: {message}', { message: msg }),
         )
       },
     )
@@ -122,8 +123,8 @@ export default function QrGeneratorPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tạo mã QR"
-        description="Tạo mã QR cho đường dẫn, văn bản, Wi-Fi, danh thiếp, email, SMS, số điện thoại — tải PNG hoặc SVG."
+        title={t('Tạo mã QR')}
+        description={t('Tạo mã QR cho đường dẫn, văn bản, Wi-Fi, danh thiếp, email, SMS, số điện thoại — tải PNG hoặc SVG.')}
       />
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 360px' }, alignItems: 'start' }}>
@@ -132,39 +133,39 @@ export default function QrGeneratorPage() {
             <Stack spacing={2}>
               <TextField
                 select
-                label="Loại nội dung"
+                label={t('Loại nội dung')}
                 size="small"
                 value={type}
                 onChange={(e) => setType(e.target.value as QrType)}
                 slotProps={{ htmlInput: { 'data-field': 'type' } }}
               >
-                {TYPES.map((t) => (
-                  <MenuItem key={t.id} value={t.id}>
-                    {t.label}
+                {TYPES.map((opt) => (
+                  <MenuItem key={opt.id} value={opt.id}>
+                    {opt.label}
                   </MenuItem>
                 ))}
               </TextField>
 
-              {type === 'text' && text('text', 'Văn bản hoặc đường dẫn', { multiline: true, placeholder: 'https://…' })}
+              {type === 'text' && text('text', t('Văn bản hoặc đường dẫn'), { multiline: true, placeholder: 'https://…' })}
 
               {type === 'wifi' && (
                 <>
-                  {text('wifiSsid', 'Tên mạng (SSID)')}
+                  {text('wifiSsid', t('Tên mạng (SSID)'))}
                   <TextField
                     select
-                    label="Bảo mật"
+                    label={t('Bảo mật')}
                     size="small"
                     value={fields.wifiSecurity}
                     onChange={(e) => set('wifiSecurity', e.target.value as QrFields['wifiSecurity'])}
                   >
                     <MenuItem value="WPA">WPA / WPA2 / WPA3</MenuItem>
                     <MenuItem value="WEP">WEP</MenuItem>
-                    <MenuItem value="nopass">Không mật khẩu</MenuItem>
+                    <MenuItem value="nopass">{t('Không mật khẩu')}</MenuItem>
                   </TextField>
-                  {fields.wifiSecurity !== 'nopass' && text('wifiPassword', 'Mật khẩu')}
+                  {fields.wifiSecurity !== 'nopass' && text('wifiPassword', t('Mật khẩu'))}
                   <FormControlLabel
                     control={<Switch checked={fields.wifiHidden} onChange={(e) => set('wifiHidden', e.target.checked)} />}
-                    label="Mạng ẩn"
+                    label={t('Mạng ẩn')}
                   />
                 </>
               )}
@@ -172,34 +173,34 @@ export default function QrGeneratorPage() {
               {type === 'vcard' && (
                 <>
                   <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
-                    {text('vLastName', 'Họ')}
-                    {text('vFirstName', 'Tên')}
-                    {text('vOrg', 'Công ty')}
-                    {text('vTitle', 'Chức danh')}
-                    {text('vPhone', 'Điện thoại', { type: 'tel' })}
-                    {text('vEmail', 'Email', { type: 'email' })}
+                    {text('vLastName', t('Họ'))}
+                    {text('vFirstName', t('Tên'))}
+                    {text('vOrg', t('Công ty'))}
+                    {text('vTitle', t('Chức danh'))}
+                    {text('vPhone', t('Điện thoại'), { type: 'tel' })}
+                    {text('vEmail', t('Email'), { type: 'email' })}
                   </Box>
-                  {text('vUrl', 'Website', { type: 'url' })}
-                  {text('vAddress', 'Địa chỉ')}
+                  {text('vUrl', t('Website'), { type: 'url' })}
+                  {text('vAddress', t('Địa chỉ'))}
                 </>
               )}
 
               {type === 'email' && (
                 <>
-                  {text('emailTo', 'Gửi tới', { type: 'email' })}
-                  {text('emailSubject', 'Tiêu đề')}
-                  {text('emailBody', 'Nội dung', { multiline: true })}
+                  {text('emailTo', t('Gửi tới'), { type: 'email' })}
+                  {text('emailSubject', t('Tiêu đề'))}
+                  {text('emailBody', t('Nội dung'), { multiline: true })}
                 </>
               )}
 
               {type === 'sms' && (
                 <>
-                  {text('smsNumber', 'Số điện thoại', { type: 'tel' })}
-                  {text('smsMessage', 'Tin nhắn', { multiline: true })}
+                  {text('smsNumber', t('Số điện thoại'), { type: 'tel' })}
+                  {text('smsMessage', t('Tin nhắn'), { multiline: true })}
                 </>
               )}
 
-              {type === 'phone' && text('phone', 'Số điện thoại', { type: 'tel' })}
+              {type === 'phone' && text('phone', t('Số điện thoại'), { type: 'tel' })}
             </Stack>
           </Paper>
 
@@ -207,7 +208,7 @@ export default function QrGeneratorPage() {
             <Stack spacing={2.5}>
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                  Mức sửa lỗi (phần mã bị che/hỏng vẫn đọc được)
+                  {t('Mức sửa lỗi (phần mã bị che/hỏng vẫn đọc được)')}
                 </Typography>
                 <ToggleButtonGroup
                   exclusive
@@ -216,7 +217,7 @@ export default function QrGeneratorPage() {
                   color="primary"
                   value={level}
                   onChange={(_, v: Level | null) => v && setLevel(v)}
-                  aria-label="Mức sửa lỗi"
+                  aria-label={t('Mức sửa lỗi')}
                 >
                   {LEVELS.map((l) => (
                     <ToggleButton key={l.id} value={l.id}>
@@ -228,33 +229,33 @@ export default function QrGeneratorPage() {
               <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
                 <Box>
                   <Typography variant="body2" id="qr-size">
-                    Kích thước ảnh: <b>{size} px</b>
+                    {tRich('Kích thước ảnh: <b>{size} px</b>', { b: (c) => <b>{c}</b>, size })}
                   </Typography>
                   <Slider aria-labelledby="qr-size" min={128} max={2048} step={32} value={size} onChange={(_, v) => setSize(v as number)} />
                 </Box>
                 <Box>
                   <Typography variant="body2" id="qr-margin">
-                    Lề trắng: <b>{margin} ô</b>
+                    {tRich('Lề trắng: <b>{margin} ô</b>', { b: (c) => <b>{c}</b>, margin })}
                   </Typography>
                   <Slider aria-labelledby="qr-margin" min={0} max={10} value={margin} onChange={(_, v) => setMargin(v as number)} />
                 </Box>
               </Box>
               <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
-                <ColorInput label="Màu mã" value={dark} onChange={setDark} />
-                <ColorInput label="Màu nền" value={light} onChange={setLight} />
+                <ColorInput label={t('Màu mã')} value={dark} onChange={setDark} />
+                <ColorInput label={t('Màu nền')} value={light} onChange={setLight} />
               </Box>
               {inverted ? (
                 <Alert severity="warning">
-                  Mã sáng trên nền tối (đảo màu) — nhiều ứng dụng quét không đọc được. Nên để mã tối trên nền sáng.
+                  {t('Mã sáng trên nền tối (đảo màu) — nhiều ứng dụng quét không đọc được. Nên để mã tối trên nền sáng.')}
                 </Alert>
               ) : (
                 ratio < 4 && (
                   <Alert severity="warning">
-                    Màu mã và màu nền quá gần nhau (tương phản {ratio.toFixed(1)}:1) — máy quét có thể không đọc được.
+                    {t('Màu mã và màu nền quá gần nhau (tương phản {ratio}:1) — máy quét có thể không đọc được.', { ratio: ratio.toFixed(1) })}
                   </Alert>
                 )
               )}
-              {margin < 2 && <Alert severity="info">Lề dưới 2 ô có thể làm mã khó quét khi in sát mép hoặc đặt trên nền tối.</Alert>}
+              {margin < 2 && <Alert severity="info">{t('Lề dưới 2 ô có thể làm mã khó quét khi in sát mép hoặc đặt trên nền tối.')}</Alert>}
             </Stack>
           </Paper>
         </Stack>
@@ -276,10 +277,10 @@ export default function QrGeneratorPage() {
               }}
             >
               {shown ? (
-                <Box component="img" src={shown.url} alt="Mã QR" data-testid="qr-image" sx={{ width: '100%', height: '100%', imageRendering: 'pixelated' }} />
+                <Box component="img" src={shown.url} alt={t('Mã QR')} data-testid="qr-image" sx={{ width: '100%', height: '100%', imageRendering: 'pixelated' }} />
               ) : (
                 <Typography variant="body2" color="text.secondary" sx={{ p: 3, textAlign: 'center' }}>
-                  {error ? 'Chưa tạo được mã' : (missing ?? 'Đang tạo…')}
+                  {error ? t('Chưa tạo được mã') : (missing ?? t('Đang tạo…'))}
                 </Typography>
               )}
             </Box>
@@ -300,7 +301,7 @@ export default function QrGeneratorPage() {
         </Paper>
       </Box>
 
-      {type !== 'text' && payload && <CodeField label="Nội dung được mã hoá" value={payload} minRows={2} maxRows={10} />}
+      {type !== 'text' && payload && <CodeField label={t('Nội dung được mã hoá')} value={payload} minRows={2} maxRows={10} />}
     </Stack>
   )
 }

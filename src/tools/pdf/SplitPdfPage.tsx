@@ -22,6 +22,7 @@ import {
   type LoadedPdf,
 } from './lib.ts'
 import { ResultCard, SinglePdfInput, type OutputFile } from './parts.tsx'
+import { t } from '../../i18n/index.ts'
 
 type Mode = 'ranges' | 'every' | 'each'
 
@@ -29,7 +30,7 @@ type Mode = 'ranges' | 'every' | 'each'
 function plan(mode: Mode, rangeText: string, everyText: string, pageCount: number) {
   if (mode === 'ranges') return parseRanges(rangeText, pageCount)
   const size = mode === 'each' ? 1 : Number(everyText)
-  if (!Number.isInteger(size) || size < 1) return { groups: [], error: 'Nhập số nguyên từ 1 trở lên.' }
+  if (!Number.isInteger(size) || size < 1) return { groups: [], error: t('Nhập số nguyên từ 1 trở lên.') }
   const groups: number[][] = []
   for (let i = 0; i < pageCount; i += size) {
     groups.push(Array.from({ length: Math.min(size, pageCount - i) }, (_, k) => i + k))
@@ -68,7 +69,7 @@ export default function SplitPdfPage() {
         result.push({
           name: `${base}-${String(i + 1).padStart(pad, '0')}-trang-${label.replace(/, /g, '_')}.pdf`,
           blob: pdfBlob(await pickPages(pdf.bytes, group)),
-          detail: `trang ${label}`,
+          detail: t('trang {pages}', { pages: label }),
         })
       }
       setOutputs(result)
@@ -94,8 +95,8 @@ export default function SplitPdfPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tách PDF"
-        description="Cắt một PDF thành nhiều file: theo khoảng trang, theo từng N trang, hoặc mỗi trang một file."
+        title={t('Tách PDF')}
+        description={t('Cắt một PDF thành nhiều file: theo khoảng trang, theo từng N trang, hoặc mỗi trang một file.')}
       />
       <SinglePdfInput
         pdf={pdf}
@@ -122,33 +123,36 @@ export default function SplitPdfPage() {
                 reset()
               }}
             >
-              <ToggleButton value="ranges">Theo khoảng trang</ToggleButton>
-              <ToggleButton value="every">Mỗi N trang</ToggleButton>
-              <ToggleButton value="each">Từng trang</ToggleButton>
+              <ToggleButton value="ranges">{t('Theo khoảng trang')}</ToggleButton>
+              <ToggleButton value="every">{t('Mỗi N trang')}</ToggleButton>
+              <ToggleButton value="each">{t('Từng trang')}</ToggleButton>
             </ToggleButtonGroup>
 
             {mode === 'ranges' && (
               <TextField
-                label="Các khoảng trang"
-                placeholder="vd: 1-3, 5, 8-10"
+                label={t('Các khoảng trang')}
+                placeholder={t('vd: 1-3, 5, 8-10')}
                 value={rangeText}
                 disabled={busy}
                 error={Boolean(showPlanError)}
                 helperText={
                   showPlanError
                     ? planError
-                    : `Mỗi khoảng (cách nhau bằng dấu phẩy) thành một file. Tài liệu có ${pdf.pageCount} trang; “7-” nghĩa là từ trang 7 đến hết.`
+                    : t(
+                        'Mỗi khoảng (cách nhau bằng dấu phẩy) thành một file. Tài liệu có {count} trang; “7-” nghĩa là từ trang 7 đến hết.',
+                        { count: pdf.pageCount },
+                      )
                 }
                 onChange={(e) => {
                   setRangeText(e.target.value)
                   reset()
                 }}
-                slotProps={{ htmlInput: { 'aria-label': 'Các khoảng trang' } }}
+                slotProps={{ htmlInput: { 'aria-label': t('Các khoảng trang') } }}
               />
             )}
             {mode === 'every' && (
               <TextField
-                label="Số trang mỗi file"
+                label={t('Số trang mỗi file')}
                 value={everyText}
                 disabled={busy}
                 error={Boolean(planError)}
@@ -158,12 +162,12 @@ export default function SplitPdfPage() {
                   reset()
                 }}
                 sx={{ maxWidth: 220 }}
-                slotProps={{ htmlInput: { inputMode: 'numeric', 'aria-label': 'Số trang mỗi file' } }}
+                slotProps={{ htmlInput: { inputMode: 'numeric', 'aria-label': t('Số trang mỗi file') } }}
               />
             )}
             {!planError && (
               <Typography variant="body2" color="text.secondary">
-                Sẽ tạo {groups.length} file.
+                {t('Sẽ tạo {count} file.', { count: groups.length })}
               </Typography>
             )}
           </Stack>
@@ -171,7 +175,7 @@ export default function SplitPdfPage() {
       )}
 
       {busy && <LinearProgress />}
-      {error && <Alert severity="error">Không tách được. {error}</Alert>}
+      {error && <Alert severity="error">{t('Không tách được. {error}', { error })}</Alert>}
 
       {pdf && (
         <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
@@ -181,11 +185,11 @@ export default function SplitPdfPage() {
             disabled={busy || Boolean(planError) || groups.length === 0}
             onClick={split}
           >
-            Tách PDF
+            {t('Tách PDF')}
           </Button>
           {outputs.length > 1 && (
             <Button variant="outlined" startIcon={<FolderZipIcon />} onClick={downloadZip}>
-              Tải tất cả (.zip)
+              {t('Tải tất cả (.zip)')}
             </Button>
           )}
         </Stack>

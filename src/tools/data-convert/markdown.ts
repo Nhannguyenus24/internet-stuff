@@ -1,4 +1,5 @@
 import { marked, type Token } from 'marked'
+import { language, t } from '../../i18n/index.ts'
 
 /** Giải mã entity HTML (&amp; → &) bằng trình duyệt; <textarea> không chạy script. */
 function decodeEntities(text: string): string {
@@ -13,32 +14,32 @@ const stripTags = (html: string) => decodeEntities(html.replace(/<[^>]*>/g, ''))
 function inline(tokens: Token[] | undefined): string {
   if (!tokens) return ''
   let out = ''
-  for (const t of tokens) {
-    switch (t.type) {
+  for (const tok of tokens) {
+    switch (tok.type) {
       case 'text':
-        out += 'tokens' in t && t.tokens ? inline(t.tokens) : decodeEntities(t.text)
+        out += 'tokens' in tok && tok.tokens ? inline(tok.tokens) : decodeEntities(tok.text)
         break
       case 'escape':
       case 'codespan':
-        out += decodeEntities(t.text)
+        out += decodeEntities(tok.text)
         break
       case 'br':
         out += '\n'
         break
       case 'link': {
-        const text = inline(t.tokens)
-        const href = String(t.href ?? '')
+        const text = inline(tok.tokens)
+        const href = String(tok.href ?? '')
         out += href && href !== text && href !== `mailto:${text}` ? `${text} (${href})` : text
         break
       }
       case 'image':
-        out += t.text
+        out += tok.text
         break
       case 'html':
-        out += /^<br\s*\/?>$/i.test(t.text.trim()) ? '\n' : ''
+        out += /^<br\s*\/?>$/i.test(tok.text.trim()) ? '\n' : ''
         break
       default:
-        out += 'tokens' in t && t.tokens ? inline(t.tokens) : 'text' in t ? String(t.text) : ''
+        out += 'tokens' in tok && tok.tokens ? inline(tok.tokens) : 'text' in tok ? String(tok.text) : ''
     }
   }
   return out
@@ -52,30 +53,30 @@ const indentLines = (text: string, pad: string) =>
 
 function blocks(tokens: Token[], tight = false): string {
   const parts: string[] = []
-  for (const t of tokens) {
-    switch (t.type) {
+  for (const tok of tokens) {
+    switch (tok.type) {
       case 'space':
         break
       case 'heading':
       case 'paragraph':
-        parts.push(inline(t.tokens))
+        parts.push(inline(tok.tokens))
         break
       case 'text':
-        parts.push('tokens' in t && t.tokens ? inline(t.tokens) : decodeEntities(t.text))
+        parts.push('tokens' in tok && tok.tokens ? inline(tok.tokens) : decodeEntities(tok.text))
         break
       case 'code':
-        parts.push(t.text)
+        parts.push(tok.text)
         break
       case 'blockquote':
-        parts.push(blocks(t.tokens ?? []))
+        parts.push(blocks(tok.tokens ?? []))
         break
       case 'hr':
         parts.push('────────────')
         break
       case 'list': {
-        const start = typeof t.start === 'number' ? t.start : 1
-        const items = (t.items as Token[]).map((item, i) => {
-          const marker = t.ordered ? `${start + i}. ` : '• '
+        const start = typeof tok.start === 'number' ? tok.start : 1
+        const items = (tok.items as Token[]).map((item, i) => {
+          const marker = tok.ordered ? `${start + i}. ` : '• '
           const check = 'task' in item && item.task ? (item.checked ? '[x] ' : '[ ] ') : ''
           const body = blocks(('tokens' in item && item.tokens) || [], true)
           return marker + check + indentLines(body, ' '.repeat(marker.length))
@@ -85,17 +86,17 @@ function blocks(tokens: Token[], tight = false): string {
       }
       case 'table': {
         const row = (cells: { tokens: Token[] }[]) => cells.map((c) => inline(c.tokens)).join('\t')
-        parts.push([row(t.header), ...(t.rows as { tokens: Token[] }[][]).map(row)].join('\n'))
+        parts.push([row(tok.header), ...(tok.rows as { tokens: Token[] }[][]).map(row)].join('\n'))
         break
       }
       case 'html': {
-        const text = stripTags(t.text).trim()
+        const text = stripTags(tok.text).trim()
         if (text) parts.push(text)
         break
       }
       default:
-        if ('tokens' in t && t.tokens) parts.push(inline(t.tokens))
-        else if ('text' in t) parts.push(String(t.text))
+        if ('tokens' in tok && tok.tokens) parts.push(inline(tok.tokens))
+        else if ('text' in tok) parts.push(String(tok.text))
     }
   }
   return parts.join(tight ? '\n' : '\n\n')
@@ -136,9 +137,9 @@ export function textToMarkdown(text: string): string {
 }
 
 /** Bọc đoạn HTML thành một trang hoàn chỉnh, tự chứa (để xem trước và tải về). */
-export function htmlDocument(body: string, title = 'Tài liệu'): string {
+export function htmlDocument(body: string, title = t('Tài liệu')): string {
   return `<!doctype html>
-<html lang="vi">
+<html lang="${language().code}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

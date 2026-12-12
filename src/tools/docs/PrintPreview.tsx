@@ -7,6 +7,7 @@ import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import PrintIcon from '@mui/icons-material/Print'
+import { t, tRich } from '../../i18n/index.ts'
 import { buildPrintDocument, type PrintLayout } from './sanitize.ts'
 
 interface Props {
@@ -48,7 +49,7 @@ export default function PrintPreview({ title, body, css = '' }: Props) {
         <TextField
           select
           size="small"
-          label="Khổ giấy"
+          label={t('Khổ giấy')}
           value={layout.paper}
           onChange={(e) => setLayout((l) => ({ ...l, paper: e.target.value as PrintLayout['paper'] }))}
           sx={{ width: 120 }}
@@ -60,19 +61,19 @@ export default function PrintPreview({ title, body, css = '' }: Props) {
         <TextField
           select
           size="small"
-          label="Lề"
+          label={t('Lề')}
           value={layout.marginMm}
           onChange={(e) => setLayout((l) => ({ ...l, marginMm: Number(e.target.value) }))}
           sx={{ width: 140 }}
         >
-          <MenuItem value={10}>Hẹp (10 mm)</MenuItem>
-          <MenuItem value={20}>Vừa (20 mm)</MenuItem>
-          <MenuItem value={25}>Rộng (25 mm)</MenuItem>
+          <MenuItem value={10}>{t('Hẹp (10 mm)')}</MenuItem>
+          <MenuItem value={20}>{t('Vừa (20 mm)')}</MenuItem>
+          <MenuItem value={25}>{t('Rộng (25 mm)')}</MenuItem>
         </TextField>
         <TextField
           select
           size="small"
-          label="Cỡ chữ"
+          label={t('Cỡ chữ')}
           value={layout.fontPt}
           onChange={(e) => setLayout((l) => ({ ...l, fontPt: Number(e.target.value) }))}
           sx={{ width: 120 }}
@@ -85,17 +86,19 @@ export default function PrintPreview({ title, body, css = '' }: Props) {
         </TextField>
         <Box sx={{ flexGrow: 1 }} />
         <Button variant="contained" size="large" startIcon={<PrintIcon />} onClick={print}>
-          Lưu thành PDF
+          {t('Lưu thành PDF')}
         </Button>
       </Stack>
 
       <Alert severity="info" variant="outlined">
-        Bấm <b>Lưu thành PDF</b>, rồi trong hộp thoại in chọn máy in/đích đến là <b>“Lưu dưới dạng PDF”</b>{' '}
-        (Save as PDF). Khổ giấy và lề đã đặt sẵn theo lựa chọn ở trên; nên tắt “Đầu trang và chân trang”.
+        {tRich(
+          'Bấm <b>Lưu thành PDF</b>, rồi trong hộp thoại in chọn máy in/đích đến là <b>“Lưu dưới dạng PDF”</b> (Save as PDF). Khổ giấy và lề đã đặt sẵn theo lựa chọn ở trên; nên tắt “Đầu trang và chân trang”.',
+          { b: (c) => <b>{c}</b> },
+        )}
       </Alert>
       {failed && (
         <Alert severity="error">
-          Không mở được hộp thoại in. Thử bấm vào vùng xem trước rồi nhấn Ctrl/⌘ + P.
+          {t('Không mở được hộp thoại in. Thử bấm vào vùng xem trước rồi nhấn Ctrl/⌘ + P.')}
         </Alert>
       )}
 
@@ -104,7 +107,7 @@ export default function PrintPreview({ title, body, css = '' }: Props) {
             component="iframe"
             ref={frameRef}
             srcDoc={html}
-            title={`Xem trước: ${title}`}
+            title={t('Xem trước: {title}', { title })}
             sandbox="allow-same-origin allow-modals"
             referrerPolicy="no-referrer"
             sx={{ display: 'block', width: '100%', height: { xs: 420, md: 640 }, border: 0 }}

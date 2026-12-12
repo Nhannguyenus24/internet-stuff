@@ -15,6 +15,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFile'
 import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadText } from '../../lib/download.ts'
+import { t } from '../../i18n/index.ts'
 
 export interface TransformMode {
   id: string
@@ -85,7 +86,7 @@ export default function TransformPage({ title, description, modes, options, foot
                 color="primary"
                 value={mode.id}
                 onChange={(_, id: string | null) => id && setModeId(id)}
-                aria-label="Chiều chuyển đổi"
+                aria-label={t('Chiều chuyển đổi')}
               >
                 {modes.map((m) => (
                   <ToggleButton key={m.id} value={m.id} sx={{ lineHeight: 1.3 }}>
@@ -101,7 +102,7 @@ export default function TransformPage({ title, description, modes, options, foot
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' } }}>
         <CodeField
-          label={mode.inputLabel ?? 'Đầu vào'}
+          label={mode.inputLabel ?? t('Đầu vào')}
           value={input}
           onChange={setInput}
           placeholder={mode.placeholder}
@@ -110,19 +111,19 @@ export default function TransformPage({ title, description, modes, options, foot
             <>
               {mode.sample !== undefined && (
                 <Button size="small" onClick={() => setInput(mode.sample!)}>
-                  Mẫu
+                  {t('Mẫu')}
                 </Button>
               )}
               {mode.accept && (
-                <Tooltip title="Mở file">
-                  <IconButton size="small" onClick={() => fileRef.current?.click()} aria-label="Mở file">
+                <Tooltip title={t('Mở file')}>
+                  <IconButton size="small" onClick={() => fileRef.current?.click()} aria-label={t('Mở file')}>
                     <UploadFileIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
               )}
-              <Tooltip title="Xoá">
+              <Tooltip title={t('Xoá')}>
                 <span>
-                  <IconButton size="small" disabled={!input} onClick={() => setInput('')} aria-label="Xoá đầu vào">
+                  <IconButton size="small" disabled={!input} onClick={() => setInput('')} aria-label={t('Xoá đầu vào')}>
                     <ClearIcon fontSize="small" />
                   </IconButton>
                 </span>
@@ -132,19 +133,19 @@ export default function TransformPage({ title, description, modes, options, foot
         />
         <Box sx={{ minWidth: 0 }}>
           <CodeField
-            label={mode.outputLabel ?? 'Kết quả'}
+            label={mode.outputLabel ?? t('Kết quả')}
             value={output}
             noWrap={mode.noWrap}
             error={Boolean(error)}
             actions={
               mode.download && (
-                <Tooltip title="Tải về">
+                <Tooltip title={t('Tải về')}>
                   <span>
                     <IconButton
                       size="small"
                       disabled={!output}
                       onClick={() => downloadText(output, mode.download!.name, mode.download!.mime)}
-                      aria-label="Tải kết quả về"
+                      aria-label={t('Tải kết quả về')}
                     >
                       <DownloadIcon fontSize="small" />
                     </IconButton>
@@ -184,7 +185,7 @@ export default function TransformPage({ title, description, modes, options, foot
             onClick={swap}
             sx={{ whiteSpace: 'normal', textAlign: 'left', py: 1 }}
           >
-            Đảo chiều — dùng kết quả làm đầu vào
+            {t('Đảo chiều — dùng kết quả làm đầu vào')}
           </Button>
         </Box>
       )}

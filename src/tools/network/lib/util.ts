@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { locale } from '../../../i18n/index.ts'
 
 /** Chạy một tác vụ bất đồng bộ; chỉ giữ kết quả của lần gọi mới nhất. */
 export function useAsync<T>() {
@@ -21,7 +22,7 @@ export function formatDate(iso: string | undefined | null): string {
   if (!iso) return '—'
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleString('vi-VN', { dateStyle: 'long', timeStyle: 'short' })
+  return d.toLocaleString(locale(), { dateStyle: 'long', timeStyle: 'short' })
 }
 
 /** Số ngày từ thời điểm `now` (ms) tới `iso`; âm = đã qua. */

@@ -1,3 +1,4 @@
+import { language } from '../../i18n/index.ts'
 /**
  * Làm sạch HTML không tin cậy (từ DOCX/EPUB) trước khi đưa vào iframe xem trước.
  * Đây là lớp thứ nhất; iframe còn bị sandbox (không allow-scripts) và có CSP chặn mọi kết nối mạng.
@@ -60,7 +61,7 @@ export interface PrintLayout {
 /** Dựng tài liệu HTML hoàn chỉnh để xem trước và in thành PDF. `body`/`css` phải đã được làm sạch. */
 export function buildPrintDocument(title: string, body: string, css: string, layout: PrintLayout): string {
   return `<!doctype html>
-<html lang="vi">
+<html lang="${language().code}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">

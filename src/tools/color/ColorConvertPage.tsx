@@ -8,6 +8,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import {
   formatCmyk,
   formatHsl,
@@ -42,26 +43,26 @@ const FIELDS: FieldDef[] = [
   {
     id: 'hex',
     label: 'HEX',
-    hint: '3, 4, 6 hoặc 8 chữ số: #f80, #ff8800, #ff880080',
+    hint: t('3, 4, 6 hoặc 8 chữ số: #f80, #ff8800, #ff880080'),
     format: (c) => toHex(c),
     parse: parseHex,
   },
   {
     id: 'rgb',
     label: 'RGB',
-    hint: 'rgb(255 136 0), rgba(255, 136, 0, 0.5), rgb(255 136 0 / 50%) hoặc 255, 136, 0',
+    hint: t('rgb(255 136 0), rgba(255, 136, 0, 0.5), rgb(255 136 0 / 50%) hoặc 255, 136, 0'),
     format: formatRgb,
     parse: parseRgb,
   },
   {
     id: 'hsl',
     label: 'HSL',
-    hint: 'hsl(32 100% 50%), hsla(32, 100%, 50%, 0.5) hoặc 32, 100, 50',
+    hint: t('hsl(32 100% 50%), hsla(32, 100%, 50%, 0.5) hoặc 32, 100, 50'),
     format: formatHsl,
     parse: parseHsl,
   },
-  { id: 'hsv', label: 'HSV / HSB', hint: 'hsv(32, 100%, 100%) hoặc 32, 100, 100', format: formatHsv, parse: parseHsv, noAlpha: true },
-  { id: 'cmyk', label: 'CMYK', hint: 'cmyk(0%, 47%, 100%, 0%) hoặc 0, 47, 100, 0', format: formatCmyk, parse: parseCmyk, noAlpha: true },
+  { id: 'hsv', label: 'HSV / HSB', hint: t('hsv(32, 100%, 100%) hoặc 32, 100, 100'), format: formatHsv, parse: parseHsv, noAlpha: true },
+  { id: 'cmyk', label: 'CMYK', hint: t('cmyk(0%, 47%, 100%, 0%) hoặc 0, 47, 100, 0'), format: formatCmyk, parse: parseCmyk, noAlpha: true },
 ]
 
 export default function ColorConvertPage() {
@@ -81,8 +82,8 @@ export default function ColorConvertPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="HEX ↔ RGB ↔ HSL"
-        description="Sửa bất kỳ ô nào, các ô còn lại tự đổi theo. Có cả HSV, CMYK và độ trong suốt."
+        title={t('HEX ↔ RGB ↔ HSL')}
+        description={t('Sửa bất kỳ ô nào, các ô còn lại tự đổi theo. Có cả HSV, CMYK và độ trong suốt.')}
       />
 
       <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '280px minmax(0, 1fr)' }, alignItems: 'start' }}>
@@ -103,7 +104,7 @@ export default function ColorConvertPage() {
                 component="input"
                 type="color"
                 value={hex.slice(0, 7)}
-                aria-label="Bảng chọn màu"
+                aria-label={t('Bảng chọn màu')}
                 onChange={(e) => {
                   const c = parseHex(e.target.value)
                   setDraft(null)
@@ -112,12 +113,12 @@ export default function ColorConvertPage() {
                 sx={{ width: 48, height: 40, p: 0, border: 1, borderColor: 'divider', borderRadius: 1, bgcolor: 'transparent', cursor: 'pointer' }}
               />
               <Typography variant="body2" color="text.secondary">
-                Bấm để chọn màu bằng bảng màu của hệ thống.
+                {t('Bấm để chọn màu bằng bảng màu của hệ thống.')}
               </Typography>
             </Stack>
             <Box>
               <Typography variant="body2" id="alpha-label">
-                Độ đục (alpha): <b>{Math.round(color.a * 100)}%</b>
+                {tRich('Độ đục (alpha): <b>{percent}%</b>', { b: (c) => <b>{c}</b>, percent: Math.round(color.a * 100) })}
               </Typography>
               <Slider
                 aria-labelledby="alpha-label"
@@ -147,7 +148,7 @@ export default function ColorConvertPage() {
                   fullWidth
                   value={text}
                   error={invalid}
-                  helperText={invalid ? `Không hợp lệ — ví dụ: ${f.hint}` : f.hint}
+                  helperText={invalid ? t('Không hợp lệ — ví dụ: {example}', { example: f.hint }) : f.hint}
                   onChange={(e) => edit(f, e.target.value)}
                   onBlur={() => !invalid && setDraft(null)}
                   slotProps={{

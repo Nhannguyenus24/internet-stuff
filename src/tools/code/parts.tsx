@@ -7,6 +7,7 @@ import CodeField from '../../components/CodeField.tsx'
 import { downloadText } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
 import { MONO } from './util.ts'
+import { t } from '../../i18n/index.ts'
 
 const MAX_FILE = 5 * 1024 * 1024
 
@@ -27,14 +28,14 @@ export function InputActions({
     <>
       {sample !== undefined && (
         <Button size="small" onClick={() => onText(sample)}>
-          Mẫu
+          {t('Mẫu')}
         </Button>
       )}
       <Button size="small" onClick={() => fileRef.current?.click()}>
-        Mở file
+        {t('Mở file')}
       </Button>
       <Button size="small" color="inherit" disabled={!hasText} onClick={() => onText('')}>
-        Xoá
+        {t('Xoá')}
       </Button>
       <input
         ref={fileRef}
@@ -46,7 +47,7 @@ export function InputActions({
           e.target.value = ''
           if (!file) return
           if (file.size > MAX_FILE) {
-            onText(`/* File lớn hơn ${formatBytes(MAX_FILE)} — hãy dán một phần nội dung vào đây. */`)
+            onText(t('/* File lớn hơn {size} — hãy dán một phần nội dung vào đây. */', { size: formatBytes(MAX_FILE) }))
             return
           }
           onText(await file.text())
@@ -79,8 +80,8 @@ export function IoPanel({
   input,
   onInput,
   output,
-  inputLabel = 'Đầu vào',
-  outputLabel = 'Kết quả',
+  inputLabel = t('Đầu vào'),
+  outputLabel = t('Kết quả'),
   placeholder,
   sample,
   accept,
@@ -112,7 +113,7 @@ export function IoPanel({
           actions={
             downloadName ? (
               <Button size="small" disabled={!output} onClick={() => downloadText(output, downloadName)}>
-                Tải về
+                {t('Tải về')}
               </Button>
             ) : undefined
           }

@@ -13,32 +13,33 @@ import { downloadText } from '../../lib/download.ts'
 import { twoColumns } from './helpers.ts'
 import { parse, print, SAMPLE } from './lib.ts'
 import { OpenFileButton } from './parts.tsx'
+import { t } from '../../i18n/index.ts'
 
 type Mode = 'stringify' | 'unescape' | 'oneline'
 
 const COPY: Record<Mode, { input: string; output: string; hint: string }> = {
   stringify: {
-    input: 'JSON hoặc văn bản bất kỳ',
-    output: 'Chuỗi JSON (đã thoát ký tự)',
-    hint: 'Bọc nội dung thành một chuỗi JSON: thêm dấu nháy kép và thoát " \\ xuống dòng… — để nhúng JSON vào trong JSON khác hoặc vào mã nguồn.',
+    input: t('JSON hoặc văn bản bất kỳ'),
+    output: t('Chuỗi JSON (đã thoát ký tự)'),
+    hint: t('Bọc nội dung thành một chuỗi JSON: thêm dấu nháy kép và thoát " \\ xuống dòng… — để nhúng JSON vào trong JSON khác hoặc vào mã nguồn.'),
   },
   unescape: {
-    input: 'Chuỗi JSON đã thoát ký tự',
-    output: 'Nội dung gốc',
-    hint: 'Gỡ lớp thoát ký tự: "{\\"a\\":1}" trở lại thành {"a":1}. Có hay không có dấu nháy kép bao ngoài đều được.',
+    input: t('Chuỗi JSON đã thoát ký tự'),
+    output: t('Nội dung gốc'),
+    hint: t('Gỡ lớp thoát ký tự: "{\\"a\\":1}" trở lại thành {"a":1}. Có hay không có dấu nháy kép bao ngoài đều được.'),
   },
   oneline: {
-    input: 'JSON nhiều dòng',
-    output: 'JSON một dòng',
-    hint: 'Gộp JSON về đúng một dòng, bỏ mọi khoảng trắng thừa.',
+    input: t('JSON nhiều dòng'),
+    output: t('JSON một dòng'),
+    hint: t('Gộp JSON về đúng một dòng, bỏ mọi khoảng trắng thừa.'),
   },
 }
 
 type Out = { ok: true; text: string } | { ok: false; message: string } | null
 
 function unescapeLiteral(text: string): Out {
-  const t = text.trim()
-  const candidates = t.startsWith('"') && t.endsWith('"') && t.length >= 2 ? [t] : [`"${t}"`, `"${t.replace(/(?<!\\)"/g, '\\"')}"`]
+  const s = text.trim()
+  const candidates = s.startsWith('"') && s.endsWith('"') && s.length >= 2 ? [s] : [`"${s}"`, `"${s.replace(/(?<!\\)"/g, '\\"')}"`]
   for (const c of candidates) {
     try {
       const v: unknown = JSON.parse(c)
@@ -47,7 +48,7 @@ function unescapeLiteral(text: string): Out {
       // thử cách tiếp theo
     }
   }
-  return { ok: false, message: 'Đây không phải một chuỗi JSON hợp lệ (kiểm tra các dấu \\ và dấu nháy kép).' }
+  return { ok: false, message: t('Đây không phải một chuỗi JSON hợp lệ (kiểm tra các dấu \\ và dấu nháy kép).') }
 }
 
 export default function JsonStringifyPage() {
@@ -63,7 +64,12 @@ export default function JsonStringifyPage() {
     if (mode === 'oneline') {
       return ast.ok
         ? { ok: true, text: print(ast.ast, '', false) }
-        : { ok: false, message: `JSON không hợp lệ ở dòng ${ast.error.line}, cột ${ast.error.column}: ${ast.error.message}` }
+        : { ok: false, message: t('JSON không hợp lệ ở dòng {line}, cột {column}: {message}', {
+              line: ast.error.line,
+              column: ast.error.column,
+              message: ast.error.message,
+            }),
+          }
     }
     // stringify: nếu là JSON hợp lệ thì có thể gộp một dòng trước cho gọn
     const source = compactFirst && ast.ok ? print(ast.ast, '', false) : text
@@ -75,8 +81,8 @@ export default function JsonStringifyPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="JSON Stringify / Escape"
-        description="Biến JSON thành chuỗi đã thoát ký tự (stringify / escape), gỡ thoát ngược lại (unescape), hoặc gộp về một dòng."
+        title={t('JSON Stringify / Escape')}
+        description={t('Biến JSON thành chuỗi đã thoát ký tự (stringify / escape), gỡ thoát ngược lại (unescape), hoặc gộp về một dòng.')}
       />
       <Stack spacing={1.5}>
         <ToggleButtonGroup
@@ -84,12 +90,12 @@ export default function JsonStringifyPage() {
           color="primary"
           value={mode}
           onChange={(_, v: Mode | null) => v && setMode(v)}
-          aria-label="Chế độ"
+          aria-label={t('Chế độ')}
           sx={{ flexWrap: 'wrap' }}
         >
-          <ToggleButton value="stringify">Thành chuỗi (escape)</ToggleButton>
-          <ToggleButton value="unescape">Gỡ chuỗi (unescape)</ToggleButton>
-          <ToggleButton value="oneline">Về một dòng</ToggleButton>
+          <ToggleButton value="stringify">{t('Thành chuỗi (escape)')}</ToggleButton>
+          <ToggleButton value="unescape">{t('Gỡ chuỗi (unescape)')}</ToggleButton>
+          <ToggleButton value="oneline">{t('Về một dòng')}</ToggleButton>
         </ToggleButtonGroup>
         <Alert severity="info" variant="outlined">
           {COPY[mode].hint}
@@ -97,7 +103,7 @@ export default function JsonStringifyPage() {
         {mode === 'stringify' && (
           <FormControlLabel
             control={<Switch checked={compactFirst} onChange={(e) => setCompactFirst(e.target.checked)} />}
-            label="Nếu là JSON hợp lệ thì gộp một dòng trước khi thoát ký tự"
+            label={t('Nếu là JSON hợp lệ thì gộp một dòng trước khi thoát ký tự')}
           />
         )}
       </Stack>
@@ -112,11 +118,11 @@ export default function JsonStringifyPage() {
           actions={
             <>
               <Button size="small" onClick={() => setInput(mode === 'unescape' ? JSON.stringify(JSON.stringify(JSON.parse(SAMPLE))) : SAMPLE)}>
-                Dán mẫu
+                {t('Dán mẫu')}
               </Button>
               <OpenFileButton accept=".json,.txt,application/json,text/plain" onText={setInput} />
               <Button size="small" disabled={!output} onClick={() => { setInput(output); setMode(mode === 'unescape' ? 'stringify' : 'unescape') }}>
-                Đảo chiều
+                {t('Đảo chiều')}
               </Button>
             </>
           }
@@ -128,7 +134,7 @@ export default function JsonStringifyPage() {
           maxRows={22}
           actions={
             <Button size="small" disabled={!output} onClick={() => downloadText(output, mode === 'oneline' ? 'data.min.json' : 'data.txt')}>
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />

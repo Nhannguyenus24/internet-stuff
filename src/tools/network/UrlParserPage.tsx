@@ -11,6 +11,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
 import CodeField from '../../components/CodeField.tsx'
 import CopyButton from '../../components/CopyButton.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { Code, KV, MONO, Section } from './common.tsx'
 import { toUnicodeHost } from './lib/host.ts'
 
@@ -65,8 +66,8 @@ export default function UrlParserPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="URL Parser"
-        description="Tách một URL thành giao thức, tên máy chủ, cổng, đường dẫn, tham số truy vấn và hash. Sửa tham số để dựng lại URL."
+        title={t('URL Parser')}
+        description={t('Tách một URL thành giao thức, tên máy chủ, cổng, đường dẫn, tham số truy vấn và hash. Sửa tham số để dựng lại URL.')}
       />
       <CodeField
         label="URL"
@@ -76,65 +77,69 @@ export default function UrlParserPage() {
         maxRows={6}
         placeholder="https://example.com/duong-dan?khoa=gia-tri#hash"
         error={Boolean(input.trim()) && !url}
-        helperText={input.trim() && !url ? 'Không phân tích được — đây không phải URL hợp lệ.' : undefined}
+        helperText={input.trim() && !url ? t('Không phân tích được — đây không phải URL hợp lệ.') : undefined}
         actions={
           <Button size="small" onClick={() => setInput(SAMPLE)}>
-            Dán mẫu
+            {t('Dán mẫu')}
           </Button>
         }
       />
 
       {parsed?.assumedScheme && (
-        <Alert severity="info">URL thiếu giao thức nên được hiểu là <Code>https://</Code>.</Alert>
+        <Alert severity="info">{tRich('URL thiếu giao thức nên được hiểu là <code>https://</code>.', { code: (c) => <Code>{c}</Code> })}</Alert>
       )}
 
       {url && (
         <>
-          <Section title="Các thành phần">
+          <Section title={t('Các thành phần')}>
             <KV
               rows={[
-                ['Giao thức', <Code key="p">{url.protocol.replace(/:$/, '')}</Code>],
+                [t('Giao thức'), <Code key="p">{url.protocol.replace(/:$/, '')}</Code>],
                 ...(url.username
-                  ? ([['Tên đăng nhập', <Code key="u">{safeDecode(url.username)}</Code>]] as [string, ReactNode][])
+                  ? ([[t('Tên đăng nhập'), <Code key="u">{safeDecode(url.username)}</Code>]] as [string, ReactNode][])
                   : []),
                 ...(url.password
-                  ? ([['Mật khẩu', <Code key="pw">{'•'.repeat(Math.min(url.password.length, 12))} (có trong URL)</Code>]] as [string, ReactNode][])
+                  ? ([[t('Mật khẩu'), <Code key="pw">{'•'.repeat(Math.min(url.password.length, 12))} {t('(có trong URL)')}</Code>]] as [string, ReactNode][])
                   : []),
-                ['Tên máy chủ', <Code key="h">{url.hostname || '—'}</Code>],
+                [t('Tên máy chủ'), <Code key="h">{url.hostname || '—'}</Code>],
                 ...(unicodeHost !== url.hostname
-                  ? ([['Dạng Unicode (IDN)', <Code key="hu">{unicodeHost}</Code>]] as [string, ReactNode][])
+                  ? ([[t('Dạng Unicode (IDN)'), <Code key="hu">{unicodeHost}</Code>]] as [string, ReactNode][])
                   : []),
                 [
-                  'Cổng',
+                  t('Cổng'),
                   url.port ? (
                     <Code key="po">{url.port}</Code>
                   ) : DEFAULT_PORTS[url.protocol] ? (
                     <span key="po">
-                      <Code>{DEFAULT_PORTS[url.protocol]}</Code> (mặc định của {url.protocol.replace(/:$/, '')})
+                      {tRich('<code>{port}</code> (mặc định của {scheme})', {
+                        code: (c) => <Code>{c}</Code>,
+                        port: DEFAULT_PORTS[url.protocol],
+                        scheme: url.protocol.replace(/:$/, ''),
+                      })}
                     </span>
                   ) : (
                     '—'
                   ),
                 ],
-                ['Origin', <Code key="o">{url.origin === 'null' ? '— (giao thức này không có origin)' : url.origin}</Code>],
-                ['Đường dẫn', <Code key="pa">{url.pathname || '—'}</Code>],
+                ['Origin', <Code key="o">{url.origin === 'null' ? t('— (giao thức này không có origin)') : url.origin}</Code>],
+                [t('Đường dẫn'), <Code key="pa">{url.pathname || '—'}</Code>],
                 ...(safeDecode(url.pathname) !== url.pathname
-                  ? ([['Đường dẫn (đã giải mã)', <Code key="pd">{safeDecode(url.pathname)}</Code>]] as [string, ReactNode][])
+                  ? ([[t('Đường dẫn (đã giải mã)'), <Code key="pd">{safeDecode(url.pathname)}</Code>]] as [string, ReactNode][])
                   : []),
-                ['Chuỗi truy vấn', <Code key="q">{url.search || '—'}</Code>],
+                [t('Chuỗi truy vấn'), <Code key="q">{url.search || '—'}</Code>],
                 ['Hash', <Code key="ha">{url.hash ? safeDecode(url.hash) : '—'}</Code>],
               ]}
             />
           </Section>
 
           {segments.length > 0 && (
-            <Section title={`Các đoạn của đường dẫn (${segments.length})`}>
+            <Section title={t('Các đoạn của đường dẫn ({count})', { count: segments.length })}>
               <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
                 {segments.map((s, i) => (
                   <Stack key={i} direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                     <Typography color="text.disabled">/</Typography>
                     <Box sx={{ px: 1, py: 0.25, borderRadius: 1, bgcolor: 'action.hover', fontFamily: MONO, fontSize: '0.9375rem', overflowWrap: 'anywhere' }}>
-                      {safeDecode(s) || '(rỗng)'}
+                      {safeDecode(s) || t('(rỗng)')}
                     </Box>
                   </Stack>
                 ))}
@@ -143,40 +148,40 @@ export default function UrlParserPage() {
           )}
 
           <Section
-            title={`Tham số truy vấn (${params.length})`}
+            title={t('Tham số truy vấn ({count})', { count: params.length })}
             action={
               <Button size="small" startIcon={<AddIcon />} onClick={() => writeParams([...params, ['khoa', 'gia-tri']])}>
-                Thêm
+                {t('Thêm')}
               </Button>
             }
           >
             {params.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">URL này không có tham số truy vấn.</Typography>
+              <Typography variant="body2" color="text.secondary">{t('URL này không có tham số truy vấn.')}</Typography>
             ) : (
               <Stack spacing={1.5}>
                 {params.map(([k, v], i) => (
                   <Stack key={i} direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                     <TextField
                       size="small"
-                      label={i === 0 ? 'Khoá' : undefined}
+                      label={i === 0 ? t('Khoá') : undefined}
                       value={k}
                       onChange={(e) => editParam(i, 0, e.target.value)}
                       color={duplicates.has(k) ? 'warning' : undefined}
                       focused={duplicates.has(k) || undefined}
                       sx={{ width: '35%', minWidth: 90 }}
-                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': `Khoá tham số ${i + 1}`, style: { fontFamily: MONO, fontSize: '0.9375rem' } } }}
+                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': t('Khoá tham số {index}', { index: i + 1 }), style: { fontFamily: MONO, fontSize: '0.9375rem' } } }}
                     />
                     <TextField
                       size="small"
-                      label={i === 0 ? 'Giá trị (đã giải mã)' : undefined}
+                      label={i === 0 ? t('Giá trị (đã giải mã)') : undefined}
                       value={v}
                       onChange={(e) => editParam(i, 1, e.target.value)}
                       sx={{ flexGrow: 1, minWidth: 0 }}
-                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': `Giá trị tham số ${i + 1}`, style: { fontFamily: MONO, fontSize: '0.9375rem' } } }}
+                      slotProps={{ htmlInput: { spellCheck: false, 'aria-label': t('Giá trị tham số {index}', { index: i + 1 }), style: { fontFamily: MONO, fontSize: '0.9375rem' } } }}
                     />
                     <IconButton
                       size="small"
-                      aria-label={`Xoá tham số ${k}`}
+                      aria-label={t('Xoá tham số {name}', { name: k })}
                       onClick={() => writeParams(params.filter((_, j) => j !== i))}
                     >
                       <DeleteOutlineIcon fontSize="small" />
@@ -185,15 +190,16 @@ export default function UrlParserPage() {
                 ))}
                 {duplicates.size > 0 && (
                   <Typography variant="caption" color="warning.main">
-                    Khoá lặp lại: {[...duplicates].join(', ')} — mỗi phía máy chủ xử lý khác nhau (lấy giá trị đầu, cuối, hoặc
-                    gộp thành mảng).
+                    {t('Khoá lặp lại: {keys} — mỗi phía máy chủ xử lý khác nhau (lấy giá trị đầu, cuối, hoặc gộp thành mảng).', {
+                      keys: [...duplicates].join(', '),
+                    })}
                   </Typography>
                 )}
               </Stack>
             )}
           </Section>
 
-          <Section title="URL chuẩn hoá" action={<CopyButton label="Chép" text={url.href} />}>
+          <Section title={t('URL chuẩn hoá')} action={<CopyButton label={t('Chép')} text={url.href} />}>
             <Code>{url.href}</Code>
           </Section>
         </>

@@ -1,4 +1,5 @@
 import { XMLValidator } from 'fast-xml-parser'
+import { t } from '../../i18n/index.ts'
 import { tokenizeHtml, type HtmlToken } from './htmlTokens.ts'
 
 export type MinifyLang = 'javascript' | 'css' | 'html' | 'xml' | 'json'
@@ -101,10 +102,10 @@ function squeezeTag(tag: string): string {
 const isConditional = (comment: string) => /^<!--\[if\s|^<!--<!\[endif\]|<!\[endif\]-->$/.test(comment)
 
 /** `side`: token đứng trước ('before') hay sau ('after') đoạn văn bản đang xét. */
-function isBoundary(t: HtmlToken | undefined, side: 'before' | 'after'): boolean {
-  if (!t) return true // đầu / cuối tài liệu
-  if (t.type === 'decl') return true
-  if (t.type === 'tag') return BLOCK.has(t.name ?? '') || (side === 'after' && INVISIBLE.has(t.name ?? ''))
+function isBoundary(tok: HtmlToken | undefined, side: 'before' | 'after'): boolean {
+  if (!tok) return true // đầu / cuối tài liệu
+  if (tok.type === 'decl') return true
+  if (tok.type === 'tag') return BLOCK.has(tok.name ?? '') || (side === 'after' && INVISIBLE.has(tok.name ?? ''))
   return false
 }
 
@@ -112,26 +113,26 @@ function minifyHtml(src: string, o: MinifyOptions): string {
   let tokens = tokenizeHtml(src)
   if (o.removeComments) {
     const kept: HtmlToken[] = []
-    for (const t of tokens) {
-      if (t.type === 'comment' && !isConditional(t.text) && !t.unterminated) continue
+    for (const tok of tokens) {
+      if (tok.type === 'comment' && !isConditional(tok.text) && !tok.unterminated) continue
       const prev = kept[kept.length - 1]
       // hai đoạn văn bản dính nhau sau khi bỏ chú thích ở giữa → gộp lại để xử lý khoảng trắng một lần
-      if (t.type === 'text' && prev?.type === 'text') kept[kept.length - 1] = { ...prev, end: t.end, text: prev.text + t.text }
-      else kept.push(t)
+      if (tok.type === 'text' && prev?.type === 'text') kept[kept.length - 1] = { ...prev, end: tok.end, text: prev.text + tok.text }
+      else kept.push(tok)
     }
     tokens = kept
   }
   let out = ''
-  tokens.forEach((t, idx) => {
-    if (t.type === 'tag') {
-      out += t.unterminated ? t.text : squeezeTag(t.text)
-    } else if (t.type === 'text') {
-      let text = t.text.replace(WS, ' ')
+  tokens.forEach((tok, idx) => {
+    if (tok.type === 'tag') {
+      out += tok.unterminated ? tok.text : squeezeTag(tok.text)
+    } else if (tok.type === 'text') {
+      let text = tok.text.replace(WS, ' ')
       if (text.startsWith(' ') && isBoundary(tokens[idx - 1], 'before')) text = text.slice(1)
       if (text.endsWith(' ') && isBoundary(tokens[idx + 1], 'after')) text = text.slice(0, -1)
       out += text
     } else {
-      out += t.text // raw (script/style/pre/textarea), cdata, doctype, chú thích điều kiện: giữ nguyên từng ký tự
+      out += tok.text // raw (script/style/pre/textarea), cdata, doctype, chú thích điều kiện: giữ nguyên từng ký tự
     }
   })
   return out
@@ -141,7 +142,7 @@ function minifyHtml(src: string, o: MinifyOptions): string {
 
 function minifyXml(src: string, o: MinifyOptions): string {
   const check = XMLValidator.validate(src)
-  if (check !== true) throw new MinifyError(`XML không hợp lệ: ${check.err.msg}`, check.err.line, check.err.col)
+  if (check !== true) throw new MinifyError(t('XML không hợp lệ: {message}', { message: check.err.msg }), check.err.line, check.err.col)
   let out = ''
   let i = 0
   const n = src.length
@@ -286,9 +287,9 @@ function minifyJson(src: string): string {
     const offset = jsonErrorOffset(src)
     if (offset >= 0) {
       const before = src.slice(0, offset)
-      throw new MinifyError(`JSON không hợp lệ: ${msg}`, before.split('\n').length, offset - before.lastIndexOf('\n'))
+      throw new MinifyError(t('JSON không hợp lệ: {message}', { message: msg }), before.split('\n').length, offset - before.lastIndexOf('\n'))
     }
-    throw new MinifyError(`JSON không hợp lệ: ${msg}`)
+    throw new MinifyError(t('JSON không hợp lệ: {message}', { message: msg }))
   }
   // Bỏ khoảng trắng ngoài chuỗi ở mức ký tự để số lớn / số thập phân giữ nguyên từng chữ số
   let out = ''

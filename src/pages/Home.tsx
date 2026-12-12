@@ -8,8 +8,9 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import SearchIcon from '@mui/icons-material/Search'
-import { CATEGORIES } from '../tools/types.ts'
+import { CATEGORIES, CATEGORY_LABELS } from '../tools/types.ts'
 import { searchTools, tools, type ToolDef } from '../tools/registry.tsx'
+import { t } from '../i18n/index.ts'
 
 function ToolCard({ tool }: { tool: ToolDef }) {
   return (
@@ -52,10 +53,10 @@ export default function Home() {
     <Stack spacing={4}>
       <Box>
         <Typography variant="h4" component="h1" gutterBottom>
-          Bộ công cụ làm mọi thứ
+          {t('Bộ công cụ làm mọi thứ')}
         </Typography>
         <Typography color="text.secondary">
-          {tools.length} công cụ, phần lớn chạy hoàn toàn trên trình duyệt của bạn — file không rời khỏi máy.
+          {t('{count} công cụ, phần lớn chạy hoàn toàn trên trình duyệt của bạn — file không rời khỏi máy.', { count: tools.length })}
         </Typography>
       </Box>
       <TextField
@@ -63,9 +64,9 @@ export default function Home() {
         fullWidth
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Tìm công cụ… (vd: nén pdf, json, qr, base64)"
+        placeholder={t('Tìm công cụ… (vd: nén pdf, json, qr, base64)')}
         slotProps={{
-          htmlInput: { 'aria-label': 'Tìm công cụ' },
+          htmlInput: { 'aria-label': t('Tìm công cụ') },
           input: {
             startAdornment: (
               <InputAdornment position="start">
@@ -76,12 +77,12 @@ export default function Home() {
         }}
       />
       {groups.length === 0 && (
-        <Typography color="text.secondary">Không có công cụ nào khớp với “{query}”.</Typography>
+        <Typography color="text.secondary">{t('Không có công cụ nào khớp với “{query}”.', { query })}</Typography>
       )}
       {groups.map(({ category, items }) => (
         <Box key={category} component="section">
           <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
-            {category}
+            {CATEGORY_LABELS[category]}
           </Typography>
           <Box
             sx={{

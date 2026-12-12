@@ -1,4 +1,5 @@
 import type { Plugin } from 'prettier'
+import { t } from '../../i18n/index.ts'
 
 type Loader = () => Promise<unknown>
 
@@ -20,7 +21,7 @@ const java: Loader = () => import('prettier-plugin-java')
 export interface FormatLanguage {
   id: string
   label: string
-  group: 'Web' | 'Script' | 'Dữ liệu' | 'Văn bản' | 'Ngôn ngữ khác'
+  group: string
   parser: string
   plugins: Loader[]
   /** Hiện tuỳ chọn nháy đơn / chấm phẩy */
@@ -186,7 +187,7 @@ export const LANGUAGES: FormatLanguage[] = [
   {
     id: 'json',
     label: 'JSON',
-    group: 'Dữ liệu',
+    group: t('Dữ liệu'),
     parser: 'json',
     plugins: JS,
     ext: 'json',
@@ -195,7 +196,7 @@ export const LANGUAGES: FormatLanguage[] = [
   {
     id: 'json5',
     label: 'JSON5',
-    group: 'Dữ liệu',
+    group: t('Dữ liệu'),
     parser: 'json5',
     plugins: JS,
     ext: 'json5',
@@ -204,7 +205,7 @@ export const LANGUAGES: FormatLanguage[] = [
   {
     id: 'yaml',
     label: 'YAML',
-    group: 'Dữ liệu',
+    group: t('Dữ liệu'),
     parser: 'yaml',
     plugins: [yaml],
     ext: 'yaml',
@@ -214,7 +215,7 @@ export const LANGUAGES: FormatLanguage[] = [
     id: 'xml',
     whitespace: XML_WS,
     label: 'XML',
-    group: 'Dữ liệu',
+    group: t('Dữ liệu'),
     parser: 'xml',
     plugins: [xml],
     ext: 'xml',
@@ -224,7 +225,7 @@ export const LANGUAGES: FormatLanguage[] = [
     id: 'soap',
     whitespace: XML_WS,
     label: 'SOAP (XML)',
-    group: 'Dữ liệu',
+    group: t('Dữ liệu'),
     parser: 'xml',
     plugins: [xml],
     ext: 'xml',
@@ -234,7 +235,7 @@ export const LANGUAGES: FormatLanguage[] = [
     id: 'wsdl',
     whitespace: XML_WS,
     label: 'WSDL (XML)',
-    group: 'Dữ liệu',
+    group: t('Dữ liệu'),
     parser: 'xml',
     plugins: [xml],
     ext: 'wsdl',
@@ -243,7 +244,7 @@ export const LANGUAGES: FormatLanguage[] = [
   {
     id: 'graphql',
     label: 'GraphQL',
-    group: 'Dữ liệu',
+    group: t('Dữ liệu'),
     parser: 'graphql',
     plugins: [graphql],
     ext: 'graphql',
@@ -252,7 +253,7 @@ export const LANGUAGES: FormatLanguage[] = [
   {
     id: 'markdown',
     label: 'Markdown',
-    group: 'Văn bản',
+    group: t('Văn bản'),
     parser: 'markdown',
     plugins: [markdown, ...EMBED, yaml],
     ext: 'md',
@@ -261,7 +262,7 @@ export const LANGUAGES: FormatLanguage[] = [
   {
     id: 'mdx',
     label: 'MDX',
-    group: 'Văn bản',
+    group: t('Văn bản'),
     parser: 'mdx',
     plugins: [markdown, ...EMBED, yaml],
     ext: 'mdx',
@@ -272,7 +273,7 @@ export const LANGUAGES: FormatLanguage[] = [
     // 'auto' sẽ đi tìm composer.json bằng fs/process — không có trong trình duyệt
     extra: { phpVersion: '8.5' },
     label: 'PHP',
-    group: 'Ngôn ngữ khác',
+    group: t('Ngôn ngữ khác'),
     parser: 'php',
     plugins: [php],
     ext: 'php',
@@ -281,7 +282,7 @@ export const LANGUAGES: FormatLanguage[] = [
   {
     id: 'java',
     label: 'Java',
-    group: 'Ngôn ngữ khác',
+    group: t('Ngôn ngữ khác'),
     parser: 'java',
     plugins: [java],
     ext: 'java',
@@ -341,7 +342,7 @@ export function toFormatError(e: unknown): FormatError {
   }
   const frame = (err?.codeFrame ?? rest.join('\n')).replace(ANSI, '').replace(/^\n+|\s+$/g, '')
   return {
-    message: first.replace(/\s*\(\d+:\d+\)\s*$/, '').trim() || 'Không định dạng được.',
+    message: first.replace(/\s*\(\d+:\d+\)\s*$/, '').trim() || t('Không định dạng được.'),
     line,
     column,
     frame: frame || undefined,

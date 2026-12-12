@@ -15,6 +15,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined'
 import WarningAmberIcon from '@mui/icons-material/WarningAmber'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { Code, QueryForm, Section, TableWrap } from './common.tsx'
 import { netApi, useNetServer } from './lib/api.ts'
 import { DOH_PROVIDERS, RECORD_TYPES, dohQuery, formatTtl, type RecordType } from './lib/doh.ts'
@@ -50,7 +51,7 @@ export default function DnsPropagationPage() {
   const submit = async () => {
     const host = cleanHost(input)
     if (!host || !isDomain(host)) {
-      setError('Nhập một tên miền, ví dụ example.com.')
+      setError(t('Nhập một tên miền, ví dụ example.com.'))
       return
     }
     setError('')
@@ -141,13 +142,13 @@ export default function DnsPropagationPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="DNS Propagation Checker"
-        description="Hỏi cùng một bản ghi trên nhiều resolver công cộng để xem thay đổi DNS đã lan tới đâu."
+        title={t('DNS Propagation Checker')}
+        description={t('Hỏi cùng một bản ghi trên nhiều resolver công cộng để xem thay đổi DNS đã lan tới đâu.')}
         privacy="online"
-        note="Tên miền được gửi từ trình duyệt tới Cloudflare, Google và AliDNS (DNS-over-HTTPS); khi chạy bằng dev server, máy bạn còn hỏi thêm các resolver trong bảng qua DNS thường."
+        note={t('Tên miền được gửi từ trình duyệt tới Cloudflare, Google và AliDNS (DNS-over-HTTPS); khi chạy bằng dev server, máy bạn còn hỏi thêm các resolver trong bảng qua DNS thường.')}
       />
       <QueryForm
-        label="Tên miền"
+        label={t('Tên miền')}
         placeholder="example.com"
         value={input}
         onChange={setInput}
@@ -158,21 +159,21 @@ export default function DnsPropagationPage() {
           <TextField
             select
             size="small"
-            label="Loại bản ghi"
+            label={t('Loại bản ghi')}
             value={type}
             onChange={(e) => setType(e.target.value as RecordType)}
             sx={{ width: { sm: 160 } }}
           >
-            {RECORD_TYPES.map((t) => (
-              <MenuItem key={t} value={t}>
-                {t}
+            {RECORD_TYPES.map((rt) => (
+              <MenuItem key={rt} value={rt}>
+                {rt}
               </MenuItem>
             ))}
           </TextField>
           <TextField
             size="small"
-            label="Giá trị mong đợi (tuỳ chọn)"
-            placeholder="vd IP mới của máy chủ"
+            label={t('Giá trị mong đợi (tuỳ chọn)')}
+            placeholder={t('vd IP mới của máy chủ')}
             value={expected}
             onChange={(e) => setExpected(e.target.value)}
             sx={{ flexGrow: 1 }}
@@ -184,29 +185,31 @@ export default function DnsPropagationPage() {
       {error && <Alert severity="error">{error}</Alert>}
       {server.state !== 'ok' && server.state !== 'checking' && (
         <Alert severity="info">
-          Đang chỉ kiểm tra được 3 resolver có hỗ trợ gọi từ trình duyệt. Chạy app bằng <code>npm run dev</code> hoặc{' '}
-          <code>vite preview</code> (mở qua localhost) để hỏi thêm Quad9, OpenDNS, AdGuard và các resolver khác.
+          {tRich('Đang chỉ kiểm tra được 3 resolver có hỗ trợ gọi từ trình duyệt. Chạy app bằng <code>npm run dev</code> hoặc <code>vite preview</code> (mở qua localhost) để hỏi thêm Quad9, OpenDNS, AdGuard và các resolver khác.', {
+            code: (c) => <code>{c}</code>,
+          })}
         </Alert>
       )}
 
       {checked && rows.length > 0 && (
-        <Section title={<>Bản ghi {checked.type} của <Code>{checked.name}</Code></>}>
+        <Section title={tRich('Bản ghi {type} của <code>{name}</code>', { code: (c) => <Code>{c}</Code>, type: checked.type, name: checked.name })}>
           {finished && done.length > 0 && (
             <Alert severity={empty ? 'warning' : good === done.length ? 'success' : 'warning'} sx={{ mb: 2 }}>
               {empty ? (
-                <>Không resolver nào trả về bản ghi {checked.type}.</>
+                t('Không resolver nào trả về bản ghi {type}.', { type: checked.type })
               ) : want ? (
                 <>
-                  <b>{good}/{done.length}</b> resolver đã trả về giá trị mong đợi.
-                  {good < done.length && ' Các resolver còn lại vẫn giữ giá trị cũ trong bộ nhớ đệm (chờ hết TTL).'}
+                  {tRich('<b>{good}/{total}</b> resolver đã trả về giá trị mong đợi.', { b: (c) => <b>{c}</b>, good, total: done.length })}
+                  {good < done.length && ` ${t('Các resolver còn lại vẫn giữ giá trị cũ trong bộ nhớ đệm (chờ hết TTL).')}`}
                 </>
               ) : good === done.length ? (
-                <>Tất cả {done.length} resolver trả về cùng một kết quả.</>
+                t('Tất cả {count} resolver trả về cùng một kết quả.', { count: done.length })
               ) : (
-                <>
-                  <b>{done.length - good}/{done.length}</b> resolver trả về kết quả khác với đa số. Có thể DNS chưa lan
-                  hết — hoặc tên miền dùng CDN/GeoDNS nên mỗi vùng nhận một IP khác nhau (bình thường).
-                </>
+                tRich('<b>{different}/{total}</b> resolver trả về kết quả khác với đa số. Có thể DNS chưa lan hết — hoặc tên miền dùng CDN/GeoDNS nên mỗi vùng nhận một IP khác nhau (bình thường).', {
+                  b: (c) => <b>{c}</b>,
+                  different: done.length - good,
+                  total: done.length,
+                })
               )}
             </Alert>
           )}
@@ -215,8 +218,8 @@ export default function DnsPropagationPage() {
               <TableHead>
                 <TableRow>
                   <TableCell sx={{ width: 36 }} />
-                  <TableCell>Resolver</TableCell>
-                  <TableCell>Kết quả</TableCell>
+                  <TableCell>{t('Resolver')}</TableCell>
+                  <TableCell>{t('Kết quả')}</TableCell>
                   <TableCell sx={{ width: 90 }}>TTL</TableCell>
                   <TableCell sx={{ width: 70 }} align="right">ms</TableCell>
                 </TableRow>
@@ -228,11 +231,11 @@ export default function DnsPropagationPage() {
                       {r.state === 'loading' ? (
                         <CircularProgress size={16} />
                       ) : r.state === 'error' ? (
-                        <ErrorOutlineIcon fontSize="small" color="disabled" titleAccess="Không trả lời" />
+                        <ErrorOutlineIcon fontSize="small" color="disabled" titleAccess={t('Không trả lời')} />
                       ) : matches(r) && r.answers.length > 0 ? (
-                        <CheckCircleIcon fontSize="small" color="success" titleAccess="Khớp" />
+                        <CheckCircleIcon fontSize="small" color="success" titleAccess={t('Khớp')} />
                       ) : (
-                        <WarningAmberIcon fontSize="small" color="warning" titleAccess="Khác" />
+                        <WarningAmberIcon fontSize="small" color="warning" titleAccess={t('Khác')} />
                       )}
                     </TableCell>
                     <TableCell>
@@ -247,7 +250,7 @@ export default function DnsPropagationPage() {
                         <Typography variant="body2" color="text.secondary">{r.error}</Typography>
                       )}
                       {r.state === 'done' && r.answers.length === 0 && (
-                        <Chip size="small" variant="outlined" label={r.status === 'NXDOMAIN' ? 'Tên miền không tồn tại' : 'Không có bản ghi'} />
+                        <Chip size="small" variant="outlined" label={r.status === 'NXDOMAIN' ? t('Tên miền không tồn tại') : t('Không có bản ghi')} />
                       )}
                       {r.answers.map((a) => (
                         <div key={a}>
@@ -263,8 +266,7 @@ export default function DnsPropagationPage() {
             </Table>
           </TableWrap>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-            Mọi truy vấn đều xuất phát từ mạng của bạn tới các resolver anycast, nên kết quả phản ánh điểm gần bạn nhất
-            của mỗi resolver chứ không phải từng quốc gia riêng lẻ.
+            {t('Mọi truy vấn đều xuất phát từ mạng của bạn tới các resolver anycast, nên kết quả phản ánh điểm gần bạn nhất của mỗi resolver chứ không phải từng quốc gia riêng lẻ.')}
           </Typography>
         </Section>
       )}

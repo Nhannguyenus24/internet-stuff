@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography'
 import DownloadIcon from '@mui/icons-material/Download'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import { formatBytes } from '../../lib/format.ts'
+import { t } from '../../i18n/index.ts'
 import { isVideoFile } from './accept.ts'
 import type { JobState, ResultFile } from './useJob.ts'
 
@@ -52,7 +53,7 @@ export function MediaPicker({ file, onFile, accept, title, subtitle, onMediaEl, 
             </Typography>
           </Box>
           <Button size="small" color="inherit" disabled={disabled} onClick={() => onFile(null)} sx={{ flexShrink: 0 }}>
-            Chọn file khác
+            {t('Chọn file khác')}
           </Button>
         </Stack>
         <Preview key={`${file.name}-${file.size}-${file.lastModified}`} file={file} onMediaEl={onMediaEl} onMeta={onMeta} />
@@ -89,7 +90,7 @@ function Preview({ file, onMediaEl, onMeta }: Pick<PickerProps, 'onMediaEl' | 'o
   if (!playable) {
     return (
       <Alert severity="info">
-        Trình duyệt không xem trước được định dạng này, nhưng vẫn xử lý được bình thường.
+        {t('Trình duyệt không xem trước được định dạng này, nhưng vẫn xử lý được bình thường.')}
       </Alert>
     )
   }
@@ -127,7 +128,7 @@ export function JobStatus({ state, onCancel }: { state: JobState; onCancel: () =
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <Typography variant="body2" sx={{ mb: 1, fontVariantNumeric: 'tabular-nums' }}>
-              {engine ? 'Đang nạp bộ xử lý (khoảng 32 MB, chỉ tải ở lần đầu)…' : `Đang xử lý… ${percent}%`}
+              {engine ? t('Đang nạp bộ xử lý (khoảng 32 MB, chỉ tải ở lần đầu)…') : t('Đang xử lý… {percent}%', { percent })}
             </Typography>
             <LinearProgress
               variant={engine ? 'indeterminate' : 'determinate'}
@@ -136,7 +137,7 @@ export function JobStatus({ state, onCancel }: { state: JobState; onCancel: () =
             />
           </Box>
           <Button variant="outlined" color="inherit" onClick={onCancel} sx={{ flexShrink: 0 }}>
-            Huỷ
+            {t('Huỷ')}
           </Button>
         </Stack>
       </Paper>
@@ -148,7 +149,7 @@ export function JobStatus({ state, onCancel }: { state: JobState; onCancel: () =
         {state.message}
         {state.log && (
           <Box component="details" sx={{ mt: 1 }}>
-            <summary>Chi tiết kỹ thuật</summary>
+            <summary>{t('Chi tiết kỹ thuật')}</summary>
             <Box
               component="pre"
               sx={{ m: 0, mt: 1, fontSize: '0.9375rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 200, overflow: 'auto' }}
@@ -192,7 +193,7 @@ export function ResultCard({
           <Box
             component="img"
             src={result.url}
-            alt={`Xem trước ${result.name}`}
+            alt={t('Xem trước {name}', { name: result.name })}
             sx={{ maxWidth: '100%', maxHeight: 420, alignSelf: 'center', borderRadius: 1 }}
           />
         )}
@@ -206,7 +207,7 @@ export function ResultCard({
               {result.label ? `${result.label} · ` : ''}
               {formatBytes(result.size)}
               {originalSize && delta !== 0
-                ? ` · ${delta > 0 ? 'lớn hơn' : 'nhỏ hơn'} file gốc ${Math.abs(delta)}%`
+                ? ` · ${delta > 0 ? t('lớn hơn file gốc {percent}%', { percent: Math.abs(delta) }) : t('nhỏ hơn file gốc {percent}%', { percent: Math.abs(delta) })}`
                 : ''}
             </Typography>
           </Box>
@@ -218,7 +219,7 @@ export function ResultCard({
             startIcon={<DownloadIcon />}
             sx={{ flexShrink: 0 }}
           >
-            Tải về
+            {t('Tải về')}
           </Button>
         </Stack>
       </Stack>
@@ -230,8 +231,9 @@ export function ResultCard({
 export function LimitsNote() {
   return (
     <Typography variant="caption" color="text.secondary" component="p">
-      Chạy bằng ffmpeg biên dịch sang WebAssembly (một luồng) nên chậm hơn phần mềm cài trên máy nhiều lần, nhất
-      là khi phải mã hoá lại video. File vài trăm MB trở lên có thể làm trình duyệt hết bộ nhớ.
+      {t(
+        'Chạy bằng ffmpeg biên dịch sang WebAssembly (một luồng) nên chậm hơn phần mềm cài trên máy nhiều lần, nhất là khi phải mã hoá lại video. File vài trăm MB trở lên có thể làm trình duyệt hết bộ nhớ.',
+      )}
     </Typography>
   )
 }

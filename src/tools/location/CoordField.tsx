@@ -5,6 +5,7 @@ import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import MyLocationIcon from '@mui/icons-material/MyLocation'
 import { formatDecimal, parseLatLng, type LatLng } from './geo.ts'
+import { t } from '../../i18n/index.ts'
 
 interface Props {
   label: string
@@ -15,12 +16,14 @@ interface Props {
   testId?: string
 }
 
-export const COORD_HINT = 'Ví dụ: 48.8584, 2.2945 · 48°51\'30.2"N 2°17\'40.2"E · 48°51.504\'N 2°17.67\'E'
+export const COORD_HINT = t('Ví dụ: {examples}', {
+  examples: '48.8584, 2.2945 · 48°51\'30.2"N 2°17\'40.2"E · 48°51.504\'N 2°17.67\'E',
+})
 
 function geoError(e: GeolocationPositionError): string {
-  if (e.code === e.PERMISSION_DENIED) return 'Bạn chưa cho phép truy cập vị trí.'
-  if (e.code === e.TIMEOUT) return 'Lấy vị trí quá lâu — hãy thử lại.'
-  return 'Không xác định được vị trí trên thiết bị này.'
+  if (e.code === e.PERMISSION_DENIED) return t('Bạn chưa cho phép truy cập vị trí.')
+  if (e.code === e.TIMEOUT) return t('Lấy vị trí quá lâu — hãy thử lại.')
+  return t('Không xác định được vị trí trên thiết bị này.')
 }
 
 /** Ô nhập một cặp toạ độ "vĩ độ, kinh độ" ở dạng thập phân / DMS / DDM. */
@@ -32,7 +35,7 @@ export default function CoordField({ label, value, onChange, locate, testId }: P
 
   const useMine = () => {
     if (!navigator.geolocation) {
-      setLocError('Trình duyệt không hỗ trợ định vị.')
+      setLocError(t('Trình duyệt không hỗ trợ định vị.'))
       return
     }
     setLocating(true)
@@ -59,10 +62,10 @@ export default function CoordField({ label, value, onChange, locate, testId }: P
       helperText={
         locError ||
         (invalid
-          ? 'Không đọc được toạ độ — vĩ độ −90…90, kinh độ −180…180.'
+          ? t('Không đọc được toạ độ — vĩ độ −90…90, kinh độ −180…180.')
           : parsed
             ? `= ${formatDecimal(parsed)}`
-            : 'Vĩ độ, kinh độ')
+            : t('Vĩ độ, kinh độ'))
       }
       onChange={(e) => {
         setLocError('')
@@ -74,9 +77,9 @@ export default function CoordField({ label, value, onChange, locate, testId }: P
           ? {
               endAdornment: (
                 <InputAdornment position="end">
-                  <Tooltip title="Dùng vị trí của tôi">
+                  <Tooltip title={t('Dùng vị trí của tôi')}>
                     <span>
-                      <IconButton edge="end" disabled={locating} onClick={useMine} aria-label={`Dùng vị trí của tôi cho ${label}`}>
+                      <IconButton edge="end" disabled={locating} onClick={useMine} aria-label={t('Dùng vị trí của tôi cho {label}', { label })}>
                         <MyLocationIcon />
                       </IconButton>
                     </span>

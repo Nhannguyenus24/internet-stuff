@@ -8,6 +8,7 @@ import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t } from '../../i18n/index.ts'
 import { PlanError, renameWith } from './ffmpeg.ts'
 import { VIDEO_ACCEPT } from './accept.ts'
 import { JobStatus, LimitsNote, MediaPicker, ResultCard, TimeField } from './parts.tsx'
@@ -32,17 +33,17 @@ export default function VideoToGifPage() {
   const lengthSec = parseTime(length)
   const startError =
     Number.isNaN(startSec) || (sourceDuration > 0 && startSec >= sourceDuration)
-      ? 'Mốc không hợp lệ'
+      ? t('Mốc không hợp lệ')
       : undefined
-  const lengthError = Number.isNaN(lengthSec) || lengthSec <= 0 ? 'Nhập số giây lớn hơn 0' : undefined
+  const lengthError = Number.isNaN(lengthSec) || lengthSec <= 0 ? t('Nhập số giây lớn hơn 0') : undefined
   const frames = lengthError ? 0 : Math.round(lengthSec * fps)
 
   const convert = () => {
     if (!file || startError || lengthError) return
     void run(file, ({ input, info }) => {
-      if (!info.video) throw new PlanError('File này không có hình ảnh để làm GIF.')
+      if (!info.video) throw new PlanError(t('File này không có hình ảnh để làm GIF.'))
       const duration = info.duration > 0 ? Math.min(lengthSec, info.duration - startSec) : lengthSec
-      if (duration <= 0) throw new PlanError('Điểm bắt đầu nằm ngoài độ dài video.')
+      if (duration <= 0) throw new PlanError(t('Điểm bắt đầu nằm ngoài độ dài video.'))
       const filters = `fps=${fps}${width ? `,scale=${width}:-1:flags=lanczos` : ''}`
       const cut = ['-ss', String(startSec), '-t', String(duration), '-i', input]
       return {
@@ -70,8 +71,8 @@ export default function VideoToGifPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Video sang GIF"
-        description="Cắt một đoạn video thành ảnh GIF động, có bảng màu tối ưu riêng nên màu đẹp hơn cách chuyển thông thường."
+        title={t('Video sang GIF')}
+        description={t('Cắt một đoạn video thành ảnh GIF động, có bảng màu tối ưu riêng nên màu đẹp hơn cách chuyển thông thường.')}
       />
 
       <MediaPicker
@@ -82,8 +83,8 @@ export default function VideoToGifPage() {
           setFile(f)
         }}
         accept={VIDEO_ACCEPT}
-        title="Kéo thả video vào đây"
-        subtitle="hoặc bấm để chọn — MP4, MOV, MKV, WebM, AVI…"
+        title={t('Kéo thả video vào đây')}
+        subtitle={t('hoặc bấm để chọn — MP4, MOV, MKV, WebM, AVI…')}
         onMeta={(m) => setSourceDuration(m.duration)}
         disabled={running}
       />
@@ -92,17 +93,17 @@ export default function VideoToGifPage() {
         <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2.5}>
             <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
-              <TimeField label="Bắt đầu từ" value={start} onChange={setStart} error={!!startError} helperText={startError} disabled={running} />
-              <TimeField label="Độ dài (giây)" value={length} onChange={setLength} error={!!lengthError} helperText={lengthError} disabled={running} />
+              <TimeField label={t('Bắt đầu từ')} value={start} onChange={setStart} error={!!startError} helperText={startError} disabled={running} />
+              <TimeField label={t('Độ dài (giây)')} value={length} onChange={setLength} error={!!lengthError} helperText={lengthError} disabled={running} />
               {sourceDuration > 0 && (
                 <Typography variant="body2" color="text.secondary" sx={{ pt: 1 }}>
-                  Video dài {formatTime(sourceDuration)}
+                  {t('Video dài {length}', { length: formatTime(sourceDuration) })}
                 </Typography>
               )}
             </Stack>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Số khung hình mỗi giây
+                {t('Số khung hình mỗi giây')}
               </Typography>
               <ToggleButtonGroup
                 exclusive
@@ -111,7 +112,7 @@ export default function VideoToGifPage() {
                 value={fps}
                 disabled={running}
                 onChange={(_, v: number | null) => v && setFps(v)}
-                aria-label="Số khung hình mỗi giây"
+                aria-label={t('Số khung hình mỗi giây')}
               >
                 {FPS.map((f) => (
                   <ToggleButton key={f} value={f} sx={{ px: 2 }}>
@@ -122,7 +123,7 @@ export default function VideoToGifPage() {
             </Box>
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Chiều rộng (px)
+                {t('Chiều rộng (px)')}
               </Typography>
               <ToggleButtonGroup
                 exclusive
@@ -131,25 +132,25 @@ export default function VideoToGifPage() {
                 value={width}
                 disabled={running}
                 onChange={(_, v: number | null) => v !== null && setWidth(v)}
-                aria-label="Chiều rộng"
+                aria-label={t('Chiều rộng')}
                 sx={{ flexWrap: 'wrap' }}
               >
                 {WIDTHS.map((w) => (
                   <ToggleButton key={w} value={w} sx={{ px: 2 }}>
-                    {w || 'Gốc'}
+                    {w || t('Gốc')}
                   </ToggleButton>
                 ))}
               </ToggleButtonGroup>
             </Box>
             {frames > 300 && (
               <Alert severity="warning">
-                Khoảng {frames} khung hình — GIF sẽ rất nặng. Nên giảm độ dài, số khung hình hoặc chiều rộng.
+                {t('Khoảng {frames} khung hình — GIF sẽ rất nặng. Nên giảm độ dài, số khung hình hoặc chiều rộng.', { frames })}
               </Alert>
             )}
             {!running && (
               <Box>
                 <Button variant="contained" size="large" disabled={!!startError || !!lengthError} onClick={convert}>
-                  Tạo GIF
+                  {t('Tạo GIF')}
                 </Button>
               </Box>
             )}

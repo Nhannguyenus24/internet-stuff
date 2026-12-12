@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.ts'
+
 /** Các hàm mã hoá/giải mã thuần (không phụ thuộc UI) dùng chung trong nhóm. */
 
 export function bytesToBase64(bytes: Uint8Array): string {
@@ -15,10 +17,10 @@ export const toUrlSafe = (b64: string) => b64.replace(/\+/g, '-').replace(/\//g,
 export function base64ToBytes(input: string): Uint8Array<ArrayBuffer> {
   let s = input.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/')
   const bad = /[^A-Za-z0-9+/=]/.exec(s)
-  if (bad) throw new Error(`Ký tự không hợp lệ trong Base64: “${bad[0]}”`)
+  if (bad) throw new Error(t('Ký tự không hợp lệ trong Base64: “{char}”', { char: bad[0] }))
   s = s.replace(/=+$/, '')
-  if (s.includes('=')) throw new Error('Dấu “=” chỉ được nằm ở cuối chuỗi Base64.')
-  if (s.length % 4 === 1) throw new Error('Độ dài chuỗi Base64 không hợp lệ (thiếu hoặc thừa ký tự).')
+  if (s.includes('=')) throw new Error(t('Dấu “=” chỉ được nằm ở cuối chuỗi Base64.'))
+  if (s.length % 4 === 1) throw new Error(t('Độ dài chuỗi Base64 không hợp lệ (thiếu hoặc thừa ký tự).'))
   s += '='.repeat((4 - (s.length % 4)) % 4)
   const binary = atob(s)
   const bytes = new Uint8Array(binary.length)
@@ -28,11 +30,11 @@ export function base64ToBytes(input: string): Uint8Array<ArrayBuffer> {
 
 export const utf8Encode = (text: string) => new TextEncoder().encode(text)
 
-export function utf8Decode(bytes: Uint8Array, what = 'Dữ liệu'): string {
+export function utf8Decode(bytes: Uint8Array, what = t('Dữ liệu')): string {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   } catch {
-    throw new Error(`${what} giải mã ra không phải văn bản UTF-8 (có thể là dữ liệu nhị phân).`)
+    throw new Error(t('{what} giải mã ra không phải văn bản UTF-8 (có thể là dữ liệu nhị phân).', { what }))
   }
 }
 
@@ -93,7 +95,7 @@ export function toHtmlNumeric(text: string, all: boolean): string {
 }
 
 function fromCodePoint(cp: number, src: string): string {
-  if (!Number.isFinite(cp) || cp > 0x10ffff) throw new Error(`Mã ký tự vượt quá U+10FFFF: ${src}`)
+  if (!Number.isFinite(cp) || cp > 0x10ffff) throw new Error(t('Mã ký tự vượt quá U+10FFFF: {code}', { code: src }))
   return String.fromCodePoint(cp)
 }
 
@@ -128,8 +130,8 @@ export function textToHex(text: string, sep: HexSeparator, upper: boolean): stri
 export function hexToBytes(input: string): Uint8Array<ArrayBuffer> {
   const s = input.replace(/0x/gi, '').replace(/\\x/gi, '').replace(/[\s:,;-]+/g, '')
   const bad = /[^0-9a-f]/i.exec(s)
-  if (bad) throw new Error(`Ký tự không phải hex: “${bad[0]}”`)
-  if (s.length % 2 !== 0) throw new Error('Số chữ số hex phải chẵn (mỗi byte là 2 chữ số).')
+  if (bad) throw new Error(t('Ký tự không phải hex: “{char}”', { char: bad[0] }))
+  if (s.length % 2 !== 0) throw new Error(t('Số chữ số hex phải chẵn (mỗi byte là 2 chữ số).'))
   const bytes = new Uint8Array(s.length / 2)
   for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(s.slice(i * 2, i * 2 + 2), 16)
   return bytes
@@ -138,10 +140,10 @@ export function hexToBytes(input: string): Uint8Array<ArrayBuffer> {
 export const hexToText = (input: string) => utf8Decode(hexToBytes(input))
 
 export const BASES = [
-  { id: 'dec', label: 'Thập phân (10)', radix: 10, prefix: '', digits: /^[0-9]+$/ },
-  { id: 'hex', label: 'Thập lục phân (16)', radix: 16, prefix: '0x', digits: /^[0-9a-f]+$/i },
-  { id: 'bin', label: 'Nhị phân (2)', radix: 2, prefix: '0b', digits: /^[01]+$/ },
-  { id: 'oct', label: 'Bát phân (8)', radix: 8, prefix: '0o', digits: /^[0-7]+$/ },
+  { id: 'dec', label: t('Thập phân (10)'), radix: 10, prefix: '', digits: /^[0-9]+$/ },
+  { id: 'hex', label: t('Thập lục phân (16)'), radix: 16, prefix: '0x', digits: /^[0-9a-f]+$/i },
+  { id: 'bin', label: t('Nhị phân (2)'), radix: 2, prefix: '0b', digits: /^[01]+$/ },
+  { id: 'oct', label: t('Bát phân (8)'), radix: 8, prefix: '0o', digits: /^[0-7]+$/ },
 ] as const
 
 export type BaseId = (typeof BASES)[number]['id']

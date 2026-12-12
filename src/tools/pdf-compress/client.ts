@@ -1,4 +1,21 @@
 import type { CompressOptions, WorkerRequest, WorkerResponse } from './engine.ts'
+import { t } from '../../i18n/index.ts'
+
+/** Worker chỉ trả mã lỗi; thông báo được dịch ở luồng chính. */
+function workerErrorMessage(msg: Extract<WorkerResponse, { type: 'error' }>): string {
+  switch (msg.code) {
+    case 'password':
+      return t('File PDF có mật khẩu — hãy gỡ mật khẩu trước khi nén.')
+    case 'memory':
+      return t('Hết bộ nhớ — file quá lớn cho trình duyệt này.')
+    case 'invalid':
+      return t('File bị hỏng hoặc không phải PDF hợp lệ.')
+    case 'exit':
+      return t('Ghostscript thoát với mã {code}', { code: msg.exitCode ?? 0 })
+    default:
+      return msg.message
+  }
+}
 
 type Progress = (page: number, total: number) => void
 
@@ -28,12 +45,12 @@ export class Compressor {
         if (msg.type === 'progress') return onProgress(msg.page, msg.total)
         cleanup()
         if (msg.type === 'done') resolve(new Uint8Array(msg.buffer))
-        else reject(new Error(msg.message))
+        else reject(new Error(workerErrorMessage(msg)))
       }
       const onError = (ev: ErrorEvent) => {
         cleanup()
         this.dispose()
-        reject(new Error(ev.message || 'Không khởi chạy được bộ nén'))
+        reject(new Error(ev.message || t('Không khởi chạy được bộ nén')))
       }
       this.rejectCurrent = (e) => {
         cleanup()
@@ -59,6 +76,6 @@ export class Compressor {
 
 export class CancelledError extends Error {
   constructor() {
-    super('Đã huỷ')
+    super(t('Đã huỷ'))
   }
 }

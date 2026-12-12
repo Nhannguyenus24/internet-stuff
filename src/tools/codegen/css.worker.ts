@@ -1,4 +1,4 @@
-import type { CssRequest, CssResult } from './css.ts'
+import type { CssRequest, CssResult, CssWarning } from './css.ts'
 
 const ctx = self as unknown as Worker
 
@@ -10,15 +10,16 @@ interface Located {
 
 async function runSass(source: string, indented: boolean, compressed: boolean): Promise<CssResult> {
   const sass = await import('sass')
-  const warnings: string[] = []
+  const warnings: CssWarning[] = []
   try {
     const result = sass.compileString(source, {
       syntax: indented ? 'indented' : 'scss',
       style: compressed ? 'compressed' : 'expanded',
       logger: {
         warn: (message, options) => {
-          const at = options.span ? ` (dòng ${options.span.start.line + 1})` : ''
-          if (warnings.length < 5) warnings.push(message.split('\n')[0] + at)
+          if (warnings.length < 5) {
+            warnings.push({ message: message.split('\n')[0], line: options.span ? options.span.start.line + 1 : undefined })
+          }
         },
         debug: () => {},
       },
@@ -83,7 +84,7 @@ ctx.onmessage = async (ev: MessageEvent<CssRequest & { id: number }>) => {
   try {
     result = await run(ev.data)
   } catch (e) {
-    result = { ok: false, message: `Không tải được trình biên dịch: ${e instanceof Error ? e.message : String(e)}` }
+    result = { ok: false, code: 'load-failed', message: e instanceof Error ? e.message : String(e) }
   }
   ctx.postMessage({ id: ev.data.id, result })
 }

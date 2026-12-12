@@ -6,6 +6,7 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import ArrowRightIcon from '@mui/icons-material/ArrowRight'
 import type { TreeNode } from './treeData.ts'
 import { MONO } from './util.ts'
+import { t } from '../../i18n/index.ts'
 
 export type ExpandMode = 'default' | 'all' | 'none'
 
@@ -68,7 +69,7 @@ function Label({ node, count }: { node: TreeNode; count: number }) {
       )}
       {(node.kind === 'object' || node.kind === 'array') && (
         <Box component="span" sx={{ color: COLORS.muted }}>
-          {node.kind === 'array' ? `[ ${count} phần tử ]` : `{ ${count} khoá }`}
+          {node.kind === 'array' ? t('[ {count} phần tử ]', { count }) : t('{ {count} khoá }', { count })}
         </Box>
       )}
     </span>
@@ -137,7 +138,7 @@ function Row({ node, depth, mode }: { node: TreeNode; depth: number; mode: Expan
         <Box sx={{ pl: 0.5, minWidth: 0 }}>
           <Label node={node} count={children.length} />
           {!open && node.kind === 'element' && (
-            <Box component="span" sx={{ color: COLORS.muted }}>{` … ${children.length} nút con`}</Box>
+            <Box component="span" sx={{ color: COLORS.muted }}>{` ${t('… {count} nút con', { count: children.length })}`}</Box>
           )}
         </Box>
       </ButtonBase>
@@ -148,7 +149,7 @@ function Row({ node, depth, mode }: { node: TreeNode; depth: number; mode: Expan
           ))}
           {children.length > shown && (
             <Button size="small" onClick={() => setShown((s) => s + PAGE)} sx={{ ml: 3 }}>
-              Hiện thêm ({children.length - shown} nút nữa)
+              {t('Hiện thêm ({count} nút nữa)', { count: children.length - shown })}
             </Button>
           )}
         </Box>

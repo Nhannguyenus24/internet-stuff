@@ -14,6 +14,7 @@ import CodeField from '../../components/CodeField.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { downloadBlob } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
+import { t, tRich } from '../../i18n/index.ts'
 import { convertImage, detectFormats, loadImage, type OutputFormat } from '../image-convert/convert.ts'
 import { buildIco, renderIcon } from './ico.ts'
 import { checkerboard } from './util.ts'
@@ -38,7 +39,10 @@ function decode(input: string): Decoded {
     if (!type) {
       return {
         state: 'error',
-        message: `Giải mã được ${formatBytes(bytes.length)} dữ liệu nhưng đó không phải ảnh (không khớp PNG, JPG, GIF, WebP, AVIF, BMP, ICO, TIFF hay SVG).`,
+        message: t(
+          'Giải mã được {size} dữ liệu nhưng đó không phải ảnh (không khớp PNG, JPG, GIF, WebP, AVIF, BMP, ICO, TIFF hay SVG).',
+          { size: formatBytes(bytes.length) },
+        ),
       }
     }
     return { state: 'ok', blob: new Blob([bytes], { type: type.mime }), type }
@@ -110,15 +114,15 @@ export default function Base64ToImagePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Base64 sang ảnh"
-        description="Dán chuỗi Base64 hoặc data URI để xem ảnh và tải về ở định dạng bạn muốn."
+        title={t('Base64 sang ảnh')}
+        description={t('Dán chuỗi Base64 hoặc data URI để xem ảnh và tải về ở định dạng bạn muốn.')}
       />
 
       <CodeField
-        label="Base64 hoặc data URI"
+        label={t('Base64 hoặc data URI')}
         value={input}
         onChange={changeInput}
-        placeholder="iVBORw0KGgo… hoặc data:image/png;base64,iVBORw0KGgo…"
+        placeholder={t('iVBORw0KGgo… hoặc data:image/png;base64,iVBORw0KGgo…')}
         minRows={6}
         maxRows={12}
         error={decoded.state === 'error'}
@@ -126,10 +130,10 @@ export default function Base64ToImagePage() {
         actions={
           <>
             <Button size="small" onClick={() => changeInput(SAMPLE)}>
-              Dán mẫu
+              {t('Dán mẫu')}
             </Button>
             <Button size="small" disabled={!input} onClick={() => changeInput('')}>
-              Xoá
+              {t('Xoá')}
             </Button>
           </>
         }
@@ -153,13 +157,13 @@ export default function Base64ToImagePage() {
               >
                 {preview.failed ? (
                   <Typography variant="body2" sx={{ color: '#555', p: 2, textAlign: 'center' }}>
-                    Không xem trước được
+                    {t('Không xem trước được')}
                   </Typography>
                 ) : (
                   <img
                     key={preview.url}
                     src={preview.url}
-                    alt="Ảnh giải mã từ Base64"
+                    alt={t('Ảnh giải mã từ Base64')}
                     style={{ display: 'block', maxWidth: '100%', maxHeight: 280 }}
                     onLoad={(e) => {
                       const { naturalWidth, naturalHeight } = e.currentTarget
@@ -170,7 +174,7 @@ export default function Base64ToImagePage() {
                 )}
               </Box>
               <Box>
-                <Typography sx={{ fontWeight: 600 }}>Ảnh {decoded.type.label}</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{t('Ảnh {format}', { format: decoded.type.label })}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
                   {preview.width ? `${preview.width}×${preview.height} px · ` : ''}
                   {formatBytes(decoded.blob.size)}
@@ -180,14 +184,16 @@ export default function Base64ToImagePage() {
 
             {preview.failed && (
               <Alert severity="warning">
-                Trình duyệt này không hiển thị được ảnh {decoded.type.label} (hoặc dữ liệu bị hỏng), nên chỉ tải được
-                file gốc, không đổi sang định dạng khác được.
+                {t(
+                  'Trình duyệt này không hiển thị được ảnh {format} (hoặc dữ liệu bị hỏng), nên chỉ tải được file gốc, không đổi sang định dạng khác được.',
+                  { format: decoded.type.label },
+                )}
               </Alert>
             )}
 
             <Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                Tải về dưới dạng
+                {t('Tải về dưới dạng')}
               </Typography>
               <ToggleButtonGroup
                 exclusive
@@ -195,11 +201,11 @@ export default function Base64ToImagePage() {
                 color="primary"
                 value={effectiveTarget}
                 disabled={busy}
-                onChange={(_, t: string | null) => t && setTarget(t)}
-                aria-label="Định dạng tải về"
+                onChange={(_, next: string | null) => next && setTarget(next)}
+                aria-label={t('Định dạng tải về')}
                 sx={{ flexWrap: 'wrap' }}
               >
-                <ToggleButton value="original">Gốc ({decoded.type.label})</ToggleButton>
+                <ToggleButton value="original">{t('Gốc ({format})', { format: decoded.type.label })}</ToggleButton>
                 {canConvert &&
                   formats.map((f) => (
                     <ToggleButton key={f.id} value={f.id}>
@@ -209,16 +215,16 @@ export default function Base64ToImagePage() {
                 {canConvert && <ToggleButton value="ico">ICO</ToggleButton>}
               </ToggleButtonGroup>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                {effectiveTarget === 'original' && 'Giữ nguyên từng byte đã giải mã, không nén lại.'}
-                {effectiveTarget === 'ico' && `File .ico gồm các cỡ ${ICO_EXPORT_SIZES.join(', ')} px.`}
-                {format && !format.alpha && 'JPG không có nền trong suốt — vùng trong suốt sẽ thành nền trắng.'}
+                {effectiveTarget === 'original' && t('Giữ nguyên từng byte đã giải mã, không nén lại.')}
+                {effectiveTarget === 'ico' && t('File .ico gồm các cỡ {sizes} px.', { sizes: ICO_EXPORT_SIZES.join(', ') })}
+                {format && !format.alpha && t('JPG không có nền trong suốt — vùng trong suốt sẽ thành nền trắng.')}
               </Typography>
             </Box>
 
             {format?.lossy && (
               <Box>
                 <Typography variant="body2" id="b64-quality-label">
-                  Chất lượng: <b>{quality}%</b>
+                  {tRich('Chất lượng: <b>{quality}%</b>', { b: (c) => <b>{c}</b>, quality })}
                 </Typography>
                 <Slider
                   aria-labelledby="b64-quality-label"
@@ -233,13 +239,13 @@ export default function Base64ToImagePage() {
 
             <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
               <TextField
-                label="Tên file"
+                label={t('Tên file')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 sx={{ width: 200 }}
               />
               <Button variant="contained" size="large" startIcon={<DownloadIcon />} disabled={busy} onClick={download}>
-                Tải về
+                {t('Tải về')}
               </Button>
             </Stack>
             {error && <Alert severity="error">{error}</Alert>}

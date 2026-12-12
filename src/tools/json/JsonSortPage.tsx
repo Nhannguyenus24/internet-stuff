@@ -14,6 +14,7 @@ import { printOrdered, sortJson } from './analyze.ts'
 import { jumpTo, twoColumns } from './helpers.ts'
 import { parseValue, SAMPLE } from './lib.ts'
 import { ErrorAlert, OpenFileButton } from './parts.tsx'
+import { t } from '../../i18n/index.ts'
 
 export default function JsonSortPage() {
   const [input, setInput] = useState('')
@@ -33,8 +34,8 @@ export default function JsonSortPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="JSON Sorter"
-        description="Sắp xếp các khoá của JSON theo bảng chữ cái; tuỳ chọn sắp cả mảng giá trị hoặc mảng đối tượng theo một khoá."
+        title={t('JSON Sorter')}
+        description={t('Sắp xếp các khoá của JSON theo bảng chữ cái; tuỳ chọn sắp cả mảng giá trị hoặc mảng đối tượng theo một khoá.')}
       />
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <ToggleButtonGroup
@@ -43,25 +44,25 @@ export default function JsonSortPage() {
           color="primary"
           value={descending ? 'desc' : 'asc'}
           onChange={(_, v: string | null) => v && setDescending(v === 'desc')}
-          aria-label="Thứ tự sắp xếp"
+          aria-label={t('Thứ tự sắp xếp')}
         >
-          <ToggleButton value="asc">A → Z</ToggleButton>
-          <ToggleButton value="desc">Z → A</ToggleButton>
+          <ToggleButton value="asc">{t('A → Z')}</ToggleButton>
+          <ToggleButton value="desc">{t('Z → A')}</ToggleButton>
         </ToggleButtonGroup>
         <FormControlLabel
           control={<Switch checked={recursive} onChange={(e) => setRecursive(e.target.checked)} />}
-          label="Sắp cả các đối tượng lồng bên trong"
+          label={t('Sắp cả các đối tượng lồng bên trong')}
         />
         <FormControlLabel
           control={<Switch checked={sortPrimitiveArrays} onChange={(e) => setSortPrimitiveArrays(e.target.checked)} />}
-          label="Sắp mảng số / chuỗi"
+          label={t('Sắp mảng số / chuỗi')}
         />
         <TextField
           size="small"
-          label="Sắp mảng đối tượng theo khoá"
+          label={t('Sắp mảng đối tượng theo khoá')}
           value={arrayKey}
           onChange={(e) => setArrayKey(e.target.value)}
-          placeholder="vd: id"
+          placeholder={t('vd: id')}
           sx={{ width: 280 }}
           slotProps={{ htmlInput: { spellCheck: false } }}
         />
@@ -69,7 +70,7 @@ export default function JsonSortPage() {
       <Box sx={twoColumns}>
         <Box ref={wrap}>
           <CodeField
-            label="JSON đầu vào"
+            label={t('JSON đầu vào')}
             value={input}
             onChange={setInput}
             placeholder='{"b": 1, "a": 2}'
@@ -80,7 +81,7 @@ export default function JsonSortPage() {
             actions={
               <>
                 <Button size="small" onClick={() => setInput(SAMPLE)}>
-                  Dán mẫu
+                  {t('Dán mẫu')}
                 </Button>
                 <OpenFileButton accept=".json,.txt,application/json,text/plain" onText={setInput} />
               </>
@@ -88,14 +89,14 @@ export default function JsonSortPage() {
           />
         </Box>
         <CodeField
-          label="JSON đã sắp xếp"
+          label={t('JSON đã sắp xếp')}
           value={output}
           minRows={14}
           maxRows={24}
           noWrap
           actions={
             <Button size="small" disabled={!output} onClick={() => downloadText(output, 'sorted.json', 'application/json')}>
-              Tải về
+              {t('Tải về')}
             </Button>
           }
         />

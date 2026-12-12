@@ -8,15 +8,13 @@ export interface CompressOptions {
 
 export interface Level extends Pick<CompressOptions, 'dpi' | 'quality'> {
   id: string
-  label: string
-  hint: string
 }
 
 export const LEVELS: Level[] = [
-  { id: 'light', label: 'Nhẹ', hint: 'Gần như không đổi, hợp để in', dpi: 220, quality: 88 },
-  { id: 'balanced', label: 'Cân bằng', hint: 'Khuyên dùng — đọc trên màn hình rất nét', dpi: 150, quality: 75 },
-  { id: 'strong', label: 'Mạnh', hint: 'Nhỏ hơn nhiều, ảnh hơi mềm', dpi: 110, quality: 60 },
-  { id: 'extreme', label: 'Tối đa', hint: 'Nhỏ nhất, ảnh giảm chất lượng rõ', dpi: 72, quality: 40 },
+  { id: 'light', dpi: 220, quality: 88 },
+  { id: 'balanced', dpi: 150, quality: 75 },
+  { id: 'strong', dpi: 110, quality: 60 },
+  { id: 'extreme', dpi: 72, quality: 40 },
 ]
 
 /** Các nấc thử lần lượt ở chế độ "đạt dung lượng mục tiêu" */
@@ -74,4 +72,7 @@ export type WorkerRequest = { id: number; file: File; options: CompressOptions }
 export type WorkerResponse =
   | { id: number; type: 'progress'; page: number; total: number }
   | { id: number; type: 'done'; buffer: ArrayBuffer }
-  | { id: number; type: 'error'; message: string }
+  | { id: number; type: 'error'; message: string; code?: WorkerErrorCode; exitCode?: number }
+
+/** Mã lỗi worker trả về — luồng chính dịch ra thông báo (worker không có từ điển i18n) */
+export type WorkerErrorCode = 'password' | 'memory' | 'invalid' | 'exit'

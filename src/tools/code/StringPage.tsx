@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { IoPanel } from './parts.tsx'
 import { STRING_OPS, type StringOp, type StringParams } from './stringUtil.ts'
+import { locale, t } from '../../i18n/index.ts'
 
 const SAMPLE = `  Xin chào   Việt Nam!  \n\nLiên hệ: lan.nguyen@example.com, ho.tro@example.org\nXem thêm tại https://example.com/huong-dan?trang=2.\nGiá 25.000 đồng, giảm -15%, còn 3 suất.\n  Xin chào   Việt Nam!  `
 
@@ -48,8 +49,8 @@ export default function StringPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tiện ích chuỗi"
-        description="Các thao tác nhanh trên văn bản: đảo ngược, dọn khoảng trắng, lặp, đệm, tạo slug, đánh số dòng, đếm và trích email / URL / số."
+        title={t('Tiện ích chuỗi')}
+        description={t('Các thao tác nhanh trên văn bản: đảo ngược, dọn khoảng trắng, lặp, đệm, tạo slug, đánh số dòng, đếm và trích email / URL / số.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
@@ -64,7 +65,7 @@ export default function StringPage() {
               value={op}
               onChange={(_, v) => choose(v)}
               sx={{ width: { xs: '100%', sm: 340 } }}
-              renderInput={(p) => <TextField {...p} label="Thao tác" size="small" />}
+              renderInput={(p) => <TextField {...p} label={t('Thao tác')} size="small" />}
             />
             {op.needs?.count && (
               <TextField
@@ -99,7 +100,7 @@ export default function StringPage() {
                     onChange={(e) => setParams((p) => ({ ...p, caseSensitive: e.target.checked }))}
                   />
                 }
-                label="Phân biệt hoa thường"
+                label={t('Phân biệt hoa thường')}
               />
             )}
             {op.needs?.unique && (
@@ -107,7 +108,7 @@ export default function StringPage() {
                 control={
                   <Switch checked={params.unique} onChange={(e) => setParams((p) => ({ ...p, unique: e.target.checked }))} />
                 }
-                label="Bỏ kết quả trùng"
+                label={t('Bỏ kết quả trùng')}
               />
             )}
           </Stack>
@@ -121,13 +122,17 @@ export default function StringPage() {
         input={input}
         onInput={setInput}
         output={output}
-        inputLabel="Văn bản"
-        placeholder="Nhập hoặc dán văn bản…"
+        inputLabel={t('Văn bản')}
+        placeholder={t('Nhập hoặc dán văn bản…')}
         sample={SAMPLE}
         downloadName="ket-qua.txt"
         rows={10}
         error={error || undefined}
-        footer={output ? `${output.length.toLocaleString('vi')} ký tự · ${output.split('\n').length} dòng` : undefined}
+        footer={
+          output
+            ? t('{chars} ký tự · {lines} dòng', { chars: output.length.toLocaleString(locale()), lines: output.split('\n').length })
+            : undefined
+        }
       />
     </Stack>
   )

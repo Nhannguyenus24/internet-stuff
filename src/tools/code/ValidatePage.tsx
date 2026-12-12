@@ -13,38 +13,39 @@ import { InputActions } from './parts.tsx'
 import FieldHeader from '../../components/FieldHeader.tsx'
 import { MONO } from './util.ts'
 import { validateCode, type Issue, type ValidateLang, type ValidationResult } from './validate.ts'
+import { t, tRich } from '../../i18n/index.ts'
 
 const LANGS: { id: ValidateLang; label: string; note: string; sample: string }[] = [
   {
     id: 'xml',
     label: 'XML',
-    note: 'Kiểm tra XML đúng cú pháp (well-formed): thẻ đóng mở khớp nhau, thuộc tính có nháy, một phần tử gốc. Không kiểm tra theo DTD/XSD.',
+    note: t('Kiểm tra XML đúng cú pháp (well-formed): thẻ đóng mở khớp nhau, thuộc tính có nháy, một phần tử gốc. Không kiểm tra theo DTD/XSD.'),
     sample: `<?xml version="1.0"?>\n<don-hang ma="A1">\n  <khach>Nguyễn Thị B</khach>\n  <mon sl="2">Phở</mon>\n  <mon sl="1">Trà đá</mon>\n</don-hang>\n`,
   },
   {
     id: 'yaml',
     label: 'YAML',
-    note: 'Kiểm tra cú pháp YAML 1.2, khoá trùng lặp và thụt lề sai.',
+    note: t('Kiểm tra cú pháp YAML 1.2, khoá trùng lặp và thụt lề sai.'),
     sample: `ten: ung-dung\nphien_ban: 1.2\ndich_vu:\n  - ten: web\n    cong: [80, 443]\n  - ten: db\n    cong: [5432]\n`,
   },
   {
     id: 'html',
     label: 'HTML',
-    note: 'Tìm lỗi cấu trúc phát hiện được chắc chắn: thẻ chưa đóng hoặc đóng sai, id trùng, thuộc tính lặp, <img> thiếu alt, thiếu doctype/title. Đây KHÔNG phải kiểm tra đầy đủ theo chuẩn W3C.',
+    note: t('Tìm lỗi cấu trúc phát hiện được chắc chắn: thẻ chưa đóng hoặc đóng sai, id trùng, thuộc tính lặp, <img> thiếu alt, thiếu doctype/title. Đây KHÔNG phải kiểm tra đầy đủ theo chuẩn W3C.'),
     sample: `<!doctype html>\n<html>\n<head><meta charset="utf-8"></head>\n<body>\n  <div id="khung">\n    <p>Đoạn văn <b>đậm</p>\n    <img src="a.png">\n    <span id="khung">trùng id</span>\n  </div>\n</section>\n</body>\n</html>\n`,
   },
   {
     id: 'json5',
     label: 'JSON5',
-    note: 'JSON5 cho phép chú thích, dấu phẩy cuối, khoá không nháy, nháy đơn, số hex.',
+    note: t('JSON5 cho phép chú thích, dấu phẩy cuối, khoá không nháy, nháy đơn, số hex.'),
     sample: `{\n  // cấu hình\n  ten: 'ứng dụng',\n  cong: 0x1F90,\n  tags: ['a', 'b',],\n}\n`,
   },
 ]
 
 const SEVERITY = {
-  error: { label: 'Lỗi', color: 'error' },
-  warning: { label: 'Cảnh báo', color: 'warning' },
-  info: { label: 'Gợi ý', color: 'info' },
+  error: { label: t('Lỗi'), color: 'error' },
+  warning: { label: t('Cảnh báo'), color: 'warning' },
+  info: { label: t('Gợi ý'), color: 'info' },
 } as const
 
 export default function ValidatePage() {
@@ -92,8 +93,8 @@ export default function ValidatePage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Kiểm tra cú pháp (Validator)"
-        description="Kiểm tra XML, YAML, HTML và JSON5 — chỉ ra đúng dòng, cột có vấn đề."
+        title={t('Kiểm tra cú pháp (Validator)')}
+        description={t('Kiểm tra XML, YAML, HTML và JSON5 — chỉ ra đúng dòng, cột có vấn đề.')}
       />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
@@ -102,7 +103,7 @@ export default function ValidatePage() {
             exclusive
             color="primary"
             value={langId}
-            aria-label="Loại tài liệu"
+            aria-label={t('Loại tài liệu')}
             onChange={(_, v: ValidateLang | null) => v && setLangId(v)}
           >
             {LANGS.map((l) => (
@@ -120,10 +121,10 @@ export default function ValidatePage() {
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <Box ref={boxRef} sx={{ minWidth: 0 }}>
           <CodeField
-            label={`Nội dung ${lang.label}`}
+            label={t('Nội dung {lang}', { lang: lang.label })}
             value={input}
             onChange={setInput}
-            placeholder={`Dán ${lang.label} vào đây…`}
+            placeholder={t('Dán {lang} vào đây…', { lang: lang.label })}
             minRows={14}
             maxRows={28}
             noWrap
@@ -132,18 +133,25 @@ export default function ValidatePage() {
         </Box>
 
         <Stack spacing={1.5} sx={{ minWidth: 0 }} aria-live="polite">
-          <FieldHeader label="Kết quả" />
-          {!result && <Typography color="text.secondary">Chưa có nội dung để kiểm tra.</Typography>}
+          <FieldHeader label={t('Kết quả')} />
+          {!result && <Typography color="text.secondary">{t('Chưa có nội dung để kiểm tra.')}</Typography>}
           {result && errors === 0 && (
             <Alert severity="success">
-              <b>{lang.label} hợp lệ.</b>
+              <b>{t('{lang} hợp lệ.', { lang: lang.label })}</b>
               {result.summary ? ` ${result.summary}.` : ''}
-              {others > 0 ? ` Có ${others} lưu ý bên dưới.` : ''}
+              {others > 0 ? ` ${t('Có {count} lưu ý bên dưới.', { count: others })}` : ''}
             </Alert>
           )}
           {result && errors > 0 && (
             <Alert severity="error">
-              <b>{lang.label} chưa hợp lệ</b> — {errors} lỗi{others > 0 ? `, ${others} lưu ý` : ''}.
+              {others > 0
+                ? tRich('<b>{lang} chưa hợp lệ</b> — {errors} lỗi, {others} lưu ý.', {
+                    b: (c) => <b>{c}</b>,
+                    lang: lang.label,
+                    errors,
+                    others,
+                  })
+                : tRich('<b>{lang} chưa hợp lệ</b> — {errors} lỗi.', { b: (c) => <b>{c}</b>, lang: lang.label, errors })}
             </Alert>
           )}
           {result?.issues.map((issue, i) => (
@@ -167,8 +175,9 @@ export default function ValidatePage() {
                   <Typography sx={{ overflowWrap: 'anywhere' }}>{issue.message}</Typography>
                   {issue.line && (
                     <Typography variant="body2" color="text.secondary" sx={{ fontFamily: MONO }}>
-                      dòng {issue.line}
-                      {issue.column ? `, cột ${issue.column}` : ''} — bấm để tới chỗ này
+                      {issue.column
+                        ? t('dòng {line}, cột {column} — bấm để tới chỗ này', { line: issue.line, column: issue.column })
+                        : t('dòng {line} — bấm để tới chỗ này', { line: issue.line })}
                     </Typography>
                   )}
                 </Box>

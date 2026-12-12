@@ -1,3 +1,5 @@
+import { locale, t } from '../../../i18n/index.ts'
+
 /** Tính toán IPv4/IPv6 bằng BigInt. */
 export type Family = 4 | 6
 
@@ -106,53 +108,55 @@ function maskToPrefix(mask: bigint): number | null {
  */
 export function parseCidr(input: string): Cidr | string {
   const s = input.trim()
-  if (!s) return 'Nhập một dải CIDR, ví dụ 192.168.1.0/24.'
+  if (!s) return t('Nhập một dải CIDR, ví dụ 192.168.1.0/24.')
   const m = /^(\S+?)(?:\s*\/\s*|\s+)(\S+)$/.exec(s)
   const ip = parseIp(m ? m[1] : s)
-  if (!ip) return 'Địa chỉ IP không hợp lệ.'
+  if (!ip) return t('Địa chỉ IP không hợp lệ.')
   if (!m) return { ...ip, prefix: bits(ip.family) }
   const suffix = m[2]
   if (/^\d{1,3}$/.test(suffix)) {
     const prefix = Number(suffix)
-    if (prefix > bits(ip.family)) return `Tiền tố phải từ 0 đến ${bits(ip.family)}.`
+    if (prefix > bits(ip.family)) return t('Tiền tố phải từ 0 đến {max}.', { max: bits(ip.family) })
     return { ...ip, prefix }
   }
   const mask = ip.family === 4 ? parseIp(suffix) : null
   if (mask && mask.family === 4) {
     const prefix = maskToPrefix(mask.value)
-    if (prefix === null) return 'Subnet mask không hợp lệ (các bit 1 phải liền nhau).'
+    if (prefix === null) return t('Subnet mask không hợp lệ (các bit 1 phải liền nhau).')
     return { ...ip, prefix }
   }
-  return 'Phần sau dấu / phải là độ dài tiền tố (vd /24) hoặc subnet mask.'
+  return t('Phần sau dấu / phải là độ dài tiền tố (vd /24) hoặc subnet mask.')
 }
 
 const V4_RANGES: [string, string][] = [
-  ['0.0.0.0/8', 'Mạng "này" (dành riêng)'],
-  ['10.0.0.0/8', 'Nội bộ (RFC 1918)'],
-  ['100.64.0.0/10', 'CGNAT của nhà mạng (RFC 6598)'],
+  ['0.0.0.0/8', t('Mạng "này" (dành riêng)')],
+  ['10.0.0.0/8', t('Nội bộ (RFC 1918)')],
+  ['100.64.0.0/10', t('CGNAT của nhà mạng (RFC 6598)')],
   ['127.0.0.0/8', 'Loopback'],
   ['169.254.0.0/16', 'Link-local (APIPA)'],
-  ['172.16.0.0/12', 'Nội bộ (RFC 1918)'],
-  ['192.0.2.0/24', 'Dành cho tài liệu (TEST-NET-1)'],
-  ['192.168.0.0/16', 'Nội bộ (RFC 1918)'],
-  ['198.18.0.0/15', 'Đo kiểm hiệu năng'],
-  ['198.51.100.0/24', 'Dành cho tài liệu (TEST-NET-2)'],
-  ['203.0.113.0/24', 'Dành cho tài liệu (TEST-NET-3)'],
+  ['172.16.0.0/12', t('Nội bộ (RFC 1918)')],
+  ['192.0.2.0/24', t('Dành cho tài liệu (TEST-NET-1)')],
+  ['192.168.0.0/16', t('Nội bộ (RFC 1918)')],
+  ['198.18.0.0/15', t('Đo kiểm hiệu năng')],
+  ['198.51.100.0/24', t('Dành cho tài liệu (TEST-NET-2)')],
+  ['203.0.113.0/24', t('Dành cho tài liệu (TEST-NET-3)')],
   ['224.0.0.0/4', 'Multicast'],
-  ['240.0.0.0/4', 'Dành riêng'],
+  ['240.0.0.0/4', t('Dành riêng')],
 ]
 
+const PUBLIC_V6 = '2000::/3'
+
 const V6_RANGES: [string, string][] = [
-  ['::/128', 'Chưa xác định'],
+  ['::/128', t('Chưa xác định')],
   ['::1/128', 'Loopback'],
   ['::ffff:0:0/96', 'IPv4-mapped'],
   ['64:ff9b::/96', 'NAT64'],
-  ['2001:db8::/32', 'Dành cho tài liệu'],
+  ['2001:db8::/32', t('Dành cho tài liệu')],
   ['2002::/16', '6to4'],
-  ['fc00::/7', 'Nội bộ (Unique Local)'],
+  ['fc00::/7', t('Nội bộ (Unique Local)')],
   ['fe80::/10', 'Link-local'],
   ['ff00::/8', 'Multicast'],
-  ['2000::/3', 'Công khai (Global Unicast)'],
+  [PUBLIC_V6, t('Công khai (Global Unicast)')],
 ]
 
 export function contains(c: Cidr, ip: Ip): boolean {
@@ -161,13 +165,25 @@ export function contains(c: Cidr, ip: Ip): boolean {
   return (c.value & mask) === (ip.value & mask)
 }
 
-export function addressKind(ip: Ip): string {
+/** Dải đặc biệt đầu tiên chứa `ip` (không có thì undefined). */
+function matchRange(ip: Ip): [string, string] | undefined {
   const table = ip.family === 4 ? V4_RANGES : V6_RANGES
-  for (const [range, label] of table) {
+  return table.find(([range]) => {
     const c = parseCidr(range)
-    if (typeof c !== 'string' && contains(c, ip)) return label
-  }
-  return ip.family === 4 ? 'Công khai' : 'Dành riêng / chưa cấp phát'
+    return typeof c !== 'string' && contains(c, ip)
+  })
+}
+
+export function addressKind(ip: Ip): string {
+  const hit = matchRange(ip)
+  if (hit) return hit[1]
+  return ip.family === 4 ? t('Công khai') : t('Dành riêng / chưa cấp phát')
+}
+
+/** Địa chỉ định tuyến được trên Internet — không dựa vào nhãn hiển thị (nhãn đổi theo ngôn ngữ). */
+export function isPublicIp(ip: Ip): boolean {
+  const hit = matchRange(ip)
+  return ip.family === 4 ? !hit : hit?.[0] === PUBLIC_V6
 }
 
 function v4Class(value: bigint): string {
@@ -176,7 +192,7 @@ function v4Class(value: bigint): string {
   if (first < 192) return 'B'
   if (first < 224) return 'C'
   if (first < 240) return 'D (multicast)'
-  return 'E (dành riêng)'
+  return t('E (dành riêng)')
 }
 
 export interface CidrInfo {
@@ -248,7 +264,8 @@ export function splitCidr(c: Cidr, newPrefix: number, limit = 256): { count: big
 }
 
 export function formatCount(n: bigint): string {
-  if (n < 10n ** 15n) return n.toLocaleString('vi-VN')
+  if (n < 10n ** 15n) return n.toLocaleString(locale())
   const s = n.toString()
-  return `≈ ${s[0]},${s.slice(1, 3)} × 10^${s.length - 1}`
+  const mantissa = (Number(s.slice(0, 3)) / 100).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return `≈ ${mantissa} × 10^${s.length - 1}`
 }

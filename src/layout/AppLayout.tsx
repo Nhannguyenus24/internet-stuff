@@ -11,6 +11,8 @@ import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
 import Toolbar from '@mui/material/Toolbar'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
@@ -22,14 +24,17 @@ import FormatSizeIcon from '@mui/icons-material/FormatSize'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import MenuIcon from '@mui/icons-material/Menu'
+import TranslateIcon from '@mui/icons-material/Translate'
+import { LANGUAGES, language, setLanguage, t } from '../i18n/index.ts'
 import { tools, toolsByCategory } from '../tools/registry.tsx'
+import { CATEGORY_LABELS } from '../tools/types.ts'
 
 const DRAWER_WIDTH = 296
 
 const TEXT_SIZES = [
-  { scale: 100, label: 'Cỡ chữ: vừa' },
-  { scale: 112.5, label: 'Cỡ chữ: to' },
-  { scale: 125, label: 'Cỡ chữ: rất to' },
+  { scale: 100, label: t('Cỡ chữ: vừa') },
+  { scale: 112.5, label: t('Cỡ chữ: to') },
+  { scale: 125, label: t('Cỡ chữ: rất to') },
 ]
 const TEXT_SIZE_KEY = 'internet-stuff-text-size'
 
@@ -55,12 +60,12 @@ function TextSizeToggle() {
   }, [index])
   const next = (index + 1) % TEXT_SIZES.length
   return (
-    <Tooltip title={`${TEXT_SIZES[index].label} — bấm để đổi`}>
+    <Tooltip title={t('{label} — bấm để đổi', { label: TEXT_SIZES[index].label })}>
       <Button
         color="inherit"
         startIcon={<FormatSizeIcon />}
         onClick={() => setIndex(next)}
-        aria-label={`${TEXT_SIZES[index].label}. Bấm để chuyển sang ${TEXT_SIZES[next].label.toLowerCase()}`}
+        aria-label={t('{label}. Bấm để chuyển sang: {next}', { label: TEXT_SIZES[index].label, next: TEXT_SIZES[next].label })}
         sx={{ mr: 0.5 }}
       >
         <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
@@ -71,13 +76,55 @@ function TextSizeToggle() {
   )
 }
 
+/** Chọn ngôn ngữ giao diện; đổi xong trang tự tải lại (xem i18n/index.ts). */
+function LanguageMenu() {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const current = language()
+  return (
+    <>
+      <Tooltip title={t('Ngôn ngữ@@ui')}>
+        <Button
+          color="inherit"
+          startIcon={<TranslateIcon />}
+          onClick={(e) => setAnchor(e.currentTarget)}
+          aria-label={t('Ngôn ngữ: {name}', { name: current.name })}
+          aria-haspopup="menu"
+          sx={{ mr: 0.5, minWidth: 0 }}
+        >
+          <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            {current.name}
+          </Box>
+          <Box component="span" sx={{ display: { xs: 'inline', sm: 'none' }, textTransform: 'uppercase' }}>
+            {current.code}
+          </Box>
+        </Button>
+      </Tooltip>
+      <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)}>
+        {LANGUAGES.map((l) => (
+          <MenuItem
+            key={l.code}
+            selected={l.code === current.code}
+            lang={l.code}
+            onClick={() => {
+              setAnchor(null)
+              setLanguage(l.code)
+            }}
+          >
+            {l.name}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  )
+}
+
 function ModeToggle() {
   const { mode, systemMode, setMode } = useColorScheme()
   const resolved = mode === 'system' ? systemMode : mode
   const next = resolved === 'dark' ? 'light' : 'dark'
   return (
-    <Tooltip title={next === 'dark' ? 'Giao diện tối' : 'Giao diện sáng'}>
-      <IconButton color="inherit" onClick={() => setMode(next)} aria-label="Đổi giao diện sáng/tối">
+    <Tooltip title={next === 'dark' ? t('Giao diện tối') : t('Giao diện sáng')}>
+      <IconButton color="inherit" onClick={() => setMode(next)} aria-label={t('Đổi giao diện sáng/tối')}>
         {next === 'dark' ? <DarkModeIcon /> : <LightModeIcon />}
       </IconButton>
     </Tooltip>
@@ -100,7 +147,7 @@ function NavContent({ onNavigate }: { onNavigate: () => void }) {
           sx={{ borderRadius: 2 }}
         >
           <ListItemIcon sx={{ minWidth: 40 }}><AppsIcon /></ListItemIcon>
-          <ListItemText primary="Tất cả công cụ" />
+          <ListItemText primary={t('Tất cả công cụ')} />
         </ListItemButton>
       </List>
       {toolsByCategory.map(({ category, tools: group }) => {
@@ -113,7 +160,7 @@ function NavContent({ onNavigate }: { onNavigate: () => void }) {
               sx={{ borderRadius: 2 }}
             >
               <ListItemText
-                primary={category}
+                primary={CATEGORY_LABELS[category]}
                 slotProps={{ primary: { sx: { fontWeight: 700, fontSize: '1rem', color: 'text.primary' } } }}
               />
               <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
@@ -165,7 +212,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             edge="start"
             onClick={() => setOpen(true)}
             sx={{ mr: 1, display: { md: 'none' } }}
-            aria-label="Mở menu"
+            aria-label={t('Mở menu')}
           >
             <MenuIcon />
           </IconButton>
@@ -179,6 +226,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           >
             Internet Stuff
           </Typography>
+          <LanguageMenu />
           <TextSizeToggle />
           <ModeToggle />
         </Toolbar>

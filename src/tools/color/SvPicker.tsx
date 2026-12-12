@@ -5,6 +5,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { hsvToRgb, toHex, type HSV } from './colorMath.ts'
 import { CHECKER } from './Swatch.tsx'
+import { t } from '../../i18n/index.ts'
 
 export interface HSVA extends HSV {
   a: number
@@ -53,8 +54,11 @@ export default function SvPicker({ value, onChange }: Props) {
         ref={ref}
         role="slider"
         tabIndex={0}
-        aria-label="Độ bão hoà và độ sáng (dùng phím mũi tên)"
-        aria-valuetext={`Bão hoà ${Math.round(value.s)}%, sáng ${Math.round(value.v)}%`}
+        aria-label={t('Độ bão hoà và độ sáng (dùng phím mũi tên)')}
+        aria-valuetext={t('Bão hoà {saturation}%, sáng {brightness}%', {
+          saturation: Math.round(value.s),
+          brightness: Math.round(value.v),
+        })}
         aria-valuenow={Math.round(value.s)}
         onKeyDown={onKey}
         onPointerDown={(e) => {
@@ -92,7 +96,7 @@ export default function SvPicker({ value, onChange }: Props) {
       </Box>
       <Box>
         <Typography variant="caption" color="text.secondary" id="sv-hue">
-          Sắc độ: {Math.round(value.h)}°
+          {t('Sắc độ: {degrees}°', { degrees: Math.round(value.h) })}
         </Typography>
         <Slider
           aria-labelledby="sv-hue"
@@ -105,7 +109,7 @@ export default function SvPicker({ value, onChange }: Props) {
       </Box>
       <Box>
         <Typography variant="caption" color="text.secondary" id="sv-alpha">
-          Độ đục (alpha): {Math.round(value.a * 100)}%
+          {t('Độ đục (alpha): {percent}%', { percent: Math.round(value.a * 100) })}
         </Typography>
         <Slider
           aria-labelledby="sv-alpha"

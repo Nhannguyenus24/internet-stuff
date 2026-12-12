@@ -25,6 +25,7 @@ import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
 import { columnName, DELIMITERS, detectDelimiter, parseCsv } from './csv.ts'
+import { locale, t, tRich } from '../../i18n/index.ts'
 
 const SAMPLE = `id,họ tên,thành phố,điểm,ghi chú
 1,Nguyễn Văn A,Hà Nội,8.5,"Thích ""cà phê"", trà"
@@ -36,7 +37,7 @@ hai dòng"
 /** File lớn hơn mức này không đổ vào ô văn bản (textarea sẽ rất chậm) */
 const TEXTAREA_LIMIT = 200_000
 
-const collator = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' })
+const collator = new Intl.Collator(locale(), { numeric: true, sensitivity: 'base' })
 const NUMERIC = /^\s*-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/
 
 function compareCells(a: string, b: string): number {
@@ -70,7 +71,7 @@ export default function CsvViewerPage() {
   const { header, body, columns } = useMemo(() => {
     const columns = all.reduce((m, r) => Math.max(m, r.length), 0)
     const first = hasHeader ? all[0] : undefined
-    const header = Array.from({ length: columns }, (_, i) => first?.[i]?.trim() || `Cột ${columnName(i)}`)
+    const header = Array.from({ length: columns }, (_, i) => first?.[i]?.trim() || t('Cột {name}', { name: columnName(i) }))
     // Giữ số thứ tự dòng gốc để vẫn tra được sau khi lọc/sắp xếp
     const body = (hasHeader ? all.slice(1) : all).map((cells, i) => ({ n: i + 1, cells }))
     return { header, body, columns }
@@ -126,14 +127,14 @@ export default function CsvViewerPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="CSV Viewer"
-        description="Xem file CSV dưới dạng bảng: tự nhận dấu phân cách, sắp xếp theo cột, lọc nhanh, phân trang. Chạy mượt với hàng chục nghìn dòng."
+        title={t('CSV Viewer')}
+        description={t('Xem file CSV dưới dạng bảng: tự nhận dấu phân cách, sắp xếp theo cột, lọc nhanh, phân trang. Chạy mượt với hàng chục nghìn dòng.')}
       />
 
       <FileDropzone
         accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
-        title="Kéo thả file CSV vào đây"
-        subtitle="hoặc bấm để chọn — .csv, .tsv, .txt"
+        title={t('Kéo thả file CSV vào đây')}
+        subtitle={t('hoặc bấm để chọn — .csv, .tsv, .txt')}
         multiple={false}
         onFiles={load}
       />
@@ -150,22 +151,22 @@ export default function CsvViewerPage() {
                 reset()
               }}
             >
-              Bỏ file
+              {t('Bỏ file')}
             </Button>
           }
         >
-          Đang xem <b>{file.name}</b> ({formatBytes(file.size)}).
+          {tRich('Đang xem <b>{name}</b> ({size}).', { b: (c) => <b>{c}</b>, name: file.name, size: formatBytes(file.size) })}
         </Alert>
       ) : (
         <CodeField
-          label="Hoặc dán nội dung CSV"
+          label={t('Hoặc dán nội dung CSV')}
           value={text}
           onChange={(v) => {
             setText(v)
             setSort(null)
             setPage(0)
           }}
-          placeholder={'tên,tuổi\nAn,30'}
+          placeholder={t('tên,tuổi\nAn,30')}
           minRows={4}
           maxRows={8}
           noWrap
@@ -177,7 +178,7 @@ export default function CsvViewerPage() {
                 setText(SAMPLE)
               }}
             >
-              Dán mẫu
+              {t('Dán mẫu')}
             </Button>
           }
         />
@@ -187,7 +188,7 @@ export default function CsvViewerPage() {
         <TextField
           select
           size="small"
-          label="Dấu phân cách"
+          label={t('Dấu phân cách')}
           value={delimiterChoice}
           onChange={(e) => {
             setDelimiterChoice(e.target.value)
@@ -196,7 +197,7 @@ export default function CsvViewerPage() {
           }}
           sx={{ minWidth: 190 }}
         >
-          <MenuItem value="auto">Tự nhận</MenuItem>
+          <MenuItem value="auto">{t('Tự nhận')}</MenuItem>
           {DELIMITERS.map((d) => (
             <MenuItem key={d.value} value={d.value}>
               {d.label}
@@ -213,7 +214,7 @@ export default function CsvViewerPage() {
               }}
             />
           }
-          label="Dòng đầu là tiêu đề"
+          label={t('Dòng đầu là tiêu đề')}
         />
         <TextField
           size="small"
@@ -222,10 +223,10 @@ export default function CsvViewerPage() {
             setQuery(e.target.value)
             setPage(0)
           }}
-          placeholder="Lọc dòng chứa…"
+          placeholder={t('Lọc dòng chứa…')}
           sx={{ flexGrow: 1, minWidth: 200 }}
           slotProps={{
-            htmlInput: { 'aria-label': 'Lọc dòng' },
+            htmlInput: { 'aria-label': t('Lọc dòng') },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
@@ -240,14 +241,14 @@ export default function CsvViewerPage() {
       {all.length > 0 && (
         <>
           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-            <Chip size="small" label={`${body.length.toLocaleString('vi')} dòng`} data-testid="csv-rows" />
-            <Chip size="small" label={`${columns} cột`} data-testid="csv-cols" />
-            <Chip size="small" variant="outlined" label={`Phân cách: ${delimiterLabel}`} data-testid="csv-delim" />
+            <Chip size="small" label={t('{count} dòng', { count: body.length.toLocaleString(locale()) })} data-testid="csv-rows" />
+            <Chip size="small" label={t('{count} cột', { count: columns })} data-testid="csv-cols" />
+            <Chip size="small" variant="outlined" label={t('Phân cách: {delimiter}', { delimiter: delimiterLabel })} data-testid="csv-delim" />
             {view.length !== body.length && (
               <Chip
                 size="small"
                 color="primary"
-                label={`Khớp ${view.length.toLocaleString('vi')} dòng`}
+                label={t('Khớp {count} dòng', { count: view.length.toLocaleString(locale()) })}
                 data-testid="csv-matched"
               />
             )}
@@ -255,7 +256,7 @@ export default function CsvViewerPage() {
 
           {ragged && (
             <Alert severity="warning">
-              Các dòng không có cùng số cột — ô thiếu được để trống. Thử đổi dấu phân cách nếu bảng trông sai.
+              {t('Các dòng không có cùng số cột — ô thiếu được để trống. Thử đổi dấu phân cách nếu bảng trông sai.')}
             </Alert>
           )}
 
@@ -309,7 +310,7 @@ export default function CsvViewerPage() {
                     <TableRow>
                       <TableCell colSpan={columns + 1}>
                         <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: 'center' }}>
-                          Không có dòng nào khớp.
+                          {t('Không có dòng nào khớp.')}
                         </Typography>
                       </TableCell>
                     </TableRow>
@@ -323,8 +324,8 @@ export default function CsvViewerPage() {
               page={safePage}
               rowsPerPage={rowsPerPage}
               rowsPerPageOptions={[25, 50, 100, 250]}
-              labelRowsPerPage="Số dòng mỗi trang"
-              labelDisplayedRows={({ from, to, count }) => `${from}–${to} trong ${count.toLocaleString('vi')}`}
+              labelRowsPerPage={t('Số dòng mỗi trang')}
+              labelDisplayedRows={({ from, to, count }) => t('{from}–{to} trong {count}', { from, to, count: count.toLocaleString(locale()) })}
               onPageChange={(_, p) => setPage(p)}
               onRowsPerPageChange={(e) => {
                 setRowsPerPage(Number(e.target.value))
@@ -336,7 +337,7 @@ export default function CsvViewerPage() {
       )}
 
       {all.length === 0 && source.trim() !== '' && (
-        <Alert severity="warning">Không đọc được dòng dữ liệu nào từ nội dung này.</Alert>
+        <Alert severity="warning">{t('Không đọc được dòng dữ liệu nào từ nội dung này.')}</Alert>
       )}
       <Box />
     </Stack>

@@ -1,4 +1,5 @@
 import type { ComponentType, LazyExoticComponent, ReactElement } from 'react'
+import { t } from '../i18n/index.ts'
 
 /** Thứ tự nhóm trên menu và trang chủ. `category` của mỗi công cụ phải là một trong các tên này. */
 export const CATEGORIES = [
@@ -19,6 +20,24 @@ export const CATEGORIES = [
 ] as const
 
 export type Category = (typeof CATEGORIES)[number]
+
+/** Tên nhóm theo ngôn ngữ đang dùng (tên trong CATEGORIES là mã định danh, không đem hiển thị trực tiếp). */
+export const CATEGORY_LABELS: Record<Category, string> = {
+  PDF: t('PDF'),
+  'Hình ảnh': t('Hình ảnh'),
+  'Âm thanh & Video': t('Âm thanh & Video'),
+  'Chuyển đổi file': t('Chuyển đổi file'),
+  JSON: t('JSON'),
+  'Mã nguồn': t('Mã nguồn'),
+  'Mã hoá & giải mã': t('Mã hoá & giải mã'),
+  'Văn bản': t('Văn bản'),
+  'Ngày & giờ': t('Ngày & giờ'),
+  'Toán học': t('Toán học'),
+  'Màu sắc': t('Màu sắc'),
+  'QR & mã vạch': t('QR & mã vạch'),
+  'Vị trí': t('Vị trí'),
+  'Web & mạng': t('Web & mạng'),
+}
 
 export interface ToolDef {
   /** Duy nhất toàn app, kebab-case */

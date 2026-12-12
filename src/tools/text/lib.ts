@@ -108,6 +108,7 @@ export function charStats(text: string): CharStats {
 }
 
 // ───────────────────────── Đổi kiểu chữ ─────────────────────────
+// Nhãn hiển thị nằm ở các trang (file này chạy cả trong Web Worker nên không dùng hàm dịch ở đây).
 
 export function removeDiacritics(s: string): string {
   return s
@@ -143,24 +144,20 @@ const perLine = (text: string, fn: (line: string) => string) =>
     .join('\n')
 
 export const CASES = {
-  upper: { label: 'CHỮ HOA', fn: (t: string) => up(t) },
-  lower: { label: 'chữ thường', fn: (t: string) => low(t) },
+  upper: { fn: (t: string) => up(t) },
+  lower: { fn: (t: string) => low(t) },
   title: {
-    label: 'Viết Hoa Mỗi Từ',
     fn: (t: string) => t.normalize('NFC').replace(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’]*/gu, capitalize),
   },
   sentence: {
-    label: 'Viết hoa đầu câu',
     fn: (t: string) =>
       low(t.normalize('NFC')).replace(/(^|[.!?…]\s+|\n\s*)(\p{L})/gu, (_, pre: string, ch: string) => pre + up(ch)),
   },
   toggle: {
-    label: 'đẢO hOA tHƯỜNG',
     fn: (t: string) =>
       [...t.normalize('NFC')].map((ch) => (ch === low(ch) ? up(ch) : low(ch))).join(''),
   },
   camel: {
-    label: 'camelCase',
     fn: (t: string) =>
       perLine(t, (l) =>
         splitIdentifier(l)
@@ -169,22 +166,18 @@ export const CASES = {
       ),
   },
   pascal: {
-    label: 'PascalCase',
     fn: (t: string) => perLine(t, (l) => splitIdentifier(l).map(capitalize).join('')),
   },
   snake: {
-    label: 'snake_case',
     fn: (t: string) => perLine(t, (l) => splitIdentifier(l).map(low).join('_')),
   },
   kebab: {
-    label: 'kebab-case',
     fn: (t: string) => perLine(t, (l) => splitIdentifier(l).map(low).join('-')),
   },
   constant: {
-    label: 'CONSTANT_CASE',
     fn: (t: string) => perLine(t, (l) => splitIdentifier(l).map(up).join('_')),
   },
-  noAccent: { label: 'Bỏ dấu tiếng Việt', fn: removeDiacritics },
+  noAccent: { fn: removeDiacritics },
 } as const
 
 export type CaseId = keyof typeof CASES
@@ -243,17 +236,6 @@ export function dedupeLines(text: string, o: DedupeOptions): DedupeResult {
 }
 
 export type SortMode = 'az' | 'za' | 'natural' | 'naturalDesc' | 'lengthAsc' | 'lengthDesc' | 'reverse' | 'shuffle'
-
-export const SORT_MODES: Record<SortMode, string> = {
-  az: 'A → Z',
-  za: 'Z → A',
-  natural: 'Số tăng dần',
-  naturalDesc: 'Số giảm dần',
-  lengthAsc: 'Ngắn → dài',
-  lengthDesc: 'Dài → ngắn',
-  reverse: 'Đảo ngược thứ tự',
-  shuffle: 'Xáo trộn',
-}
 
 export interface SortOptions {
   mode: SortMode

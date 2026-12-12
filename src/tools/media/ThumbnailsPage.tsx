@@ -12,6 +12,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import DownloadIcon from '@mui/icons-material/Download'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { t, tRich } from '../../i18n/index.ts'
 import { downloadBlob } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
 import { PlanError } from './ffmpeg.ts'
@@ -50,10 +51,10 @@ export default function ThumbnailsPage() {
     if (!file || invalid) return
     const base = file.name.replace(/\.[^.]+$/, '')
     void run(file, ({ input, info }) => {
-      if (!info.video) throw new PlanError('File này không có hình ảnh.')
+      if (!info.video) throw new PlanError(t('File này không có hình ảnh.'))
       let stamps = times ?? []
       if (mode === 'even') {
-        if (!(info.duration > 0)) throw new PlanError('Không đọc được độ dài video — hãy nhập mốc thời gian cụ thể.')
+        if (!(info.duration > 0)) throw new PlanError(t('Không đọc được độ dài video — hãy nhập mốc thời gian cụ thể.'))
         // Lấy giữa mỗi khoảng để tránh khung đen ở đầu/cuối
         stamps = Array.from({ length: count }, (_, i) => (info.duration * (i + 0.5)) / count)
       }
@@ -61,8 +62,8 @@ export default function ThumbnailsPage() {
       const pad = String(stamps.length).length
       return {
         // Mỗi khung một lần chạy: nhảy thẳng tới mốc (-ss trước -i) nên nhanh kể cả video dài
-        commands: stamps.map((t, i) => [
-          '-ss', t.toFixed(3),
+        commands: stamps.map((sec, i) => [
+          '-ss', sec.toFixed(3),
           '-i', input,
           '-frames:v', '1',
           ...(width ? ['-vf', `scale=${width}:-2:flags=lanczos`] : []),
@@ -71,11 +72,11 @@ export default function ThumbnailsPage() {
           '-update', '1',
           `thumb_${i}.${format}`,
         ]),
-        outputs: stamps.map((t, i) => ({
+        outputs: stamps.map((sec, i) => ({
           name: `thumb_${i}.${format}`,
           mime: format === 'jpg' ? 'image/jpeg' : 'image/png',
           downloadName: `${base}-${String(i + 1).padStart(pad, '0')}.${format}`,
-          label: formatTime(t),
+          label: formatTime(sec),
         })),
       }
     })
@@ -94,8 +95,8 @@ export default function ThumbnailsPage() {
   return (
     <Stack spacing={3}>
       <ToolHeader
-        title="Tạo ảnh thumbnail từ video"
-        description="Chụp các khung hình của video thành ảnh JPG/PNG — rải đều theo độ dài hoặc tại những mốc thời gian bạn chọn."
+        title={t('Tạo ảnh thumbnail từ video')}
+        description={t('Chụp các khung hình của video thành ảnh JPG/PNG — rải đều theo độ dài hoặc tại những mốc thời gian bạn chọn.')}
       />
 
       <MediaPicker
@@ -105,8 +106,8 @@ export default function ThumbnailsPage() {
           setFile(f)
         }}
         accept={VIDEO_ACCEPT}
-        title="Kéo thả video vào đây"
-        subtitle="hoặc bấm để chọn — MP4, MOV, MKV, WebM, AVI…"
+        title={t('Kéo thả video vào đây')}
+        subtitle={t('hoặc bấm để chọn — MP4, MOV, MKV, WebM, AVI…')}
         disabled={running}
       />
 
@@ -121,16 +122,16 @@ export default function ThumbnailsPage() {
               value={mode}
               disabled={running}
               onChange={(_, v: Mode | null) => v && setMode(v)}
-              aria-label="Cách chọn khung hình"
+              aria-label={t('Cách chọn khung hình')}
             >
-              <ToggleButton value="even">Rải đều</ToggleButton>
-              <ToggleButton value="times">Theo mốc thời gian</ToggleButton>
+              <ToggleButton value="even">{t('Rải đều')}</ToggleButton>
+              <ToggleButton value="times">{t('Theo mốc thời gian')}</ToggleButton>
             </ToggleButtonGroup>
 
             {mode === 'even' ? (
               <Box>
                 <Typography variant="body2" id="thumb-count-label">
-                  Số ảnh: <b>{count}</b>
+                  {tRich('Số ảnh: <b>{count}</b>', { b: (c) => <b>{c}</b>, count })}
                 </Typography>
                 <Slider
                   aria-labelledby="thumb-count-label"
@@ -143,14 +144,14 @@ export default function ThumbnailsPage() {
               </Box>
             ) : (
               <TextField
-                label="Các mốc thời gian"
+                label={t('Các mốc thời gian')}
                 value={timesText}
                 disabled={running}
                 error={invalid}
                 helperText={
                   invalid
-                    ? 'Nhập tối đa 60 mốc dạng phút:giây hoặc số giây, cách nhau bằng dấu phẩy'
-                    : 'Ví dụ: 0:05, 1:30, 95.5'
+                    ? t('Nhập tối đa 60 mốc dạng phút:giây hoặc số giây, cách nhau bằng dấu phẩy')
+                    : t('Ví dụ: 0:05, 1:30, 95.5')
                 }
                 onChange={(e) => setTimesText(e.target.value)}
                 fullWidth
@@ -160,7 +161,7 @@ export default function ThumbnailsPage() {
             <Stack direction="row" spacing={3} useFlexGap sx={{ flexWrap: 'wrap' }}>
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                  Định dạng
+                  {t('Định dạng')}
                 </Typography>
                 <ToggleButtonGroup
                   exclusive
@@ -169,7 +170,7 @@ export default function ThumbnailsPage() {
                   value={format}
                   disabled={running}
                   onChange={(_, v: Format | null) => v && setFormat(v)}
-                  aria-label="Định dạng ảnh"
+                  aria-label={t('Định dạng ảnh')}
                 >
                   <ToggleButton value="jpg" sx={{ px: 2 }}>JPG</ToggleButton>
                   <ToggleButton value="png" sx={{ px: 2 }}>PNG</ToggleButton>
@@ -177,7 +178,7 @@ export default function ThumbnailsPage() {
               </Box>
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                  Chiều rộng (px)
+                  {t('Chiều rộng (px)')}
                 </Typography>
                 <ToggleButtonGroup
                   exclusive
@@ -186,11 +187,11 @@ export default function ThumbnailsPage() {
                   value={width}
                   disabled={running}
                   onChange={(_, v: number | null) => v !== null && setWidth(v)}
-                  aria-label="Chiều rộng ảnh"
+                  aria-label={t('Chiều rộng ảnh')}
                 >
                   {WIDTHS.map((w) => (
                     <ToggleButton key={w} value={w} sx={{ px: 2 }}>
-                      {w || 'Gốc'}
+                      {w || t('Gốc')}
                     </ToggleButton>
                   ))}
                 </ToggleButtonGroup>
@@ -200,7 +201,7 @@ export default function ThumbnailsPage() {
             {!running && (
               <Box>
                 <Button variant="contained" size="large" disabled={invalid} onClick={generate}>
-                  Tạo thumbnail
+                  {t('Tạo thumbnail')}
                 </Button>
               </Box>
             )}
@@ -214,7 +215,7 @@ export default function ThumbnailsPage() {
         <Stack spacing={2}>
           {results.length < requested && (
             <Alert severity="warning">
-              {requested - results.length} mốc nằm ngoài độ dài video nên không có ảnh.
+              {t('{count} mốc nằm ngoài độ dài video nên không có ảnh.', { count: requested - results.length })}
             </Alert>
           )}
           <Box
@@ -229,7 +230,7 @@ export default function ThumbnailsPage() {
                 <Box
                   component="img"
                   src={r.url}
-                  alt={`Khung hình tại ${r.label}`}
+                  alt={t('Khung hình tại {time}', { time: r.label ?? '' })}
                   sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'contain', bgcolor: 'black' }}
                 />
                 <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', px: 1.5, py: 0.5 }}>
@@ -237,7 +238,7 @@ export default function ThumbnailsPage() {
                     {r.label} · {formatBytes(r.size)}
                   </Typography>
                   <Button component="a" href={r.url} download={r.name} size="small" sx={{ minWidth: 0 }}>
-                    Tải
+                    {t('Tải')}
                   </Button>
                 </Stack>
               </Paper>
@@ -246,7 +247,7 @@ export default function ThumbnailsPage() {
           {results.length > 1 && (
             <Box>
               <Button variant="contained" startIcon={<DownloadIcon />} onClick={() => void downloadZip(results)}>
-                Tải tất cả (.zip)
+                {t('Tải tất cả (.zip)')}
               </Button>
             </Box>
           )}
