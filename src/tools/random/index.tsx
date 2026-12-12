@@ -3,6 +3,7 @@ import CasinoIcon from '@mui/icons-material/Casino'
 import DonutLargeIcon from '@mui/icons-material/DonutLarge'
 import GroupsIcon from '@mui/icons-material/Groups'
 import PinIcon from '@mui/icons-material/Pin'
+import SportsScoreIcon from '@mui/icons-material/SportsScore'
 import { t } from '../../i18n/index.ts'
 import type { ToolDef } from '../types.ts'
 
@@ -34,6 +35,19 @@ export const tools: ToolDef[] = [
       'boc tham', 'chia doi', 'chia nhom ngau nhien', 'chon ngau nhien', 'bốc thăm', 'chia nhóm',
     ],
     component: lazy(() => import('./TeamsPage.tsx')),
+  },
+  {
+    id: 'random-race',
+    path: '/random/race',
+    name: t('Đua ngẫu nhiên'),
+    description: t('Nhập danh sách tên, cho cả nhóm chạy đua (ngựa, vịt, xe…) rồi ra bảng xếp hạng.'),
+    category,
+    icon: <SportsScoreIcon />,
+    keywords: [
+      'random race', 'race game', 'duck race', 'horse race', 'name race', 'random order', 'marble race',
+      'dua ngau nhien', 'dua vit', 'dua ngua', 'xep hang ngau nhien', 'boc thu tu', 'đua vịt', 'đua ngựa',
+    ],
+    component: lazy(() => import('./RacePage.tsx')),
   },
   {
     id: 'random-number',
