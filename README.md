@@ -91,31 +91,40 @@ Needs a recent Node (developed on Node 26) and a modern browser.
 - files over Cloudflare's 25 MiB limit (the FFmpeg WASM core) are split into parts by `scripts/split-assets.mjs`
   and joined again in the browser.
 
-**Cloudflare Pages** — connect the repository in the dashboard (Workers & Pages → Create → Pages → Connect to Git)
-with build command `npm run build` and output directory `dist`, or deploy from your machine with
-`npm run deploy`. Set these environment variables for the build (see `.env.example`):
+**Cloudflare Pages via GitHub Actions** — every push to `main` runs `.github/workflows/deploy.yml`:
+it works out the next version from the latest `vX.Y.Z` git tag, builds with it, uploads `dist/` to the
+production branch of the `internet-stuff` Pages project, then pushes the new tag. Pushes that only touch
+Markdown, `docs/` or `.claude/` don't deploy; add `[skip ci]` to a commit message to skip one on purpose.
+You can also run it by hand from the Actions tab (Deploy → Run workflow) and pick the level.
 
-| Variable | Purpose |
-|---|---|
-| `SITE_URL` | Public origin, e.g. `https://internet-stuff.pages.dev`. Used for canonical URLs and the sitemap. |
-| `VITE_GA_ID` | Google Analytics 4 measurement ID (`G-…`). Leave empty and no Google code is loaded. |
-| `GOOGLE_SITE_VERIFICATION` | Google Search Console verification code (optional). |
+The bump level comes from the commit messages since the last tag (highest wins):
 
-**Versioning** — every deploy bumps the semver version, builds with it and uploads `dist/` to the production
-branch of the `internet-stuff` Pages project:
-
-| Command | Use for | Example |
+| Commit message contains | Level | Example |
 |---|---|---|
-| `npm run deploy -- --major` | very large changes (redesign, new URL structure, breaking saved links) | 1.4.2 → 2.0.0 |
-| `npm run deploy -- --minor` | adding, removing or changing features | 1.4.2 → 1.5.0 |
-| `npm run deploy -- --patch` (default) | small changes: fixes, wording, styling | 1.4.2 → 1.4.3 |
+| `[major]`, `BREAKING CHANGE`, or a `type!:` prefix | major — redesign, new URL structure, breaking saved links | 1.4.2 → 2.0.0 |
+| `[minor]`, or starts with `feat:` / `feat(scope):` | minor — adding, removing or changing a feature | 1.4.2 → 1.5.0 |
+| anything else (`[patch]` to be explicit) | patch — fixes, wording, styling | 1.4.2 → 1.4.3 |
 
-The new number is written to `package.json` only after the upload succeeds, so a failed deploy doesn't skip a
-number. The version and a copyright line are shown, faded, at the bottom right of every page (hover for the
-build time). Add `--dry-run` to build as the next version without deploying or changing `package.json`.
+Git tags are the single source of truth for the version (`scripts/version.mjs`); `package.json`'s `version`
+is no longer bumped. The version and a copyright line are shown, faded, at the bottom right of every page
+(hover for the build time); local builds show the latest tag.
+
+One-time setup in the repo's **Settings → Secrets and variables → Actions**:
+
+| Name | Kind | Purpose |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | secret | API token with the *Cloudflare Pages — Edit* permission |
+| `CLOUDFLARE_ACCOUNT_ID` | variable | Cloudflare account ID (shown by `npx wrangler whoami`) |
+| `SITE_URL` | variable | Public origin, e.g. `https://internet-stuff.pages.dev`. Used for canonical URLs and the sitemap. |
+| `VITE_GA_ID` | variable | Google Analytics 4 measurement ID (`G-…`). Leave empty and no Google code is loaded. |
+| `GOOGLE_SITE_VERIFICATION` | variable | Google Search Console verification code (optional). |
+
+For local builds put the last three in `.env.local` (see `.env.example`). If the pipeline can't run,
+`npm run deploy` (optionally `-- --minor` etc., `--dry-run` to only build) deploys from your machine with the
+same version logic and tags locally — then `git push origin vX.Y.Z`.
 
 With Claude Code, ask it to release/deploy (or type `/release`): the project skill in
-`.claude/skills/release/` picks the level from the changes, deploys, then commits, tags `vX.Y.Z` and pushes.
+`.claude/skills/release/` writes the commit with the right level marker, pushes to `main` and watches the pipeline.
 
 After the first deploy, add the site in [Google Search Console](https://search.google.com/search-console) and
 submit `https://<your-site>/sitemap.xml` so the pages get indexed.

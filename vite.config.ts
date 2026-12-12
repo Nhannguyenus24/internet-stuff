@@ -1,12 +1,11 @@
-import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { netApi } from './server/net-api.ts'
+import { latestTag } from './scripts/version.mjs'
 
-// Phiên bản hiển thị ở chân trang: scripts/deploy.mjs truyền APP_VERSION (bản sắp lên);
-// build/dev thường thì lấy "version" trong package.json.
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
-const appVersion = process.env.APP_VERSION || pkg.version
+// Phiên bản hiển thị ở chân trang. Pipeline CI / scripts/deploy.mjs truyền APP_VERSION (bản sắp lên);
+// build/dev trên máy thì lấy tag vX.Y.Z gần nhất — git tag là nguồn sự thật, không phải package.json.
+const appVersion = process.env.APP_VERSION || latestTag()?.slice(1) || '0.0.0'
 
 // https://vite.dev/config/
 export default defineConfig({

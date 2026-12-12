@@ -1,12 +1,14 @@
 ---
 name: release
-description: Release Internet Stuff — pick the semver bump (major / minor / patch) from what changed, deploy to Cloudflare Pages with the new app version, then commit, tag and push to GitHub. Use whenever the user asks to deploy, release, publish, "push và deploy", "đưa lên", or otherwise ship this app; never deploy or push this project any other way.
+description: Release Internet Stuff — commit with the right semver bump marker (major / minor / patch) and push to main; the GitHub Actions pipeline then deploys to Cloudflare Pages and tags vX.Y.Z. Use whenever the user asks to deploy, release, publish, "push và deploy", "đưa lên", or otherwise ship this app; never deploy or push this project any other way.
 ---
 
 # Release Internet Stuff
 
-Every release = a new app version, deployed to Cloudflare Pages **and** committed + tagged + pushed to GitHub,
-so the version shown in the app footer (`vX.Y.Z · © …`) always matches a git tag.
+Shipping = pushing to `main`. The pipeline `.github/workflows/deploy.yml` then:
+works out the next version from the latest `vX.Y.Z` tag + the commit messages (`scripts/version.mjs`),
+builds with it, deploys `dist/` to the `internet-stuff` Cloudflare Pages production branch, and pushes the tag.
+So the footer version (`vX.Y.Z · © …`) always matches a git tag. **Don't tag or bump versions by hand.**
 
 Only run this when the user asked to deploy / release / push. It publishes to a **public** site and a
 **public** GitHub repo (`Nhannguyenus24/internet-stuff`).
@@ -17,78 +19,68 @@ Only run this when the user asked to deploy / release / push. It publishes to a 
 git status --short
 git branch --show-current
 git fetch origin --tags
-git describe --tags --abbrev=0 --match 'v*' 2>/dev/null   # last release tag
-node -p "require('./package.json').version"              # last deployed version
+git status -sb | head -1                     # ahead/behind origin/main
+node scripts/version.mjs                      # last tag, commits since, what auto would pick
 ```
 
-- Releases go out from `main`. If the current branch is not `main`, stop and ask the user how to proceed
-  (merge into `main`, or release from this branch anyway) — don't decide for them.
+- Releases go out from `main`. If the current branch is not `main`, stop and ask the user how to proceed.
 - If `origin/main` has commits that aren't local, stop and tell the user; don't merge or rebase on your own.
-- Never stage secrets: `.env`, `.env.local`, anything with real tokens. `git status` must not list them
-  (they're gitignored); if one shows up, stop and tell the user.
+- Never stage secrets: `.env`, `.env.local`, anything with real tokens. If one shows up in `git status`, stop.
+- A pipeline run already in progress? `gh run list --workflow=deploy.yml --limit 3`. It's fine to push —
+  runs queue (concurrency group) — but mention it.
 
 ## 2. Decide the bump level
 
-Look at everything that will ship: commits since the last tag **plus** uncommitted work.
+Look at everything that will ship: commits since the last tag plus uncommitted work
+(`git log --oneline $(git describe --tags --abbrev=0 --match 'v*')..HEAD`, `git status --short`, `git diff --stat`).
 
-```bash
-LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo origin/main)
-git log --oneline "$LAST"..HEAD
-git diff --stat "$LAST"
-git status --short
-```
-
-Pick exactly one level, using the **largest** change present:
-
-| Level | When | Example |
+| Level | When | Marker in the commit message |
 |---|---|---|
-| `--major` (X.0.0) | Very large change: redesign of the whole UI, new URL structure, removing a whole tool group, a change that breaks saved links / settings / shared URLs | 1.4.2 → 2.0.0 |
-| `--minor` (x.Y.0) | Adding, removing or changing a feature: a new tool, a new option or mode on a tool, removing a tool, changing what a tool outputs, a new language | 1.4.2 → 1.5.0 |
-| `--patch` (x.y.Z) | Small change only: bug fix, wording / translation fix, colour or spacing tweak, performance, dependency bump with no visible change, docs | 1.4.2 → 1.4.3 |
+| major (X.0.0) | Very large change: whole-UI redesign, new URL structure, removing a whole tool group, breaking saved links / settings | `[major]` |
+| minor (x.Y.0) | Adding, removing or changing a feature: new tool, new option or mode, removing a tool, changed output, new language | `[minor]` |
+| patch (x.y.Z) | Small change only: bug fix, wording / translation, colour or spacing, performance, docs | none needed (`[patch]` optional) |
 
-Tell the user the level you picked and a one-line reason (e.g. "minor — adds the Regex Tester and UUID tools").
-If it's genuinely ambiguous between two levels, or you're about to pick `--major`, ask the user first.
+The pipeline takes the **highest** marker among all commits since the last tag (`feat:` also counts as minor,
+`type!:` / `BREAKING CHANGE` as major). Tell the user the level and a one-line reason. If it's ambiguous
+between two levels, or you're about to pick major, ask first.
 
-## 3. Deploy with the new version
+If earlier unreleased commits already carry a marker that's higher than you want, say so — the pipeline will
+use it; the only override is pushing with `[skip ci]` and then running the workflow by hand with a level
+(`gh workflow run deploy.yml -f level=patch`).
 
-```bash
-npm run deploy -- --minor      # or --major / --patch, as decided
-```
-
-`scripts/deploy.mjs` builds with `APP_VERSION=<next>` (type-check + Vite build + prerender), uploads `dist/`
-to the production branch of the `internet-stuff` Pages project, and **only after a successful upload** writes
-the new version into `package.json` / `package-lock.json`. If it fails, nothing is bumped: fix the cause, then
-rerun the same command. Don't edit the version by hand.
-
-Optional before a big release: `npm run deploy -- --minor --dry-run` builds as the next version without deploying.
-
-## 4. Commit, tag, push
-
-After the deploy succeeded (`package.json` now holds the new version, call it `X.Y.Z`):
+## 3. Commit and push
 
 ```bash
 git add -A
 git status --short            # re-check: no secrets, no stray files
-git commit -m "Release vX.Y.Z: <short summary>
+git commit -m "<summary> [minor]
 
 <bullet list of what changed>
 
 <attribution trailer from the system reminder, if any>"
-git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin main
-git push origin vX.Y.Z
 ```
 
-- One commit per release that includes the version bump. If the work was already committed in smaller
-  commits, just commit the version bump (`Release vX.Y.Z`) on top.
-- Never force-push, never rewrite pushed history, never `git reset --hard`.
+Never force-push, never rewrite pushed history, never `git reset --hard`, never create `v*` tags yourself.
+Changes touching only `*.md`, `docs/` or `.claude/` don't trigger a deploy (by design).
 
-## 5. Verify and report
+## 4. Watch the pipeline and verify
 
 ```bash
+gh run list --workflow=deploy.yml --limit 1
+gh run watch <run-id> --exit-status       # or poll `gh run view <run-id>`
+git fetch --tags && git describe --tags --abbrev=0
 curl -s -o /dev/null -w "%{http_code}\n" https://internet-stuff.pages.dev/en/
 ```
 
-Then load the live site (e.g. headless Chrome) and confirm the footer reads `vX.Y.Z`. Report to the user in
-Vietnamese: the version and bump level with the reason, the live URL, the commit + tag pushed, and anything
-that failed or was skipped.
+Then load the live site (e.g. headless Chrome) and confirm the footer reads the new `vX.Y.Z`.
+If the run failed, show the failing step's log (`gh run view <id> --log-failed`), fix, and push again —
+a failed run creates no tag, so no number is skipped.
+
+Report to the user in Vietnamese: the version and level with the reason, the live URL, the commit pushed,
+the pipeline result, and anything that failed or was skipped.
+
+## Fallback (pipeline unavailable)
+
+`npm run deploy -- --<level>` deploys from this machine using the same version logic and creates the tag
+locally; then push the commit with `[skip ci]` and `git push origin vX.Y.Z`. Only use this if the user agrees.
