@@ -162,7 +162,7 @@ export const EXAMPLES: Record<Lang, Example[]> = {
       id: 'hello',
       title: t('Xin chào'),
       code: `name = "Internet Stuff"
-print(f"Xin chào từ {name}!")
+print(f"Hello from {name}!")
 for i in range(1, 6):
     print(i, "*", i, "=", i * i)
 `,
@@ -173,9 +173,9 @@ for i in range(1, 6):
       stdin: '5\n3 8 1 9 4',
       code: `n = int(input())
 nums = list(map(int, input().split()))
-print("Tổng:", sum(nums))
-print("Lớn nhất:", max(nums))
-print("Sắp xếp:", sorted(nums))
+print("Sum:", sum(nums))
+print("Max:", max(nums))
+print("Sorted:", sorted(nums))
 `,
     },
     {
@@ -196,16 +196,16 @@ print(list(fib(20)))
       code: `from dataclasses import dataclass
 
 @dataclass
-class SinhVien:
-    ten: str
-    diem: float
+class Student:
+    name: str
+    score: float
 
-    def xep_loai(self):
-        return "Giỏi" if self.diem >= 8 else "Khá" if self.diem >= 6.5 else "Trung bình"
+    def grade(self):
+        return "A" if self.score >= 8 else "B" if self.score >= 6.5 else "C"
 
-ds = [SinhVien("An", 8.5), SinhVien("Bình", 7.0), SinhVien("Chi", 5.5)]
-for sv in sorted(ds, key=lambda s: -s.diem):
-    print(f"{sv.ten:<6} {sv.diem:>4}  {sv.xep_loai()}")
+students = [Student("Alice", 8.5), Student("Bob", 7.0), Student("Carol", 5.5)]
+for st in sorted(students, key=lambda s: -s.score):
+    print(f"{st.name:<6} {st.score:>4}  {st.grade()}")
 `,
     },
   ],
@@ -214,7 +214,7 @@ for sv in sorted(ds, key=lambda s: -s.diem):
       id: 'hello',
       title: t('Xin chào'),
       code: `const name = 'Internet Stuff'
-console.log(\`Xin chào từ \${name}!\`)
+console.log(\`Hello from \${name}!\`)
 for (let i = 1; i <= 5; i++) console.log(i, '*', i, '=', i * i)
 `,
     },
@@ -222,12 +222,12 @@ for (let i = 1; i <= 5; i++) console.log(i, '*', i, '=', i * i)
       id: 'input',
       title: t('Đọc dữ liệu vào (stdin)'),
       stdin: '5\n3 8 1 9 4',
-      code: `// input() đọc lần lượt từng dòng trong ô "Dữ liệu vào"
+      code: `// input() reads the "Input" tab one line at a time
 const n = Number(input())
 const nums = input().split(' ').map(Number)
-console.log('Tổng:', nums.reduce((a, b) => a + b, 0))
-console.log('Lớn nhất:', Math.max(...nums))
-console.log('Sắp xếp:', [...nums].sort((a, b) => a - b))
+console.log('Sum:', nums.reduce((a, b) => a + b, 0))
+console.log('Max:', Math.max(...nums))
+console.log('Sorted:', [...nums].sort((a, b) => a - b))
 `,
     },
     {
@@ -235,11 +235,11 @@ console.log('Sắp xếp:', [...nums].sort((a, b) => a - b))
       title: t('Bất đồng bộ (async/await)'),
       code: `const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-for (const step of ['Chuẩn bị', 'Đang chạy', 'Xong!']) {
+for (const step of ['Preparing', 'Running', 'Done!']) {
   console.log(step)
   await sleep(500)
 }
-console.table([{ ten: 'An', diem: 8.5 }, { ten: 'Bình', diem: 7 }])
+console.table([{ name: 'Alice', score: 8.5 }, { name: 'Bob', score: 7 }])
 `,
     },
   ],
@@ -253,12 +253,12 @@ console.table([{ ten: 'An', diem: 8.5 }, { ten: 'Bình', diem: 7 }])
 }
 
 const users: User[] = [
-  { name: 'An', age: 21 },
-  { name: 'Bình', age: 19 },
+  { name: 'Alice', age: 21 },
+  { name: 'Bob', age: 19 },
 ]
 
 function greet(u: User): string {
-  return \`Xin chào \${u.name}, \${u.age} tuổi\`
+  return \`Hello \${u.name}, age \${u.age}\`
 }
 
 users.forEach((u) => console.log(greet(u)))
@@ -273,7 +273,7 @@ users.forEach((u) => console.log(greet(u)))
   return out
 }
 
-const words = ['táo', 'tre', 'cam', 'chuối', 'thơm']
+const words = ['apple', 'avocado', 'banana', 'blueberry', 'cherry']
 console.log(groupBy(words, (w) => w[0]))
 `,
     },
@@ -285,7 +285,7 @@ console.log(groupBy(words, (w) => w[0]))
       code: `#include <stdio.h>
 
 int main() {
-    printf("Xin chao tu C!\\n");
+    printf("Hello from C!\\n");
     for (int i = 1; i <= 5; i++) {
         printf("%d * %d = %d\\n", i, i, i * i);
     }
@@ -307,7 +307,7 @@ int main() {
         sum += x;
         if (x > max) max = x;
     }
-    printf("Tong: %d\\nLon nhat: %d\\n", sum, max);
+    printf("Sum: %d\\nMax: %d\\n", sum, max);
     return 0;
 }
 `,
@@ -321,7 +321,7 @@ int main() {
 using namespace std;
 
 int main() {
-    cout << "Xin chao tu C++!" << endl;
+    cout << "Hello from C++!" << endl;
     for (int i = 1; i <= 5; i++) {
         cout << i << " * " << i << " = " << i * i << endl;
     }
@@ -355,7 +355,7 @@ int main() {
       id: 'hello',
       title: t('Xin chào'),
       code: `local name = "Internet Stuff"
-print("Xin chào từ " .. name .. "!")
+print("Hello from " .. name .. "!")
 for i = 1, 5 do
   print(i .. " * " .. i .. " = " .. i * i)
 end
@@ -372,8 +372,8 @@ for _ = 1, n do
   sum = sum + x
   if x > max then max = x end
 end
-print("Tổng:", sum)
-print("Lớn nhất:", max)
+print("Sum:", sum)
+print("Max:", max)
 `,
     },
   ],
@@ -382,7 +382,7 @@ print("Lớn nhất:", max)
       id: 'hello',
       title: t('Xin chào'),
       code: `name = "Internet Stuff"
-puts "Xin chào từ #{name}!"
+puts "Hello from #{name}!"
 (1..5).each { |i| puts "#{i} * #{i} = #{i * i}" }
 `,
     },
@@ -392,28 +392,28 @@ puts "Xin chào từ #{name}!"
       stdin: '5\n3 8 1 9 4',
       code: `n = gets.to_i
 nums = gets.split.map(&:to_i)
-puts "Tổng: #{nums.sum}"
-puts "Lớn nhất: #{nums.max}"
-puts "Sắp xếp: #{nums.sort.inspect}"
+puts "Sum: #{nums.sum}"
+puts "Max: #{nums.max}"
+puts "Sorted: #{nums.sort.inspect}"
 `,
     },
     {
       id: 'class',
       title: t('Lớp và đối tượng'),
-      code: `class SinhVien
-  attr_reader :ten, :diem
+      code: `class Student
+  attr_reader :name, :score
 
-  def initialize(ten, diem)
-    @ten, @diem = ten, diem
+  def initialize(name, score)
+    @name, @score = name, score
   end
 
-  def xep_loai
-    diem >= 8 ? "Giỏi" : diem >= 6.5 ? "Khá" : "Trung bình"
+  def grade
+    score >= 8 ? "A" : score >= 6.5 ? "B" : "C"
   end
 end
 
-ds = [SinhVien.new("An", 8.5), SinhVien.new("Bình", 7.0), SinhVien.new("Chi", 5.5)]
-ds.sort_by { -_1.diem }.each { |sv| puts format("%-6s %4.1f  %s", sv.ten, sv.diem, sv.xep_loai) }
+students = [Student.new("Alice", 8.5), Student.new("Bob", 7.0), Student.new("Carol", 5.5)]
+students.sort_by { -_1.score }.each { |st| puts format("%-6s %4.1f  %s", st.name, st.score, st.grade) }
 `,
     },
   ],
@@ -423,7 +423,7 @@ ds.sort_by { -_1.diem }.each { |sv| puts format("%-6s %4.1f  %s", sv.ten, sv.die
       title: t('Xin chào'),
       code: `<?php
 $name = "Internet Stuff";
-echo "Xin chào từ $name!\\n";
+echo "Hello from $name!\\n";
 for ($i = 1; $i <= 5; $i++) {
     echo "$i * $i = " . $i * $i . "\\n";
 }
@@ -436,10 +436,10 @@ for ($i = 1; $i <= 5; $i++) {
       code: `<?php
 $n = (int) trim(fgets(STDIN));
 $nums = array_map('intval', explode(' ', trim(fgets(STDIN))));
-echo "Tổng: " . array_sum($nums) . "\\n";
-echo "Lớn nhất: " . max($nums) . "\\n";
+echo "Sum: " . array_sum($nums) . "\\n";
+echo "Max: " . max($nums) . "\\n";
 sort($nums);
-echo "Sắp xếp: " . implode(', ', $nums) . "\\n";
+echo "Sorted: " . implode(', ', $nums) . "\\n";
 `,
     },
   ],
@@ -447,29 +447,29 @@ echo "Sắp xếp: " . implode(', ', $nums) . "\\n";
     {
       id: 'hello',
       title: t('Bảng và truy vấn'),
-      code: `CREATE TABLE sinh_vien (id INTEGER PRIMARY KEY, ten TEXT, lop TEXT, diem REAL);
+      code: `CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, class TEXT, score REAL);
 
-INSERT INTO sinh_vien (ten, lop, diem) VALUES
-  ('An', '12A', 8.5), ('Bình', '12A', 7.0), ('Chi', '12B', 5.5),
-  ('Dũng', '12B', 9.1), ('Hoa', '12A', 6.8);
+INSERT INTO students (name, class, score) VALUES
+  ('Alice', '12A', 8.5), ('Bob', '12A', 7.0), ('Carol', '12B', 5.5),
+  ('Dave', '12B', 9.1), ('Eve', '12A', 6.8);
 
-SELECT ten, diem FROM sinh_vien WHERE diem >= 7 ORDER BY diem DESC;
+SELECT name, score FROM students WHERE score >= 7 ORDER BY score DESC;
 
-SELECT lop, COUNT(*) AS so_hs, ROUND(AVG(diem), 2) AS diem_tb
-FROM sinh_vien GROUP BY lop;
+SELECT class, COUNT(*) AS students_count, ROUND(AVG(score), 2) AS avg_score
+FROM students GROUP BY class;
 `,
     },
     {
       id: 'join',
       title: t('Nối bảng (JOIN)'),
-      code: `CREATE TABLE khach (id INTEGER PRIMARY KEY, ten TEXT);
-CREATE TABLE don (id INTEGER PRIMARY KEY, khach_id INTEGER, tien INTEGER);
-INSERT INTO khach VALUES (1, 'An'), (2, 'Bình'), (3, 'Chi');
-INSERT INTO don VALUES (1, 1, 120000), (2, 1, 80000), (3, 3, 250000);
+      code: `CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount INTEGER);
+INSERT INTO customers VALUES (1, 'Alice'), (2, 'Bob'), (3, 'Carol');
+INSERT INTO orders VALUES (1, 1, 120000), (2, 1, 80000), (3, 3, 250000);
 
-SELECT k.ten, COUNT(d.id) AS so_don, COALESCE(SUM(d.tien), 0) AS tong_tien
-FROM khach k LEFT JOIN don d ON d.khach_id = k.id
-GROUP BY k.id ORDER BY tong_tien DESC;
+SELECT c.name, COUNT(o.id) AS order_count, COALESCE(SUM(o.amount), 0) AS total
+FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id ORDER BY total DESC;
 `,
     },
   ],
@@ -479,7 +479,7 @@ GROUP BY k.id ORDER BY tong_tien DESC;
       title: t('Xin chào'),
       code: `public class Main {
     public static void main(String[] args) {
-        System.out.println("Xin chào từ Java!");
+        System.out.println("Hello from Java!");
         for (int i = 1; i <= 5; i++) {
             System.out.println(i + " * " + i + " = " + i * i);
         }
@@ -500,8 +500,8 @@ public class Main {
         int[] a = new int[n];
         for (int i = 0; i < n; i++) a[i] = sc.nextInt();
         Arrays.sort(a);
-        System.out.println("Tổng: " + Arrays.stream(a).sum());
-        System.out.println("Sắp xếp: " + Arrays.toString(a));
+        System.out.println("Sum: " + Arrays.stream(a).sum());
+        System.out.println("Sorted: " + Arrays.toString(a));
     }
 }
 `,
@@ -516,7 +516,7 @@ public class Main {
 import "fmt"
 
 func main() {
-	fmt.Println("Xin chào từ Go!")
+	fmt.Println("Hello from Go!")
 	for i := 1; i <= 5; i++ {
 		fmt.Printf("%d * %d = %d\\n", i, i, i*i)
 	}
@@ -544,8 +544,8 @@ func main() {
 		sum += a[i]
 	}
 	sort.Ints(a)
-	fmt.Println("Tổng:", sum)
-	fmt.Println("Sắp xếp:", a)
+	fmt.Println("Sum:", sum)
+	fmt.Println("Sorted:", a)
 }
 `,
     },
@@ -555,7 +555,7 @@ func main() {
       id: 'hello',
       title: t('Xin chào'),
       code: `fn main() {
-    println!("Xin chào từ Rust!");
+    println!("Hello from Rust!");
     for i in 1..=5 {
         println!("{} * {} = {}", i, i, i * i);
     }
@@ -575,8 +575,8 @@ fn main() {
     let n = it.next().unwrap() as usize;
     let mut a: Vec<i64> = it.take(n).collect();
     a.sort();
-    println!("Tổng: {}", a.iter().sum::<i64>());
-    println!("Sắp xếp: {:?}", a);
+    println!("Sum: {}", a.iter().sum::<i64>());
+    println!("Sorted: {:?}", a);
 }
 `,
     },
@@ -591,7 +591,7 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("Xin chào từ C#!");
+        Console.WriteLine("Hello from C#!");
         for (int i = 1; i <= 5; i++)
             Console.WriteLine($"{i} * {i} = {i * i}");
     }
@@ -611,8 +611,8 @@ class Program
     {
         int n = int.Parse(Console.ReadLine());
         var a = Console.ReadLine().Split(' ').Select(int.Parse).OrderBy(x => x).ToArray();
-        Console.WriteLine($"Tổng: {a.Sum()}");
-        Console.WriteLine($"Sắp xếp: {string.Join(", ", a)}");
+        Console.WriteLine($"Sum: {a.Sum()}");
+        Console.WriteLine($"Sorted: {string.Join(", ", a)}");
     }
 }
 `,
@@ -622,14 +622,14 @@ class Program
     {
       id: 'hello',
       title: t('Xin chào'),
-      stdin: 'An\nBình\nChi',
+      stdin: 'Alice\nBob\nCarol',
       code: `#!/bin/bash
-echo "Xin chào từ Bash!"
+echo "Hello from Bash!"
 for i in {1..5}; do
   echo "$i * $i = $((i * i))"
 done
 while read -r name; do
-  echo "Chào $name"
+  echo "Hi $name"
 done
 `,
     },
@@ -642,12 +642,12 @@ done
       code: `use strict;
 use warnings;
 
-print "Xin chào từ Perl!\\n";
+print "Hello from Perl!\\n";
 my @nums = split ' ', <STDIN>;
 my $sum = 0;
 $sum += $_ for @nums;
-print "Tổng: $sum\\n";
-print "Sắp xếp: @{[ sort { $a <=> $b } @nums ]}\\n";
+print "Sum: $sum\\n";
+print "Sorted: @{[ sort { $a <=> $b } @nums ]}\\n";
 `,
     },
   ],
@@ -660,10 +660,10 @@ print "Sắp xếp: @{[ sort { $a <=> $b } @nums ]}\\n";
 
 main :: IO ()
 main = do
-  putStrLn "Xin chào từ Haskell!"
+  putStrLn "Hello from Haskell!"
   nums <- map read . words <$> getLine :: IO [Int]
-  putStrLn $ "Tổng: " ++ show (sum nums)
-  putStrLn $ "Sắp xếp: " ++ show (sort nums)
+  putStrLn $ "Sum: " ++ show (sum nums)
+  putStrLn $ "Sorted: " ++ show (sort nums)
   print [x * x | x <- [1 .. 5 :: Int]]
 `,
     },
@@ -672,10 +672,10 @@ main = do
     {
       id: 'hello',
       title: t('Xin chào'),
-      code: `cat("Xin chào từ R!\\n")
+      code: `cat("Hello from R!\\n")
 x <- c(3, 8, 1, 9, 4)
-cat("Trung bình:", mean(x), "\\n")
-cat("Độ lệch chuẩn:", round(sd(x), 3), "\\n")
+cat("Mean:", mean(x), "\\n")
+cat("Std dev:", round(sd(x), 3), "\\n")
 print(summary(x))
 `,
     },
@@ -685,10 +685,10 @@ print(summary(x))
       id: 'hello',
       title: t('Xin chào'),
       code: `@main def run(): Unit =
-  println("Xin chào từ Scala!")
+  println("Hello from Scala!")
   for i <- 1 to 5 do println(s"$i * $i = \${i * i}")
   val nums = List(3, 8, 1, 9, 4)
-  println(s"Sắp xếp: \${nums.sorted.mkString(", ")}")
+  println(s"Sorted: \${nums.sorted.mkString(", ")}")
 `,
     },
   ],
@@ -700,7 +700,7 @@ print(summary(x))
 var
   i: integer;
 begin
-  writeln('Xin chao tu Pascal!');
+  writeln('Hello from Pascal!');
   for i := 1 to 5 do
     writeln(i, ' * ', i, ' = ', i * i);
 end.
