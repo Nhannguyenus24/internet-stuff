@@ -11,7 +11,8 @@ export const tools: ToolDef[] = [
     description: t(
       'Viết và chạy Python, JavaScript, TypeScript, C/C++, Java, Go, Rust, PHP, Ruby, Lua, SQL… ngay trên trình duyệt, tải file code về máy.',
     ),
-    category: 'Mã nguồn',
+    // Nhóm riêng; đường dẫn vẫn /code/ide để link cũ không hỏng
+    category: 'Lập trình',
     icon: <TerminalIcon />,
     keywords: [
       'online ide',
