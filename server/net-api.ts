@@ -15,7 +15,8 @@ import type { Plugin } from 'vite'
  *    bắt buộc header tuỳ biến `X-Net-Api: 1` (trang web khác không gửi được nếu không có CORS);
  *  - đích phải là tên miền/IP công khai: phân giải DNS trước, từ chối mọi dải nội bộ, rồi kết nối
  *    thẳng tới đúng IP đã kiểm (không phân giải lần hai), kiểm lại ở từng bước redirect;
- *  - chỉ cổng cho phép, timeout ngắn, không trả thân phản hồi, giới hạn số bước và số yêu cầu đồng thời.
+ *  - chỉ cổng cho phép, timeout ngắn, giới hạn số bước và số yêu cầu đồng thời;
+ *  - không trả thân phản hồi, trừ /api/net/page: chỉ trang HTML, cắt ở PAGE_CAP byte đầu (đủ cho phần <head>).
  */
 
 const TIMEOUT_MS = 8000
@@ -24,6 +25,8 @@ const MAX_INFLIGHT = 12
 const HTTP_PORTS = new Set([80, 443])
 const TLS_PORTS = new Set([443, 465, 853, 993, 995, 8443])
 const USER_AGENT = 'InternetStuff-NetTools/1.0 (local dev tool)'
+/** Số byte HTML tối đa /api/net/page đọc rồi trả về */
+const PAGE_CAP = 1_000_000
 
 class ApiError extends Error {
   status: number
@@ -252,13 +255,15 @@ interface HttpResult {
   tlsAuthorized?: boolean
   tlsError?: string
   body?: string
+  /** Thân bị cắt ở bodyCap (chỉ khi truncate) */
+  truncated?: boolean
 }
 
 function httpRequest(
   url: URL,
   target: Target,
   method: 'HEAD' | 'GET',
-  opts: { bodyCap?: number; verifyTls?: boolean } = {},
+  opts: { bodyCap?: number; verifyTls?: boolean; accept?: string; truncate?: boolean } = {},
 ): Promise<HttpResult> {
   return new Promise((resolve, reject) => {
     const secure = url.protocol === 'https:'
@@ -273,7 +278,7 @@ function httpRequest(
       headers: {
         host: url.host,
         'user-agent': USER_AGENT,
-        accept: '*/*',
+        accept: opts.accept ?? '*/*',
         'accept-encoding': 'identity',
         connection: 'close',
       },
@@ -317,6 +322,15 @@ function httpRequest(
       let size = 0
       res.on('data', (chunk: Buffer) => {
         size += chunk.length
+        if (size > cap && opts.truncate) {
+          chunks.push(chunk.subarray(0, chunk.length - (size - cap)))
+          res.destroy()
+          clearTimeout(hardTimer)
+          result.body = Buffer.concat(chunks).toString('utf8')
+          result.truncated = true
+          resolve(result)
+          return
+        }
         if (size > cap) {
           res.destroy()
           clearTimeout(hardTimer)
@@ -446,6 +460,43 @@ async function apiRedirects(q: URLSearchParams) {
     }
   }
   return { hops, finalUrl: hops[hops.length - 1]?.url ?? url.href, loop, truncated, stopReason }
+}
+
+/** Tải HTML của một trang (theo redirect, kiểm từng bước) để đọc thẻ meta / Open Graph. */
+async function apiPage(q: URLSearchParams) {
+  let url = parseHttpUrl(q.get('url') ?? '')
+  const seen = new Set<string>()
+  for (let hop = 0; hop <= MAX_HOPS; hop++) {
+    if (seen.has(url.href)) throw new ApiError(502, 'Chuyển hướng vòng lặp.')
+    seen.add(url.href)
+    const target = await resolvePublic(parseHost(url.hostname))
+    const res = await httpRequest(url, target, 'GET', {
+      bodyCap: PAGE_CAP,
+      truncate: true,
+      accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+    })
+    const location = headerValue(res.headers, 'location')
+    if (REDIRECT_CODES.has(res.status) && location) {
+      url = parseHttpUrl(new URL(location, url).href)
+      continue
+    }
+    const contentType = headerValue(res.headers, 'content-type') ?? ''
+    const html = /^\s*$|html|xml/i.test(contentType)
+    return {
+      url: q.get('url'),
+      finalUrl: url.href,
+      redirects: hop,
+      status: res.status,
+      contentType,
+      ms: res.ms,
+      ip: res.ip,
+      tlsError: res.tlsError ?? null,
+      truncated: Boolean(res.truncated),
+      // Chỉ trả HTML; ảnh, PDF… thì chỉ báo loại nội dung
+      body: html ? (res.body ?? '') : null,
+    }
+  }
+  throw new ApiError(502, 'Quá nhiều lần chuyển hướng.')
 }
 
 interface CertInfo {
@@ -724,6 +775,7 @@ const ROUTES: Record<string, (q: URLSearchParams) => Promise<unknown>> = {
   '/api/net/ssl': apiSsl,
   '/api/net/dns': apiDns,
   '/api/net/whois': apiWhois,
+  '/api/net/page': apiPage,
 }
 
 let inflight = 0

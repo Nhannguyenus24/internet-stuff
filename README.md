@@ -4,7 +4,7 @@
 
 # Internet Stuff
 
-**146 everyday tools in one web app — and almost all of them never leave your browser.**
+**220 everyday tools and games in one web app — and almost all of them never leave your browser.**
 
 Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
 check an SSL certificate, run a Python script. No uploads, no accounts, no ads.
@@ -33,24 +33,25 @@ your JWTs stay where they are.
 
 | | Tools |
 |---|---|
-| 📄 **PDF** (15) | Compress · Merge · Split · Rotate · Extract pages · Watermark · **Edit / fill forms** · **Sign** · **Page numbers** · **Protect** · **Unlock** · PDF → Word · **PDF → Excel** · PDF → JPG/PNG · Images → PDF |
-| 🖼️ **Images** (12) | Convert format · Resize / Crop · Rotate / Flip · Compress · **AI upscale 2×/4×** · HEIC → JPG · Image → text (OCR) · Remove background · Image → Base64 · Base64 → image · SVG optimizer · ICO generator |
-| 🎬 **Audio & video** (7) | **Compress video** · Audio converter · Video → GIF · Extract audio · Trim · Change resolution · Thumbnails |
-| 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
+| 📄 **PDF** (22) | Compress · Merge · Split · Rotate · Extract pages · Watermark · **Edit / fill forms** · **Sign** · **Page numbers** · **Protect** · **Unlock** · PDF → Word · **PDF → Excel** · PDF → JPG/PNG · Images → PDF · **Organize pages** · **OCR PDF** · Crop · Grayscale · **Redact** · Metadata editor · Compare PDFs |
+| 🖼️ **Images** (19) | Convert format · Resize / Crop · Rotate / Flip · Compress · **AI upscale 2×/4×** · HEIC → JPG · Image → text (OCR) · Remove background · Image → Base64 · Base64 → image · SVG optimizer · ICO generator · **Remove EXIF / GPS** · Watermark · Blur / pixelate regions · Collage · **ID photo 3×4 / 4×6** · Screenshot beautifier · Favicon pack |
+| 🎬 **Audio & video** (13) | **Compress video** · Audio converter · Video → GIF · Extract audio · Trim · Change resolution · Thumbnails · **Screen recorder** · Voice recorder · Merge videos · Speed / rotate / mute · Burn subtitles · SRT ↔ VTT ↔ ASS & sync |
+| 🔁 **File conversion** (7) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown · HTML → Markdown |
 | 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
-| 🔐 **Encode / decode** (9) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator |
-| 💻 **Code** (23) | **Online IDE — 19 languages: Python, JS, TS, C, C++, Lua, Ruby, PHP, SQL locally; Java, Go, Rust, C#, Bash, Perl, Haskell, R, Scala, Pascal via Wandbox** · Code formatter · XML / HTML / CSS / JS / YAML formatters · Minifier · Syntax validator · XML / YAML / HTML viewer · Escape / unescape · cURL formatter · String utilities · Regex tester · Data → class (19 languages) · JSON → Java / C# / Python / Go / Kotlin / Swift / JSON Schema · SCSS / Sass / LESS → CSS |
-| ✍️ **Text** (11) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · **Text to speech** · **Speech to text** · **Lorem ipsum** · **Fancy text** |
+| 🔐 **Encode / decode** (15) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator · HMAC · Bcrypt · **TOTP / 2FA** · RSA / SSH / ECDSA keys · JWT signer · ULID / NanoID |
+| 💻 **Code** (24) | **Online IDE — 19 languages: Python, JS, TS, C, C++, Lua, Ruby, PHP, SQL locally; Java, Go, Rust, C#, Bash, Perl, Haskell, R, Scala, Pascal via Wandbox** · Code formatter · XML / HTML / CSS / JS / YAML formatters · Minifier · Syntax validator · XML / YAML / HTML viewer · Escape / unescape · cURL formatter · String utilities · Regex tester · Data → class (19 languages) · JSON → Java / C# / Python / Go / Kotlin / Swift / JSON Schema · SCSS / Sass / LESS → CSS · SQL formatter |
+| ✍️ **Text** (17) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · **Text to speech** · **Speech to text** · **Lorem ipsum** · **Fancy text** · Markdown editor · **Vietnamese font fixer (TCVN3 / VNI / VIQR)** · Remove diacritics & slug · Extract emails / links / phones · Join lines · Reading time |
 | ⌨️ **Typing** (1) | Typing speed test — random words, no repeats, 9 languages |
-| 🕒 **Date & time** (7) | Unix timestamp · Timezone converter · Date calculator · Age calculator · **Countdown timer** · **Stopwatch** · **Pomodoro** |
+| 🕒 **Date & time** (10) | Unix timestamp · Timezone converter · Date calculator · Age calculator · **Countdown timer** · **Stopwatch** · **Pomodoro** · **Lunar ↔ solar calendar** · Working days (VN holidays) · ISO week number |
 | 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
-| 💰 **Finance & health** (6) | Vietnam salary gross ↔ net (2026 PIT rules) · Loan / installment · Compound interest · BMI & calorie needs · Discount & VAT · Tip & split bill |
-| 🎲 **Random** (5) | Wheel spinner · Name picker / team generator · Random numbers · Coin flip & dice · **Capybara race** |
-| 🎨 **Color** (4) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker |
-| 🔳 **QR & barcode** (3) | QR generator · QR reader (image or camera) · Barcode generator |
+| 💰 **Finance & health** (9) | Vietnam salary gross ↔ net (2026 PIT rules) · Loan / installment · Compound interest · BMI & calorie needs · Discount & VAT · Tip & split bill · **Number → Vietnamese words** · EVN electricity bill · Water bill (Hà Nội / TP.HCM) |
+| 🎲 **Random** (6) | Wheel spinner · Name picker / team generator · Random numbers · Coin flip & dice · **Capybara race** · Mock data generator |
+| 🎨 **Color** (6) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker · Palette from image · box-shadow / border-radius |
+| 🔳 **QR & barcode** (4) | QR generator · QR reader (image or camera) · Barcode generator · **VietQR bank-transfer QR** |
 | 📍 **Location** (3) | Distance calculator · Coordinate converter (DMS / UTM / geohash / Plus Code) · Map viewer |
-| 🌐 **Web & network** (11) | **Internet speed test** · DNS lookup · WHOIS · SSL checker · HTTP headers · IP lookup · DNS propagation · URL parser · Redirect checker · CIDR calculator · Cron generator |
-| 🎛️ **Device tests** (3) | Microphone test · Webcam test · Keyboard tester |
+| 🌐 **Web & network** (19) | **Internet speed test** · DNS lookup · WHOIS · SSL checker · HTTP headers · IP lookup · DNS propagation · URL parser · Redirect checker · CIDR calculator · Cron generator · **SPF / DKIM / DMARC check** · Email header analyzer · Link preview (Open Graph) · robots.txt generator & tester · User-Agent parser · chmod · HTTP status codes · MIME types |
+| 🎛️ **Device tests** (8) | Microphone test · Webcam test · Keyboard tester · Screen / dead pixel · Mouse · Speakers L/R · Gamepad · Browser & device info |
+| 🎮 **Games** (17) | Backgammon · Ludo · Snakes & ladders · Reversi (6/8/10, anti-reversi) · Kalah · Domineering · Caro with captures — vs computer or 2 players · Puzzles with unique solutions: Calcudoku · Killer Sudoku · Thermo Sudoku · Skyscrapers · Star Battle · Minesweeper (hex / torus / no-guess) · Shikaku · Numberlink · Slitherlink · Hashi |
 
 <table>
 <tr>
