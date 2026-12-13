@@ -439,7 +439,7 @@ export default function IdePage() {
                 {ex.title}
               </MenuItem>
             ))}
-          <ListSubheader>{t('Ngôn ngữ khác')}</ListSubheader>
+          <ListSubheader>Language</ListSubheader>
           {LANGS.filter((l) => l.id !== lang).map((l) => (
             <MenuItem key={l.id} onClick={() => loadExample(l.id, EXAMPLES[l.id][0].id)} sx={{ pl: 3 }}>
               {l.label}
