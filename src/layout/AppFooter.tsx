@@ -1,11 +1,13 @@
 import Box from '@mui/material/Box'
+import Link from '@mui/material/Link'
+import { t } from '../i18n/index.ts'
 
 const buildDate = new Date(__BUILD_TIME__)
 const year = Number.isNaN(buildDate.getTime()) ? new Date().getFullYear() : buildDate.getFullYear()
 const version = `v${__APP_VERSION__}${import.meta.env.DEV ? '-dev' : ''}`
 
-/** Dòng phiên bản + bản quyền, mờ, ở góc dưới bên phải của vùng nội dung. */
-export default function AppFooter() {
+/** Link góp ý + dòng phiên bản + bản quyền, mờ, ở góc dưới bên phải của vùng nội dung. */
+export default function AppFooter({ onFeedback }: { onFeedback: () => void }) {
   return (
     <Box
       component="footer"
@@ -23,6 +25,10 @@ export default function AppFooter() {
         fontVariantNumeric: 'tabular-nums',
       }}
     >
+      <Link component="button" type="button" onClick={onFeedback} color="inherit" underline="hover" sx={{ font: 'inherit', verticalAlign: 'baseline', userSelect: 'auto' }}>
+        {t('Góp ý')}
+      </Link>
+      {' · '}
       {version} · © {year} Internet Stuff
     </Box>
   )

@@ -115,11 +115,12 @@ One-time setup in the repo's **Settings → Secrets and variables → Actions**:
 
 | Name | Kind | Purpose |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN` | secret | API token with the *Cloudflare Pages — Edit* permission |
+| `CLOUDFLARE_API_TOKEN` | secret | API token with the *Cloudflare Pages — Edit* and *D1 — Edit* permissions (D1 for the feedback database binding) |
 | `CLOUDFLARE_ACCOUNT_ID` | variable | Cloudflare account ID (shown by `npx wrangler whoami`) |
 | `SITE_URL` | variable | Public origin, e.g. `https://internet-stuff.pages.dev`. Used for canonical URLs and the sitemap. |
 | `VITE_GA_ID` | variable | Google Analytics 4 measurement ID (`G-…`). Leave empty and no Google code is loaded. |
 | `GOOGLE_SITE_VERIFICATION` | variable | Google Search Console verification code (optional). |
+| `VITE_TURNSTILE_SITE_KEY` | variable | Cloudflare Turnstile site key for the feedback dialog (optional; pair it with the Pages secret `TURNSTILE_SECRET`). |
 
 For local builds put the last three in `.env.local` (see `.env.example`). If the pipeline can't run,
 `npm run deploy` (optionally `-- --minor` etc., `--dry-run` to only build) deploys from your machine with the
@@ -130,6 +131,22 @@ With Claude Code, ask it to release/deploy (or type `/release`): the project ski
 
 After the first deploy, add the site in [Google Search Console](https://search.google.com/search-console) and
 submit `https://<your-site>/sitemap.xml` so the pages get indexed.
+
+### Feedback
+
+The "Góp ý" dialog posts to a Cloudflare Pages Function, [`functions/api/feedback.ts`](functions/api/feedback.ts), which
+validates the input and stores it in the D1 database `internet-stuff-feedback` (binding `DB` in `wrangler.toml`,
+schema in [`migrations/`](migrations/)). It runs on Cloudflare's free tier: JSON only, same-origin only, ≤ 8 KB, a
+honeypot field, at most 5 posts per hour per IP and 2,000 per day site-wide. To also require
+[Turnstile](https://developers.cloudflare.com/turnstile/), create a widget, set the Actions variable
+`VITE_TURNSTILE_SITE_KEY` and the Pages secret `TURNSTILE_SECRET`.
+
+- New database from scratch: `npx wrangler d1 create internet-stuff-feedback`, put the id in `wrangler.toml`, then
+  `npx wrangler d1 migrations apply internet-stuff-feedback --remote`.
+- Try it locally: `npm run build && npx wrangler d1 migrations apply internet-stuff-feedback --local && npx wrangler pages dev dist`
+  (`npm run dev` has no `/api/feedback`).
+- Read it: ask Claude Code to read the feedback — the project skill in `.claude/skills/read-feedback/` queries D1,
+  groups it by tool and can mark items read / done / spam.
 
 The three tools that need the local network API (SSL checker, header checker, redirect checker) show a notice on
 a static host; everything else works.
@@ -156,6 +173,7 @@ in memory.
 | Online IDE — Java, Go, Rust, C#, Bash, Perl, Haskell, R, Scala, Pascal, and C/C++ in *GCC* mode | Your code and input are sent to the free community compiler [wandbox.org](https://wandbox.org) when you press Run (the page warns before that). It can be slow (Rust/Go ≈ 10–60 s) or busy. |
 | Speech to text | Chrome and Edge send your microphone audio to Google's / Microsoft's speech service. |
 | SSL / headers / redirects | Your machine connects straight to the target site. |
+| Feedback ("Góp ý" link, 👍/👎 under each tool) | Only when you press *Send*: your message, optional email, the rating, tool, page path, UI language, app version and browser user agent go to this site's own Cloudflare D1 database. Your IP is only kept as a salted per-day hash, for rate limiting. Nothing from the tool you're using is attached. |
 
 ### The local network API
 

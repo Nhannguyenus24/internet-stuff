@@ -2,3 +2,10 @@
 name = "internet-stuff"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+
+# Góp ý của người dùng (functions/api/feedback.ts). Tạo bảng: npx wrangler d1 migrations apply internet-stuff-feedback --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "internet-stuff-feedback"
+database_id = "518b0441-28a8-4b77-aa8d-6f1a97e2fa6a"
+migrations_dir = "migrations"

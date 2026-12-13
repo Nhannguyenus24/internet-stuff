@@ -3,9 +3,9 @@
 # Bỏ qua một lần push: thêm [skip ci] vào commit. Chạy tay: tab Actions → Deploy → Run workflow.
 #
 # Cần trong Settings → Secrets and variables → Actions:
-#   secret   CLOUDFLARE_API_TOKEN    token có quyền "Cloudflare Pages: Edit"
+#   secret   CLOUDFLARE_API_TOKEN    token có quyền "Cloudflare Pages: Edit" và "D1: Edit" (binding DB góp ý)
 #   variable CLOUDFLARE_ACCOUNT_ID
-#   variable SITE_URL, VITE_GA_ID, GOOGLE_SITE_VERIFICATION   (tuỳ chọn — giống .env.example)
+#   variable SITE_URL, VITE_GA_ID, GOOGLE_SITE_VERIFICATION, VITE_TURNSTILE_SITE_KEY   (tuỳ chọn — giống .env.example)
 name: Deploy
 
 on:
@@ -58,6 +58,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           VITE_GA_ID: ${{ vars.VITE_GA_ID }}
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
 
       - name: Deploy lên Cloudflare Pages
         run: >-
