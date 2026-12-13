@@ -32,6 +32,7 @@ import MenuBookIcon from '@mui/icons-material/MenuBook'
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep'
 import TextIncreaseIcon from '@mui/icons-material/TextIncrease'
 import TextDecreaseIcon from '@mui/icons-material/TextDecrease'
+import PublicIcon from '@mui/icons-material/Public'
 import { strToU8, zipSync } from 'fflate'
 import ToolHeader from '../../components/ToolHeader.tsx'
 import CopyButton from '../../components/CopyButton.tsx'
@@ -365,16 +366,7 @@ export default function IdePage() {
 
   return (
     <Stack spacing={2}>
-      <ToolHeader
-        title={t('IDE trực tuyến')}
-        description={t(
-          'Viết, chạy và tải về code của {n} ngôn ngữ ngay trên trình duyệt: Python, JavaScript, TypeScript, C, C++, Java, Go, Rust, C#, PHP, Ruby, Lua, SQL… — có tô màu cú pháp, nhiều file, nhập dữ liệu vào và console.',
-          { n: LANGS.length },
-        )}
-        note={t(
-          'Python, JavaScript, TypeScript, Lua, Ruby, PHP, SQL và C/C++ cơ bản chạy ngay trên máy bạn, trong một worker tách biệt. Python, Ruby, PHP tải trình chạy từ jsDelivr ở lần đầu. Java, Go, Rust, C#… và chế độ GCC được biên dịch trên wandbox.org — code và dữ liệu vào được gửi tới đó. Dự án được tự lưu trên máy này.',
-        )}
-      />
+      <ToolHeader title={t('IDE trực tuyến')} privacy={false} />
 
       {/* thanh công cụ */}
       <Paper variant="outlined" sx={{ p: 1, display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
@@ -799,6 +791,24 @@ export default function IdePage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* giới thiệu + nơi code được chạy — để cuối trang cho khung soạn code lên trên */}
+      <Box>
+        <Typography color="text.secondary">
+          {t(
+            'Viết, chạy và tải về code của {n} ngôn ngữ ngay trên trình duyệt: Python, JavaScript, TypeScript, C, C++, Java, Go, Rust, C#, PHP, Ruby, Lua, SQL… — có tô màu cú pháp, nhiều file, nhập dữ liệu vào và console.',
+            { n: LANGS.length },
+          )}
+        </Typography>
+        <Stack direction="row" spacing={0.75} sx={{ mt: 1, alignItems: 'center', color: 'text.secondary' }}>
+          <PublicIcon sx={{ fontSize: 16 }} />
+          <Typography variant="caption">
+            {t(
+              'Python, JavaScript, TypeScript, Lua, Ruby, PHP, SQL và C/C++ cơ bản chạy ngay trên máy bạn, trong một worker tách biệt. Python, Ruby, PHP tải trình chạy từ jsDelivr ở lần đầu. Java, Go, Rust, C#… và chế độ GCC được biên dịch trên wandbox.org — code và dữ liệu vào được gửi tới đó. Dự án được tự lưu trên máy này.',
+            )}
+          </Typography>
+        </Stack>
+      </Box>
     </Stack>
   )
 }
