@@ -3,24 +3,60 @@ import { EditorView, basicSetup } from 'codemirror'
 import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
 import { indentWithTab } from '@codemirror/commands'
-import { javascript } from '@codemirror/lang-javascript'
-import { python } from '@codemirror/lang-python'
-import { cpp } from '@codemirror/lang-cpp'
+import { StreamLanguage } from '@codemirror/language'
 import { oneDark } from '@codemirror/theme-one-dark'
 import Box from '@mui/material/Box'
 import { useColorScheme } from '@mui/material/styles'
 import type { Lang } from './langs.ts'
 
-const langExt = (lang: Lang | null): Extension =>
-  lang === 'js'
-    ? javascript()
-    : lang === 'ts'
-      ? javascript({ typescript: true })
-      : lang === 'python'
-        ? python()
-        : lang === 'c' || lang === 'cpp'
-          ? cpp()
-          : []
+const legacy = (p: Promise<Parameters<typeof StreamLanguage.define>[0]>) => p.then((m) => StreamLanguage.define(m))
+
+/** Tô màu cú pháp — nạp khi cần để trang không phải tải bộ cú pháp của cả chục ngôn ngữ */
+function loadLang(lang: Lang | null): Promise<Extension> {
+  switch (lang) {
+    case 'js':
+      return import('@codemirror/lang-javascript').then((m) => m.javascript())
+    case 'ts':
+      return import('@codemirror/lang-javascript').then((m) => m.javascript({ typescript: true }))
+    case 'python':
+      return import('@codemirror/lang-python').then((m) => m.python())
+    case 'c':
+    case 'cpp':
+      return import('@codemirror/lang-cpp').then((m) => m.cpp())
+    case 'php':
+      return import('@codemirror/lang-php').then((m) => m.php())
+    case 'sql':
+      return import('@codemirror/lang-sql').then((m) => m.sql({ dialect: m.SQLite, upperCaseKeywords: true }))
+    case 'java':
+      return legacy(import('@codemirror/legacy-modes/mode/clike').then((m) => m.java))
+    case 'csharp':
+      return legacy(import('@codemirror/legacy-modes/mode/clike').then((m) => m.csharp))
+    case 'scala':
+      return legacy(import('@codemirror/legacy-modes/mode/clike').then((m) => m.scala))
+    case 'lua':
+      return legacy(import('@codemirror/legacy-modes/mode/lua').then((m) => m.lua))
+    case 'ruby':
+      return legacy(import('@codemirror/legacy-modes/mode/ruby').then((m) => m.ruby))
+    case 'go':
+      return legacy(import('@codemirror/legacy-modes/mode/go').then((m) => m.go))
+    case 'rust':
+      return legacy(import('@codemirror/legacy-modes/mode/rust').then((m) => m.rust))
+    case 'bash':
+      return legacy(import('@codemirror/legacy-modes/mode/shell').then((m) => m.shell))
+    case 'perl':
+      return legacy(import('@codemirror/legacy-modes/mode/perl').then((m) => m.perl))
+    case 'haskell':
+      return legacy(import('@codemirror/legacy-modes/mode/haskell').then((m) => m.haskell))
+    case 'r':
+      return legacy(import('@codemirror/legacy-modes/mode/r').then((m) => m.r))
+    case 'pascal':
+      return legacy(import('@codemirror/legacy-modes/mode/pascal').then((m) => m.pascal))
+    default:
+      return Promise.resolve([])
+  }
+}
+
+const loaded = new Map<Lang | null, Extension>()
 
 const lightTheme = EditorView.theme({
   '&': { backgroundColor: '#fffdf8' },
@@ -71,7 +107,7 @@ export default function CodeEditor({ docKey, value, lang, onChange, onRun, fontS
             },
           },
         ]),
-        comps.current.lang.of(langExt(l.lang)),
+        comps.current.lang.of(loaded.get(l.lang) ?? []),
         comps.current.theme.of(l.dark ? oneDark : lightTheme),
         comps.current.size.of(sizeTheme(l.fontSize)),
         EditorView.updateListener.of((u) => {
@@ -109,8 +145,23 @@ export default function CodeEditor({ docKey, value, lang, onChange, onRun, fontS
   }, [docKey])
 
   useEffect(() => {
-    view.current?.dispatch({ effects: comps.current.lang.reconfigure(langExt(lang)) })
-  }, [lang])
+    let live = true
+    const apply = (ext: Extension) => {
+      if (live) view.current?.dispatch({ effects: comps.current.lang.reconfigure(ext) })
+    }
+    const cached = loaded.get(lang)
+    if (cached) apply(cached)
+    else
+      loadLang(lang)
+        .then((ext) => {
+          loaded.set(lang, ext)
+          apply(ext)
+        })
+        .catch(() => apply([]))
+    return () => {
+      live = false
+    }
+  }, [lang, docKey])
   useEffect(() => {
     view.current?.dispatch({ effects: comps.current.theme.reconfigure(dark ? oneDark : lightTheme) })
   }, [dark])

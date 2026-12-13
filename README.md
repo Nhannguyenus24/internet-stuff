@@ -39,7 +39,7 @@ your JWTs stay where they are.
 | 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
 | 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
 | 🔐 **Encode / decode** (9) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator |
-| 💻 **Code** (23) | **Online IDE — run Python, JavaScript, TypeScript, C, C++** · Code formatter · XML / HTML / CSS / JS / YAML formatters · Minifier · Syntax validator · XML / YAML / HTML viewer · Escape / unescape · cURL formatter · String utilities · Regex tester · Data → class (19 languages) · JSON → Java / C# / Python / Go / Kotlin / Swift / JSON Schema · SCSS / Sass / LESS → CSS |
+| 💻 **Code** (23) | **Online IDE — 19 languages: Python, JS, TS, C, C++, Lua, Ruby, PHP, SQL locally; Java, Go, Rust, C#, Bash, Perl, Haskell, R, Scala, Pascal via Wandbox** · Code formatter · XML / HTML / CSS / JS / YAML formatters · Minifier · Syntax validator · XML / YAML / HTML viewer · Escape / unescape · cURL formatter · String utilities · Regex tester · Data → class (19 languages) · JSON → Java / C# / Python / Go / Kotlin / Swift / JSON Schema · SCSS / Sass / LESS → CSS |
 | ✍️ **Text** (11) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · **Text to speech** · **Speech to text** · **Lorem ipsum** · **Fancy text** |
 | ⌨️ **Typing** (1) | Typing speed test — random words, no repeats, 9 languages |
 | 🕒 **Date & time** (7) | Unix timestamp · Timezone converter · Date calculator · Age calculator · **Countdown timer** · **Stopwatch** · **Pomodoro** |
@@ -152,7 +152,8 @@ in memory.
 | WHOIS | The domain goes to IANA and the TLD's RDAP / WHOIS server. |
 | IP lookup | The IP goes to ipwho.is and Cloudflare DoH. |
 | Internet speed test | Downloads/uploads test data to Cloudflare's speed servers (`speed.cloudflare.com`) — up to ~300 MB down / 120 MB up per run. |
-| Online IDE (Python only) | The first Python run downloads Pyodide (~10 MB, plus any package you import, e.g. numpy) from jsDelivr. Your code and input never leave the browser. JS/TS/C/C++ need no download. |
+| Online IDE — Python, Ruby, PHP | The first run downloads the runtime from jsDelivr (Pyodide ~10 MB plus any package you import; ruby.wasm ~10 MB; php-wasm ~5 MB). Your code and input stay in the browser. JS, TS, Lua, SQL and basic C/C++ need no download. |
+| Online IDE — Java, Go, Rust, C#, Bash, Perl, Haskell, R, Scala, Pascal, and C/C++ in *GCC* mode | Your code and input are sent to the free community compiler [wandbox.org](https://wandbox.org) when you press Run (the page warns before that). It can be slow (Rust/Go ≈ 10–60 s) or busy. |
 | Speech to text | Chrome and Edge send your microphone audio to Google's / Microsoft's speech service. |
 | SSL / headers / redirects | Your machine connects straight to the target site. |
 
@@ -178,7 +179,7 @@ it to the internet.**
 | Audio & video | `ffmpeg.wasm` (single-thread core, served from the app, no CDN) |
 | Background removal | `@imgly/background-removal` on `onnxruntime-web` |
 | Documents | `mammoth`, `docx`, `fflate`, `exceljs`, `yaml`, `fast-xml-parser`, `marked` |
-| Online IDE | CodeMirror 6 editor · Pyodide (CPython → WASM) · `sucrase` for TypeScript · `JSCPP` C/C++ interpreter — each run in its own Web Worker, killable, 15 s limit |
+| Online IDE | CodeMirror 6 editor · Pyodide (CPython) · ruby.wasm (CRuby) · php-wasm · wasmoon (Lua 5.4) · sql.js (SQLite) · `sucrase` for TypeScript · `JSCPP` C/C++ interpreter — each in its own Web Worker, killable, 15 s limit · [Wandbox](https://github.com/melpon/wandbox) API for compiled languages |
 | QR / barcodes | `qrcode`, `jsqr`, `jsbarcode`, native `BarcodeDetector` when available |
 | Everything else | Hand-written: JSON parser with line/column errors, JSON→TS generator, CSV parser, expression parser (no `eval`), Vincenty / UTM, WCAG contrast, CIDR maths with BigInt… |
 
@@ -230,12 +231,13 @@ The sidebar, home page, search and routing pick it up automatically.
 - **PDF → Excel** rebuilds tables from text positions; scanned PDFs need OCR first.
 - **Compress video** target-size mode is single-pass and can overshoot slightly on very short clips.
 - **Text to speech** can't save an audio file (the browser API doesn't allow it).
-- **Online IDE — C/C++** is an interpreter (JSCPP), not a real compiler: only part of the standard library (`iostream`, `cstdio`, `cmath`, `cstring`, `cctype`, `cstdlib`, `ctime`, `iomanip`) — no `std::string`, `vector` or templates. Fine for exercises, not for real projects. Programs can't read files from disk or reach the network, and `input()` reads from the *Input* tab rather than prompting live.
+- **Online IDE — C/C++ on device** is an interpreter (JSCPP), not a real compiler: only part of the standard library (`iostream`, `cstdio`, `cmath`, `cstring`, `cctype`, `cstdlib`, `ctime`, `iomanip`) — no `std::string`, `vector` or templates. Switch to *GCC (online)* for the full language.
+- **Online IDE — compiled languages** (Java, Go, Rust, C#…) depend on wandbox.org, a free community service with rate limits; there is no offline fallback. Programs can't read files from disk or reach the network, and input comes from the *Input* tab rather than a live prompt.
 
 ## Licensing notes
 
 The app code has no licence file yet. Be aware that some engines it loads are copyleft:
 Ghostscript and `@imgly/background-removal` are **AGPL-3.0**, and `@ffmpeg/core` is **GPL**.
-Pyodide, loaded from jsDelivr by the online IDE, is **MPL-2.0**.
+Runtimes the online IDE loads from jsDelivr: Pyodide is **MPL-2.0**, php-wasm is **Apache-2.0 / GPL-2.0** (PHP itself under the PHP License), ruby.wasm is **MIT** (Ruby under the Ruby License / BSD-2).
 The bundled Real-ESRGAN model (`realesr-general-x4v3`) used by AI upscale is **BSD-3-Clause**.
 If you deploy a public build that ships them, those licences apply to what you distribute.

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
@@ -15,6 +16,8 @@ import Stack from '@mui/material/Stack'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import TextField from '@mui/material/TextField'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
@@ -35,8 +38,18 @@ import CopyButton from '../../components/CopyButton.tsx'
 import { downloadBlob, downloadText } from '../../lib/download.ts'
 import { t } from '../../i18n/index.ts'
 import CodeEditor from './CodeEditor.tsx'
-import { EXAMPLES, infoOf, LANGS, langOf, type Lang } from './langs.ts'
-import { downloadName, PYODIDE_VERSION, runCode, TIME_LIMIT_MS, type OutKind, type RunHandle } from './runner.ts'
+import { EXAMPLES, infoOf, LANGS, langOf, OPEN_ACCEPT, type Lang } from './langs.ts'
+import {
+  downloadName,
+  isOnline,
+  PYODIDE_VERSION,
+  REMOTE_LIMIT_MS,
+  runCode,
+  TIME_LIMIT_MS,
+  type CEngine,
+  type OutKind,
+  type RunHandle,
+} from './runner.ts'
 
 const STORE = 'ide-project-v1'
 const MAX_LINES = 5000
@@ -52,6 +65,8 @@ interface Project {
   active: string
   stdin: string
   fontSize: number
+  /** C/C++: thông dịch trên máy hay GCC thật (online) */
+  cEngine: CEngine
 }
 
 interface Line {
@@ -64,7 +79,7 @@ const uid = () => Math.random().toString(36).slice(2, 10)
 function defaultProject(): Project {
   const ex = EXAMPLES.python[0]
   const id = uid()
-  return { files: [{ id, name: 'main.py', content: ex.code }], active: id, stdin: '', fontSize: 15 }
+  return { files: [{ id, name: 'main.py', content: ex.code }], active: id, stdin: '', fontSize: 15, cEngine: 'local' }
 }
 
 function loadProject(): Project {
@@ -72,7 +87,12 @@ function loadProject(): Project {
     const p = JSON.parse(localStorage.getItem(STORE) ?? '') as Project
     if (Array.isArray(p.files) && p.files.length && p.files.every((f) => typeof f.name === 'string')) {
       if (!p.files.some((f) => f.id === p.active)) p.active = p.files[0].id
-      return { ...p, stdin: typeof p.stdin === 'string' ? p.stdin : '', fontSize: Number(p.fontSize) || 15 }
+      return {
+        ...p,
+        stdin: typeof p.stdin === 'string' ? p.stdin : '',
+        fontSize: Number(p.fontSize) || 15,
+        cEngine: p.cEngine === 'gcc' ? 'gcc' : 'local',
+      }
     }
   } catch {
     // dự án mới
@@ -149,22 +169,51 @@ export default function IdePage() {
 
   const run = () => {
     if (running || !lang) return
+    const online = isOnline(lang, project.cEngine)
+    const localC = (lang === 'c' || lang === 'cpp') && !online
+    let libError = false
+    const out: typeof emit = (kind, text, raw) => {
+      if (
+        localC &&
+        kind === 'err' &&
+        /library|not (supported|defined|implemented)|unknown type|is not a type/i.test(text)
+      )
+        libError = true
+      emit(kind, text, raw)
+    }
     setPanel('console')
-    setLines([{ kind: 'sys', text: `▶ ${t('Chạy {file}', { file: active.name })} (${infoOf(lang).label})` }])
+    const label = localC
+      ? `${infoOf(lang).label} · ${t('trên máy, cơ bản')}`
+      : online && (lang === 'c' || lang === 'cpp')
+        ? `${infoOf(lang).label} · GCC`
+        : infoOf(lang).label
+    setLines([{ kind: 'sys', text: `▶ ${t('Chạy {file}', { file: active.name })} (${label})` }])
     setRunning(true)
     const h = runCode(
       lang,
       project.files.map((f) => ({ name: f.name, content: f.content })),
       active.name,
       project.stdin,
-      emit,
+      out,
       {
         compiling: (file) => t('Đang biên dịch {file}…', { file }),
         compiled: (ms) => t('Biên dịch xong ({time}).', { time: fmtMs(ms) }),
-        loadingPython: t('Đang tải Python (Pyodide, khoảng 10 MB) — chỉ lần đầu…'),
-        pythonReady: (ms) => t('Python đã sẵn sàng ({time}).', { time: fmtMs(ms) }),
+        loading: (what, size) => t('Đang tải {what} ({size}) — chỉ lần đầu…', { what, size }),
+        ready: (what, ms) => t('{what} đã sẵn sàng ({time}).', { what, time: fmtMs(ms) }),
         packages: (list) => t('Đã tải thêm gói: {list}', { list }),
+        remoteSending: (compiler) => t('Đang gửi code tới wandbox.org để biên dịch ({compiler})…', { compiler }),
+        remoteBusy: t('Máy chủ biên dịch đang bận, thử lại…'),
+        remoteRateLimited: t('Máy chủ biên dịch đang nhận quá nhiều yêu cầu. Đợi một lát rồi chạy lại.'),
+        remoteFailed: (msg) => t('Không kết nối được máy chủ biên dịch: {msg}', { msg }),
+        remoteNoCompiler: t('Máy chủ biên dịch hiện không có trình biên dịch cho ngôn ngữ này.'),
+        signal: (sig) => t('Chương trình bị dừng bởi tín hiệu {sig}.', { sig }),
+        sql: {
+          rows: t('({n} dòng)'),
+          shown: t('— hiện {n} dòng đầu'),
+          changed: t('{n} dòng bị thay đổi.'),
+        },
       },
+      project.cEngine,
     )
     handle.current = h
     void h.done.then((r) => {
@@ -174,11 +223,18 @@ export default function IdePage() {
         emit(
           'err',
           t('Hết thời gian ({sec} giây) — chương trình bị dừng. Có vòng lặp vô hạn không?', {
-            sec: TIME_LIMIT_MS / 1000,
+            sec: (online ? REMOTE_LIMIT_MS : TIME_LIMIT_MS) / 1000,
           }),
         )
       else if (r.stopped === 'user') emit('sys', t('■ Đã dừng chương trình.'))
       else emit('sys', t('Chương trình kết thúc với mã {code} sau {time}.', { code: r.code ?? 0, time: fmtMs(r.ms) }))
+      if (libError)
+        emit(
+          'sys',
+          t(
+            'Mẹo: chế độ “trên máy” chỉ có một phần thư viện chuẩn. Chuyển sang “GCC (online)” ở dưới khung code để chạy đầy đủ.',
+          ),
+        )
     })
   }
   const stop = () => handle.current?.stop()
@@ -312,10 +368,11 @@ export default function IdePage() {
       <ToolHeader
         title={t('IDE trực tuyến')}
         description={t(
-          'Viết, chạy và tải về code Python, JavaScript, TypeScript, C, C++ ngay trên trình duyệt — có tô màu cú pháp, nhiều file, nhập dữ liệu vào và console.',
+          'Viết, chạy và tải về code của {n} ngôn ngữ ngay trên trình duyệt: Python, JavaScript, TypeScript, C, C++, Java, Go, Rust, C#, PHP, Ruby, Lua, SQL… — có tô màu cú pháp, nhiều file, nhập dữ liệu vào và console.',
+          { n: LANGS.length },
         )}
         note={t(
-          'Code chạy trên máy bạn, trong một worker tách biệt, không gửi đi đâu. Riêng Python: lần đầu trình duyệt tải Pyodide (khoảng 10 MB) từ jsDelivr. Dự án được tự lưu trên máy này.',
+          'Python, JavaScript, TypeScript, Lua, Ruby, PHP, SQL và C/C++ cơ bản chạy ngay trên máy bạn, trong một worker tách biệt. Python, Ruby, PHP tải trình chạy từ jsDelivr ở lần đầu. Java, Go, Rust, C#… và chế độ GCC được biên dịch trên wandbox.org — code và dữ liệu vào được gửi tới đó. Dự án được tự lưu trên máy này.',
         )}
       />
 
@@ -333,7 +390,11 @@ export default function IdePage() {
           </Button>
         ) : (
           <Tooltip
-            title={lang ? 'Ctrl/⌘ + Enter' : t('File này không chạy được — đổi đuôi .py, .js, .ts, .c hoặc .cpp')}
+            title={
+              lang
+                ? 'Ctrl/⌘ + Enter'
+                : t('File này không chạy được — đổi đuôi file theo ngôn ngữ (vd. .py, .js, .java)')
+            }
           >
             <span>
               <Button
@@ -361,7 +422,7 @@ export default function IdePage() {
           type="file"
           multiple
           hidden
-          accept=".py,.js,.mjs,.cjs,.ts,.mts,.c,.h,.cpp,.cc,.cxx,.hpp,.txt,.md,.json,.csv"
+          accept={OPEN_ACCEPT}
           onChange={(e) => {
             void openFiles(e.target.files)
             e.target.value = ''
@@ -371,14 +432,24 @@ export default function IdePage() {
           {t('Ví dụ')}
         </Button>
         <Menu anchorEl={exMenu} open={!!exMenu} onClose={() => setExMenu(null)}>
-          {LANGS.flatMap((l) => [
-            <ListSubheader key={`h-${l.id}`}>{l.label}</ListSubheader>,
-            ...EXAMPLES[l.id].map((ex) => (
-              <MenuItem key={`${l.id}-${ex.id}`} onClick={() => loadExample(l.id, ex.id)} sx={{ pl: 3 }}>
+          {lang && <ListSubheader>{infoOf(lang).label}</ListSubheader>}
+          {lang &&
+            EXAMPLES[lang].map((ex) => (
+              <MenuItem key={`${lang}-${ex.id}`} onClick={() => loadExample(lang, ex.id)} sx={{ pl: 3 }}>
                 {ex.title}
               </MenuItem>
-            )),
-          ])}
+            ))}
+          <ListSubheader>{t('Ngôn ngữ khác')}</ListSubheader>
+          {LANGS.filter((l) => l.id !== lang).map((l) => (
+            <MenuItem key={l.id} onClick={() => loadExample(l.id, EXAMPLES[l.id][0].id)} sx={{ pl: 3 }}>
+              {l.label}
+              {l.where === 'online' && (
+                <Box component="span" sx={{ ml: 1, color: 'text.secondary', fontSize: '0.8125rem' }}>
+                  🌐
+                </Box>
+              )}
+            </MenuItem>
+          ))}
         </Menu>
         <Divider flexItem orientation="vertical" />
         <Tooltip title="Ctrl/⌘ + S">
@@ -481,6 +552,14 @@ export default function IdePage() {
               </IconButton>
             </Tooltip>
           </Box>
+          {lang && isOnline(lang, project.cEngine) && (
+            <Alert severity="info" icon="🌐" sx={{ borderRadius: 0, py: 0, fontSize: '0.875rem' }}>
+              {t(
+                '{lang} được biên dịch trên máy chủ cộng đồng wandbox.org: code và dữ liệu vào sẽ được gửi tới đó khi bấm Chạy. Có thể chậm hoặc bận lúc đông người.',
+                { lang: infoOf(lang).label },
+              )}
+            </Alert>
+          )}
           <Box sx={{ height: { xs: '55vh', lg: '64vh' }, minHeight: 320 }}>
             <CodeEditor
               docKey={active.id}
@@ -507,12 +586,26 @@ export default function IdePage() {
             <span>{lang ? infoOf(lang).label : t('Văn bản thường')}</span>
             <span>{t('{n} dòng', { n: active.content.split('\n').length })}</span>
             {(lang === 'c' || lang === 'cpp') && (
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={project.cEngine}
+                onChange={(_, v: CEngine | null) => v && update({ cEngine: v })}
+                aria-label={t('Cách chạy C/C++')}
+                sx={{ '& .MuiToggleButton-root': { py: 0, px: 1, textTransform: 'none', fontSize: '0.8125rem' } }}
+              >
+                <ToggleButton value="local">{t('Trên máy (cơ bản)')}</ToggleButton>
+                <ToggleButton value="gcc">{t('GCC (online)')}</ToggleButton>
+              </ToggleButtonGroup>
+            )}
+            {(lang === 'c' || lang === 'cpp') && project.cEngine === 'local' && (
               <span>
                 {t(
                   'Hỗ trợ một phần thư viện chuẩn: iostream, cstdio, cmath, cstring, cctype, cstdlib, ctime, iomanip — chưa có string, vector.',
                 )}
               </span>
             )}
+            {lang === 'sql' && <span>{t('Mỗi lần chạy là một CSDL SQLite mới, trống.')}</span>}
             {lang === 'python' && <span>Pyodide {PYODIDE_VERSION}</span>}
           </Box>
         </Paper>
@@ -604,7 +697,7 @@ export default function IdePage() {
             <Box sx={{ p: 1.5, flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Typography color="text.secondary" sx={{ fontSize: '0.9375rem' }}>
                 {t(
-                  'Nội dung này được đưa vào chương trình như bàn phím: input() trong Python/JS, cin / scanf trong C/C++. Mỗi dòng một lần đọc.',
+                  'Nội dung này được đưa vào chương trình như bàn phím (stdin): input() trong Python/JS, cin / scanf trong C/C++, Scanner trong Java, gets trong Ruby, fgets(STDIN) trong PHP, io.read() trong Lua…',
                 )}
               </Typography>
               <TextField
@@ -621,22 +714,31 @@ export default function IdePage() {
       </Box>
 
       {/* tạo file mới */}
-      <Dialog open={newOpen} onClose={() => setNewOpen(false)} maxWidth="xs" fullWidth>
+      <Dialog open={newOpen} onClose={() => setNewOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>{t('File mới')}</DialogTitle>
         <DialogContent>
-          <Stack spacing={1} sx={{ mt: 0.5 }}>
-            {LANGS.map((l) => (
-              <Button
-                key={l.id}
-                variant="outlined"
-                onClick={() => createFromLang(l.id)}
-                sx={{ justifyContent: 'space-between' }}
-              >
-                <span>{l.label}</span>
-                <Box component="span" sx={{ fontFamily: 'monospace', opacity: 0.7 }}>
-                  .{l.ext}
+          <Stack spacing={1.5} sx={{ mt: 0.5 }}>
+            {(['local', 'online'] as const).map((where) => (
+              <Box key={where}>
+                <Typography variant="subtitle2" sx={{ mb: 0.75, color: 'text.secondary' }}>
+                  {where === 'local' ? t('🔒 Chạy ngay trên máy') : t('🌐 Biên dịch online (wandbox.org)')}
+                </Typography>
+                <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr' } }}>
+                  {LANGS.filter((l) => l.where === where).map((l) => (
+                    <Button
+                      key={l.id}
+                      variant="outlined"
+                      onClick={() => createFromLang(l.id)}
+                      sx={{ justifyContent: 'space-between', textTransform: 'none', minHeight: 40 }}
+                    >
+                      <span>{l.label}</span>
+                      <Box component="span" sx={{ fontFamily: 'monospace', opacity: 0.6, fontSize: '0.8125rem' }}>
+                        .{l.ext}
+                      </Box>
+                    </Button>
+                  ))}
                 </Box>
-              </Button>
+              </Box>
             ))}
             <Divider>{t('hoặc')}</Divider>
             <Stack direction="row" spacing={1}>
@@ -675,7 +777,7 @@ export default function IdePage() {
             value={renameValue}
             onChange={(e) => setRenameValue(e.target.value)}
             error={!!renameError}
-            helperText={renameError || t('Đuôi file quyết định ngôn ngữ: .py, .js, .ts, .c, .cpp')}
+            helperText={renameError || t('Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql')}
           />
         </DialogContent>
         <DialogActions>

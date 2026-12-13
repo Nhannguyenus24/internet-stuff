@@ -1,4 +1,5 @@
-import { infoOf, type Lang } from './langs.ts'
+import { infoOf, type Lang, type LangInfo } from './langs.ts'
+import type { RunRequest, WorkerMsg } from './workers/protocol.ts'
 
 export type OutKind = 'out' | 'err' | 'sys'
 export type Emit = (kind: OutKind, text: string, raw?: boolean) => void
@@ -20,13 +21,18 @@ export interface SourceFile {
   content: string
 }
 
+/** Cách chạy C/C++: trình thông dịch trên máy (JSCPP) hay GCC thật qua wandbox.org */
+export type CEngine = 'local' | 'gcc'
+
 export const TIME_LIMIT_MS = 15_000
+/** Biên dịch online (Rust, Scala…) có thể mất cả chục giây */
+export const REMOTE_LIMIT_MS = 90_000
 export const PYODIDE_VERSION = '314.0.8'
 const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`
+export const WANDBOX = 'https://wandbox.org'
 
 // ---------- Python (Pyodide) ----------
-// Worker dạng module nạp Pyodide bằng import() từ CDN (importScripts chéo nguồn bị chặn ở một số trình duyệt);
-// giữ lại giữa các lần chạy cho nhanh.
+// Worker dạng module nạp Pyodide bằng import() từ CDN (importScripts chéo nguồn bị chặn ở một số trình duyệt).
 const PY_WORKER = `
 let py = null;
 async function boot() {
@@ -46,6 +52,7 @@ self.onmessage = async (e) => {
   try {
     const py = await boot();
     for (const f of files) {
+      if (!f.name.endsWith('.py') && !/\\.(txt|csv|json|md)$/.test(f.name)) continue;
       py.FS.writeFile('/home/pyodide/project/' + f.name, f.content);
       const mod = f.name.replace(/\\.py$/, '');
       py.runPython('import sys; sys.modules.pop(' + JSON.stringify(mod) + ', None)');
@@ -83,41 +90,104 @@ self.onmessage = async (e) => {
 };
 `
 
-let pyWorker: Worker | null = null
-let pyReady = false
+// ---------- worker ----------
 
-function getPyWorker() {
-  if (!pyWorker) {
-    const url = URL.createObjectURL(new Blob([PY_WORKER], { type: 'text/javascript' }))
-    pyWorker = new Worker(url, { type: 'module' })
-    pyReady = false
+/** Ngôn ngữ có trình chạy nặng (tải từ CDN) → giữ worker lại giữa các lần chạy */
+type Persistent = 'python' | 'ruby' | 'php'
+const persistent = new Map<Persistent, { worker: Worker; ready: boolean }>()
+
+function createWorker(lang: Lang): Worker {
+  switch (lang) {
+    case 'python': {
+      const url = URL.createObjectURL(new Blob([PY_WORKER], { type: 'text/javascript' }))
+      return new Worker(url, { type: 'module' })
+    }
+    case 'ruby':
+      return new Worker(new URL('./workers/rubyWorker.ts', import.meta.url), { type: 'module' })
+    case 'php':
+      return new Worker(new URL('./workers/phpWorker.ts', import.meta.url), { type: 'module' })
+    case 'lua':
+      return new Worker(new URL('./workers/luaWorker.ts', import.meta.url), { type: 'module' })
+    case 'sql':
+      return new Worker(new URL('./workers/sqlWorker.ts', import.meta.url), { type: 'module' })
+    case 'c':
+    case 'cpp':
+      return new Worker(new URL('./workers/cppWorker.ts', import.meta.url), { type: 'module' })
+    default:
+      return new Worker(new URL('./workers/jsWorker.ts', import.meta.url), { type: 'module' })
   }
-  return pyWorker
 }
 
-function killPy() {
-  pyWorker?.terminate()
-  pyWorker = null
-  pyReady = false
+const isPersistent = (lang: Lang): lang is Persistent => lang === 'python' || lang === 'ruby' || lang === 'php'
+
+// ---------- Wandbox (biên dịch online) ----------
+
+interface WandboxCompiler {
+  name: string
+  language: string
+  version: string
 }
 
-// ---------- chạy chung ----------
+let compilers: Promise<WandboxCompiler[]> | null = null
 
-interface Msg {
-  type: 'output' | 'done' | 'status'
-  kind?: 'out' | 'err'
-  text?: string
-  raw?: boolean
-  code?: number
-  packages?: string[]
+function listCompilers() {
+  compilers ??= fetch(`${WANDBOX}/api/list.json`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      return r.json() as Promise<WandboxCompiler[]>
+    })
+    .catch((e: unknown) => {
+      compilers = null
+      throw e
+    })
+  return compilers
 }
+
+async function pickCompiler(info: LangInfo) {
+  const all = (await listCompilers()).filter((c) => c.language === info.wandbox && !/head|nightly|beta/i.test(c.name))
+  return (info.prefer && all.find((c) => c.name.startsWith(info.prefer!))) || all[0] || null
+}
+
+/** Chỉnh nhẹ mã nguồn cho hợp cách Wandbox đặt tên file (prog.java…) mà không đổi số dòng */
+function adaptSource(lang: Lang, code: string) {
+  if (lang === 'java')
+    return code.replace(/^public\s+((?:final\s+|abstract\s+)*)(class|interface|enum|record)\b/gm, '$1$2')
+  return code
+}
+
+const BUSY = /Resource temporarily unavailable|OCI runtime|catatonit/i
+
+interface WandboxResult {
+  status?: string
+  signal?: string
+  compiler_output?: string
+  compiler_error?: string
+  program_output?: string
+  program_error?: string
+}
+
+// ---------- chạy ----------
 
 export interface RunTexts {
   compiling: (file: string) => string
   compiled: (ms: number) => string
-  loadingPython: string
-  pythonReady: (ms: number) => string
+  loading: (what: string, size: string) => string
+  ready: (what: string, ms: number) => string
   packages: (list: string) => string
+  remoteSending: (compiler: string) => string
+  remoteBusy: string
+  remoteRateLimited: string
+  remoteFailed: (msg: string) => string
+  remoteNoCompiler: string
+  signal: (sig: string) => string
+  /** cho SQL */
+  sql: { rows: string; shown: string; changed: string }
+}
+
+const LOAD_INFO: Partial<Record<Lang, [string, string]>> = {
+  python: ['Python', 'Pyodide, ~10 MB'],
+  ruby: ['Ruby', 'ruby.wasm, ~10 MB'],
+  php: ['PHP', 'php-wasm, ~5 MB'],
 }
 
 export function runCode(
@@ -127,8 +197,9 @@ export function runCode(
   stdin: string,
   emit: Emit,
   texts: RunTexts,
+  cEngine: CEngine = 'local',
 ): RunHandle {
-  let worker: Worker
+  const info = infoOf(lang)
   let finish!: (r: RunResult) => void
   const done = new Promise<RunResult>((r) => (finish = r))
   let start = performance.now()
@@ -140,82 +211,151 @@ export function runCode(
     clearTimeout(timer)
     finish({ ...r, ms: performance.now() - start })
   }
-  const arm = () => {
+  let stopImpl: (why: 'timeout' | 'user') => void = (why) => end({ code: null, stopped: why })
+  const stop = (why: 'timeout' | 'user') => stopImpl(why)
+  const arm = (limit = TIME_LIMIT_MS) => {
     clearTimeout(timer)
     start = performance.now()
-    timer = window.setTimeout(() => stop('timeout'), TIME_LIMIT_MS)
+    timer = window.setTimeout(() => stop('timeout'), limit)
   }
   const source = files.find((f) => f.name === main)?.content ?? ''
 
-  const listen = (w: Worker, onStatus?: (m: Msg) => void) => {
-    w.onmessage = (e: MessageEvent<Msg>) => {
-      const m = e.data
-      if (m.type === 'output') emit(m.kind ?? 'out', m.text ?? '', m.raw)
-      else if (m.type === 'status') onStatus?.(m)
-      else if (m.type === 'done') end({ code: m.code ?? 0 })
+  // ----- online: Wandbox -----
+  if (isOnline(lang, cEngine)) {
+    const ctrl = new AbortController()
+    stopImpl = (why) => {
+      ctrl.abort()
+      end({ code: null, stopped: why })
     }
-    w.onerror = (e) => {
-      e.preventDefault()
-      emit('err', e.message || 'Worker error')
-      end({ code: 1 })
-    }
+    arm(REMOTE_LIMIT_MS)
+    void (async () => {
+      try {
+        const compiler = await pickCompiler(info)
+        if (!compiler) {
+          emit('err', texts.remoteNoCompiler)
+          return end({ code: 1 })
+        }
+        emit('sys', texts.remoteSending(`${compiler.language} · ${compiler.name}`))
+        // file khác cùng ngôn ngữ (header .h, module…) gửi kèm
+        const others = files
+          .filter((f) => f.name !== main && (f.name.endsWith('.' + info.ext) || /\.(h|hpp|txt)$/.test(f.name)))
+          .map((f) => ({ file: f.name, code: f.content }))
+        const body = JSON.stringify({
+          compiler: compiler.name,
+          code: adaptSource(lang, source),
+          codes: others,
+          stdin,
+          save: false,
+          'compiler-option-raw': lang === 'cpp' ? '-std=gnu++20\n-O2' : lang === 'c' ? '-O2' : '',
+          // Java mặc định in ASCII trên máy chủ → chữ có dấu thành '?'
+          'runtime-option-raw': lang === 'java' ? '-Dstdout.encoding=UTF-8\n-Dstderr.encoding=UTF-8' : '',
+        })
+        let res: WandboxResult | null = null
+        for (let attempt = 0; attempt < 3 && !res; attempt++) {
+          const r = await fetch(`${WANDBOX}/api/compile.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            signal: ctrl.signal,
+          })
+          if (r.status === 429) {
+            emit('err', texts.remoteRateLimited)
+            return end({ code: 1 })
+          }
+          if (!r.ok) throw new Error(`HTTP ${r.status}`)
+          const j = (await r.json()) as WandboxResult
+          // máy chủ quá tải tạm thời → đợi chút rồi thử lại
+          if (BUSY.test(j.compiler_error ?? '') && !j.program_output && attempt < 2) {
+            emit('sys', texts.remoteBusy)
+            await new Promise((ok) => setTimeout(ok, 2500 * (attempt + 1)))
+            continue
+          }
+          res = j
+        }
+        if (!res || finished) return end({ code: 1 })
+        const fix = (s: string) => s.replace(/\bprog\.(\w+)/g, main)
+        if (res.compiler_output) emit('err', fix(res.compiler_output), true)
+        if (res.compiler_error) emit('err', fix(res.compiler_error), true)
+        if (res.program_output) emit('out', res.program_output, true)
+        if (res.program_error) emit('err', fix(res.program_error), true)
+        if (res.signal) emit('err', texts.signal(res.signal))
+        end({ code: res.status ? Number(res.status) : res.signal ? 1 : 0 })
+      } catch (e) {
+        if (finished) return
+        emit('err', texts.remoteFailed(e instanceof Error ? e.message : String(e)))
+        end({ code: 1 })
+      }
+    })()
+    return { done, stop: () => stop('user') }
   }
 
-  let stop = (why: 'timeout' | 'user') => {
-    worker?.terminate()
+  // ----- trên máy: worker -----
+  let worker: Worker
+  let entry: { worker: Worker; ready: boolean } | undefined
+  if (isPersistent(lang)) {
+    entry = persistent.get(lang)
+    if (!entry) {
+      entry = { worker: createWorker(lang), ready: false }
+      persistent.set(lang, entry)
+    }
+    worker = entry.worker
+  } else worker = createWorker(lang)
+
+  const kill = () => {
+    worker.terminate()
+    if (isPersistent(lang) && persistent.get(lang)?.worker === worker) persistent.delete(lang)
+  }
+  stopImpl = (why) => {
+    kill()
     end({ code: null, stopped: why })
   }
 
-  if (lang === 'python') {
-    worker = getPyWorker()
-    let loadStart = 0
-    listen(worker, (m) => {
-      if (m.text === 'loading') {
-        loadStart = performance.now()
-        emit('sys', texts.loadingPython)
-        clearTimeout(timer) // thời gian tải Pyodide không tính vào giới hạn chạy
-      } else if (m.text === 'ready') {
-        pyReady = true
-        emit('sys', texts.pythonReady(performance.now() - loadStart))
-      } else if (m.text === 'packages') emit('sys', texts.packages((m.packages ?? []).join(', ')))
-      else if (m.text === 'running') arm()
-    })
-    stop = (why) => {
-      killPy()
-      end({ code: null, stopped: why })
-    }
-    // worker hỏng (không tải được Pyodide…) → bỏ, lần sau tạo lại
-    const onErr = worker.onerror
-    worker.onerror = (e) => {
-      killPy()
-      onErr?.call(worker, e)
-    }
-    void done.then((r) => {
-      if (r.code === 1 && !pyReady) killPy()
-    })
-    if (pyReady) arm()
-    worker.postMessage({ files: files.filter((f) => f.name.endsWith('.py')), main, stdin })
+  let loadStart = 0
+  worker.onmessage = (e: MessageEvent<WorkerMsg>) => {
+    const m = e.data
+    if (m.type === 'output') emit(m.kind, m.text, m.raw)
+    else if (m.type === 'done') end({ code: m.code })
+    else if (m.text === 'loading') {
+      loadStart = performance.now()
+      const [what, size] = LOAD_INFO[lang] ?? [info.label, '']
+      emit('sys', texts.loading(what, size))
+      clearTimeout(timer) // thời gian tải trình chạy không tính vào giới hạn
+    } else if (m.text === 'ready') {
+      if (entry) entry.ready = true
+      emit('sys', texts.ready(LOAD_INFO[lang]?.[0] ?? info.label, performance.now() - loadStart))
+    } else if (m.text === 'packages') emit('sys', texts.packages((m.packages ?? []).join(', ')))
+    else if (m.text === 'running') arm()
+  }
+  worker.onerror = (e) => {
+    e.preventDefault()
+    emit('err', e.message || 'Worker error')
+    kill()
+    end({ code: 1 })
+  }
+  void done.then((r) => {
+    if (!isPersistent(lang)) worker.terminate()
+    // worker hỏng trước khi kịp sẵn sàng (mất mạng…) → bỏ, lần sau tạo lại
+    else if (r.code === 1 && entry && !entry.ready) kill()
+  })
+
+  const req: RunRequest = {
+    code: source,
+    main,
+    files,
+    stdin,
+    lang,
+    timeoutMs: TIME_LIMIT_MS,
+    texts: { rows: texts.sql.rows, shown: texts.sql.shown, changed: texts.sql.changed },
+  }
+
+  if (isPersistent(lang)) {
+    if (entry?.ready) arm()
+    worker.postMessage(req)
     return { done, stop: () => stop('user') }
   }
 
-  if (lang === 'c' || lang === 'cpp') {
-    worker = new Worker(new URL('./cppWorker.ts', import.meta.url), { type: 'module' })
-    listen(worker)
-    emit('sys', texts.compiling(main))
-    arm()
-    worker.postMessage({ code: source, stdin, lang, timeoutMs: TIME_LIMIT_MS })
-    void done.then(() => worker.terminate())
-    return { done, stop: () => stop('user') }
-  }
+  if (lang === 'c' || lang === 'cpp') emit('sys', texts.compiling(main))
 
-  // JavaScript / TypeScript
-  worker = new Worker(new URL('./jsWorker.ts', import.meta.url), { type: 'module' })
-  listen(worker)
-  void done.then(() => worker.terminate())
-  const launch = (js: string) => {
-    arm()
-    worker.postMessage({ code: js, stdin })
-  }
   if (lang === 'ts') {
     emit('sys', texts.compiling(main))
     const t0 = performance.now()
@@ -225,21 +365,30 @@ export function runCode(
         try {
           js = transform(source, { transforms: ['typescript'], filePath: main, disableESTransforms: true }).code
         } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err)
-          emit('err', msg)
+          emit('err', err instanceof Error ? err.message : String(err))
           end({ code: 1 })
           return
         }
         emit('sys', texts.compiled(performance.now() - t0))
-        if (!finished) launch(js)
+        if (finished) return
+        arm()
+        worker.postMessage({ ...req, code: js })
       })
       .catch((err) => {
         emit('err', String(err))
         end({ code: 1 })
       })
-  } else launch(source)
+    return { done, stop: () => stop('user') }
+  }
+
+  arm()
+  worker.postMessage(req)
   return { done, stop: () => stop('user') }
 }
+
+/** Code có được gửi lên wandbox.org không */
+export const isOnline = (lang: Lang, cEngine: CEngine) =>
+  infoOf(lang).where === 'online' || ((lang === 'c' || lang === 'cpp') && cEngine === 'gcc')
 
 /** Tên file tải về: đảm bảo đúng phần mở rộng của ngôn ngữ */
 export function downloadName(name: string, lang: Lang | null) {
