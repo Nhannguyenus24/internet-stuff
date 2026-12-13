@@ -39,13 +39,8 @@ import { tools as textExtraTools } from './text-extra/index.tsx'
 import { tools as pdfMoreTools } from './pdf-more/index.tsx'
 import { tools as mediaMoreTools } from './media-more/index.tsx'
 import { tools as devMoreTools } from './dev-more/index.tsx'
-import { tools as gamesGridTools } from './games-grid/index.tsx'
 import { tools as networkMoreTools } from './network-more/index.tsx'
 import { tools as deviceMoreTools } from './device-more/index.tsx'
-import { tools as gamesAbstractTools } from './games-abstract/index.tsx'
-import { tools as gamesDiceTools } from './games-dice/index.tsx'
-import { tools as gamesLatinTools } from './games-latin/index.tsx'
-import { tools as gamesPathTools } from './games-path/index.tsx'
 import { t } from '../i18n/index.ts'
 
 export type { ToolDef }
@@ -112,13 +107,8 @@ const all: ToolDef[] = [
   ...pdfMoreTools,
   ...mediaMoreTools,
   ...devMoreTools,
-  ...gamesGridTools,
   ...networkMoreTools,
   ...deviceMoreTools,
-  ...gamesAbstractTools,
-  ...gamesDiceTools,
-  ...gamesLatinTools,
-  ...gamesPathTools,
 ]
 
 export const tools: ToolDef[] = CATEGORIES.flatMap((c) => all.filter((t) => t.category === c))

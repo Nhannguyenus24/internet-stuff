@@ -4,7 +4,7 @@
 
 # Internet Stuff
 
-**220 everyday tools and games in one web app — and almost all of them never leave your browser.**
+**203 everyday tools in one web app — and almost all of them never leave your browser.**
 
 Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
 check an SSL certificate, run a Python script. No uploads, no accounts, no ads.
@@ -51,7 +51,6 @@ your JWTs stay where they are.
 | 📍 **Location** (3) | Distance calculator · Coordinate converter (DMS / UTM / geohash / Plus Code) · Map viewer |
 | 🌐 **Web & network** (19) | **Internet speed test** · DNS lookup · WHOIS · SSL checker · HTTP headers · IP lookup · DNS propagation · URL parser · Redirect checker · CIDR calculator · Cron generator · **SPF / DKIM / DMARC check** · Email header analyzer · Link preview (Open Graph) · robots.txt generator & tester · User-Agent parser · chmod · HTTP status codes · MIME types |
 | 🎛️ **Device tests** (8) | Microphone test · Webcam test · Keyboard tester · Screen / dead pixel · Mouse · Speakers L/R · Gamepad · Browser & device info |
-| 🎮 **Games** (17) | Backgammon · Ludo · Snakes & ladders · Reversi (6/8/10, anti-reversi) · Kalah · Domineering · Caro with captures — vs computer or 2 players · Puzzles with unique solutions: Calcudoku · Killer Sudoku · Thermo Sudoku · Skyscrapers · Star Battle · Minesweeper (hex / torus / no-guess) · Shikaku · Numberlink · Slitherlink · Hashi |
 
 <table>
 <tr>
