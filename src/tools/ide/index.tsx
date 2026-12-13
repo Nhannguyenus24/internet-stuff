@@ -1,0 +1,37 @@
+import { lazy } from 'react'
+import TerminalIcon from '@mui/icons-material/Terminal'
+import { t } from '../../i18n/index.ts'
+import type { ToolDef } from '../types.ts'
+
+export const tools: ToolDef[] = [
+  {
+    id: 'online-ide',
+    path: '/code/ide',
+    name: t('IDE trực tuyến'),
+    description: t('Viết và chạy Python, JavaScript, TypeScript, C, C++ ngay trên trình duyệt, tải file code về máy.'),
+    category: 'Mã nguồn',
+    icon: <TerminalIcon />,
+    keywords: [
+      'online ide',
+      'online compiler',
+      'code editor',
+      'run python online',
+      'python compiler',
+      'javascript playground',
+      'typescript playground',
+      'c compiler',
+      'c++ compiler',
+      'repl',
+      'code runner',
+      'sandbox',
+      'chay code',
+      'bien dich',
+      'trinh soan code',
+      'lap trinh',
+      'chạy code',
+      'biên dịch',
+      'lập trình',
+    ],
+    component: lazy(() => import('./IdePage.tsx')),
+  },
+]

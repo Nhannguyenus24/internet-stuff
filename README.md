@@ -4,10 +4,10 @@
 
 # Internet Stuff
 
-**144 everyday tools in one web app — and almost all of them never leave your browser.**
+**146 everyday tools in one web app — and almost all of them never leave your browser.**
 
 Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
-check an SSL certificate, build a cron expression. No uploads, no accounts, no ads.
+check an SSL certificate, run a Python script. No uploads, no accounts, no ads.
 
 ![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![MUI 9](https://img.shields.io/badge/MUI-9-007fff?logo=mui&logoColor=white)
@@ -39,12 +39,13 @@ your JWTs stay where they are.
 | 🔁 **File conversion** (6) | DOCX ↔ PDF · EPUB ↔ PDF · CSV ↔ XLSX · JSON ↔ YAML · XML ↔ JSON · TXT ↔ Markdown |
 | 🧩 **JSON** (6) | Formatter · Validator · Minifier · JSON → TypeScript · Diff · CSV viewer |
 | 🔐 **Encode / decode** (9) | Base64 · URL · HTML entities · JWT decoder · Unicode · Hex & number bases · Password generator · Hash (MD5 / SHA) · UUID generator |
+| 💻 **Code** (23) | **Online IDE — run Python, JavaScript, TypeScript, C, C++** · Code formatter · XML / HTML / CSS / JS / YAML formatters · Minifier · Syntax validator · XML / YAML / HTML viewer · Escape / unescape · cURL formatter · String utilities · Regex tester · Data → class (19 languages) · JSON → Java / C# / Python / Go / Kotlin / Swift / JSON Schema · SCSS / Sass / LESS → CSS |
 | ✍️ **Text** (11) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · **Text to speech** · **Speech to text** · **Lorem ipsum** · **Fancy text** |
 | ⌨️ **Typing** (1) | Typing speed test — random words, no repeats, 9 languages |
 | 🕒 **Date & time** (7) | Unix timestamp · Timezone converter · Date calculator · Age calculator · **Countdown timer** · **Stopwatch** · **Pomodoro** |
 | 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
 | 💰 **Finance & health** (6) | Vietnam salary gross ↔ net (2026 PIT rules) · Loan / installment · Compound interest · BMI & calorie needs · Discount & VAT · Tip & split bill |
-| 🎲 **Random** (4) | Wheel spinner · Name picker / team generator · Random numbers · Coin flip & dice |
+| 🎲 **Random** (5) | Wheel spinner · Name picker / team generator · Random numbers · Coin flip & dice · **Capybara race** |
 | 🎨 **Color** (4) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker |
 | 🔳 **QR & barcode** (3) | QR generator · QR reader (image or camera) · Barcode generator |
 | 📍 **Location** (3) | Distance calculator · Coordinate converter (DMS / UTM / geohash / Plus Code) · Map viewer |
@@ -151,6 +152,7 @@ in memory.
 | WHOIS | The domain goes to IANA and the TLD's RDAP / WHOIS server. |
 | IP lookup | The IP goes to ipwho.is and Cloudflare DoH. |
 | Internet speed test | Downloads/uploads test data to Cloudflare's speed servers (`speed.cloudflare.com`) — up to ~300 MB down / 120 MB up per run. |
+| Online IDE (Python only) | The first Python run downloads Pyodide (~10 MB, plus any package you import, e.g. numpy) from jsDelivr. Your code and input never leave the browser. JS/TS/C/C++ need no download. |
 | Speech to text | Chrome and Edge send your microphone audio to Google's / Microsoft's speech service. |
 | SSL / headers / redirects | Your machine connects straight to the target site. |
 
@@ -176,6 +178,7 @@ it to the internet.**
 | Audio & video | `ffmpeg.wasm` (single-thread core, served from the app, no CDN) |
 | Background removal | `@imgly/background-removal` on `onnxruntime-web` |
 | Documents | `mammoth`, `docx`, `fflate`, `exceljs`, `yaml`, `fast-xml-parser`, `marked` |
+| Online IDE | CodeMirror 6 editor · Pyodide (CPython → WASM) · `sucrase` for TypeScript · `JSCPP` C/C++ interpreter — each run in its own Web Worker, killable, 15 s limit |
 | QR / barcodes | `qrcode`, `jsqr`, `jsbarcode`, native `BarcodeDetector` when available |
 | Everything else | Hand-written: JSON parser with line/column errors, JSON→TS generator, CSV parser, expression parser (no `eval`), Vincenty / UTM, WCAG contrast, CIDR maths with BigInt… |
 
@@ -227,10 +230,12 @@ The sidebar, home page, search and routing pick it up automatically.
 - **PDF → Excel** rebuilds tables from text positions; scanned PDFs need OCR first.
 - **Compress video** target-size mode is single-pass and can overshoot slightly on very short clips.
 - **Text to speech** can't save an audio file (the browser API doesn't allow it).
+- **Online IDE — C/C++** is an interpreter (JSCPP), not a real compiler: only part of the standard library (`iostream`, `cstdio`, `cmath`, `cstring`, `cctype`, `cstdlib`, `ctime`, `iomanip`) — no `std::string`, `vector` or templates. Fine for exercises, not for real projects. Programs can't read files from disk or reach the network, and `input()` reads from the *Input* tab rather than prompting live.
 
 ## Licensing notes
 
 The app code has no licence file yet. Be aware that some engines it loads are copyleft:
 Ghostscript and `@imgly/background-removal` are **AGPL-3.0**, and `@ffmpeg/core` is **GPL**.
+Pyodide, loaded from jsDelivr by the online IDE, is **MPL-2.0**.
 The bundled Real-ESRGAN model (`realesr-general-x4v3`) used by AI upscale is **BSD-3-Clause**.
 If you deploy a public build that ships them, those licences apply to what you distribute.

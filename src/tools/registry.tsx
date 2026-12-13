@@ -28,6 +28,7 @@ import { tools as pdfEditTools } from './pdf-edit/index.tsx'
 import { tools as pdfSecureTools } from './pdf-secure/index.tsx'
 import { tools as enhanceTools } from './enhance/index.tsx'
 import { tools as writingTools } from './writing/index.tsx'
+import { tools as ideTools } from './ide/index.tsx'
 import { t } from '../i18n/index.ts'
 
 export type { ToolDef }
@@ -64,6 +65,7 @@ const all: ToolDef[] = [
   ...dataConvertTools,
   ...jsonTools,
   ...codeTools,
+  ...ideTools,
   ...codegenTools,
   ...encodeTools,
   ...textTools,
