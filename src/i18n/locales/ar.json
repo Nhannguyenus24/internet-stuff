@@ -3479,9 +3479,11 @@
  "Chưa hữu ích": "غير مفيدة",
  "Góp ý của bạn": "ملاحظاتك",
  "Lỗi gặp phải, tính năng muốn có, chỗ khó dùng…": "خطأ واجهته، ميزة تريدها، شيء صعب الاستخدام…",
- "Email (không bắt buộc)": "البريد الإلكتروني (اختياري)",
- "Chỉ điền nếu bạn muốn được trả lời.": "فقط إذا كنت تريد ردًا.",
  "Góp ý được gửi về máy chủ của Internet Stuff (Cloudflare), kèm tên công cụ, ngôn ngữ, phiên bản và loại trình duyệt. File và dữ liệu bạn đang xử lý không được gửi đi.": "تُرسل الملاحظات إلى خادم Internet Stuff (Cloudflare) مع اسم الأداة واللغة والإصدار ونوع المتصفح. لا تُرسل الملفات والبيانات التي تعمل عليها.",
  "Đang gửi…": "جارٍ الإرسال…",
- "Gửi góp ý": "إرسال الملاحظات"
+ "Gửi góp ý": "إرسال الملاحظات",
+ "Bạn thấy “{tool}” thế nào?": "ما رأيك في «{tool}»؟",
+ "Góp ý giúp mình cải thiện nhé — chỉ mất vài giây.": "ملاحظاتك تساعدنا على التحسين — لن تستغرق سوى ثوانٍ.",
+ "Để sau": "لاحقًا",
+ "Viết góp ý": "اكتب ملاحظاتك"
 }

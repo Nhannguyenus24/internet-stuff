@@ -80,7 +80,6 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     row = {
       rating,
       message: str(body.message, 2000),
-      email: str(body.email, 200, /^[^\s@]+@[^\s@]+\.[^\s@]+$/),
       tool: str(body.tool, 80, /^[a-z0-9-]+$/),
       path: str(body.path, 200, /^\/[^\s]*$/),
       lang: str(body.lang, 10, /^[a-z]{2,3}(-[A-Za-z0-9]+)?$/),
@@ -110,9 +109,9 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
 
   const ua = (request.headers.get('user-agent') ?? '').slice(0, 300) || null
   await env.DB.prepare(
-    'INSERT INTO feedback (tool, path, lang, version, rating, message, email, ua, ip_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)',
+    'INSERT INTO feedback (tool, path, lang, version, rating, message, ua, ip_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)',
   )
-    .bind(row.tool, row.path, row.lang, row.version, row.rating, row.message, row.email, ua, ipHash)
+    .bind(row.tool, row.path, row.lang, row.version, row.rating, row.message, ua, ipHash)
     .run()
   return json(200, { ok: true })
 }

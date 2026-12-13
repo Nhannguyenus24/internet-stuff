@@ -3479,9 +3479,11 @@
  "Chưa hữu ích": "Pas utile",
  "Góp ý của bạn": "Votre avis",
  "Lỗi gặp phải, tính năng muốn có, chỗ khó dùng…": "Un bug rencontré, une fonction souhaitée, quelque chose de difficile à utiliser…",
- "Email (không bắt buộc)": "E-mail (facultatif)",
- "Chỉ điền nếu bạn muốn được trả lời.": "Seulement si vous souhaitez une réponse.",
  "Góp ý được gửi về máy chủ của Internet Stuff (Cloudflare), kèm tên công cụ, ngôn ngữ, phiên bản và loại trình duyệt. File và dữ liệu bạn đang xử lý không được gửi đi.": "L'avis est envoyé au serveur d'Internet Stuff (Cloudflare) avec le nom de l'outil, la langue, la version et le type de navigateur. Les fichiers et données que vous traitez ne sont pas envoyés.",
  "Đang gửi…": "Envoi…",
- "Gửi góp ý": "Envoyer l'avis"
+ "Gửi góp ý": "Envoyer l'avis",
+ "Bạn thấy “{tool}” thế nào?": "Que pensez-vous de « {tool} » ?",
+ "Góp ý giúp mình cải thiện nhé — chỉ mất vài giây.": "Votre avis nous aide à nous améliorer — ça ne prend que quelques secondes.",
+ "Để sau": "Plus tard",
+ "Viết góp ý": "Écrire un avis"
 }

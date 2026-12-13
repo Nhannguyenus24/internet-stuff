@@ -3479,9 +3479,11 @@
  "Chưa hữu ích": "No útil",
  "Góp ý của bạn": "Tus comentarios",
  "Lỗi gặp phải, tính năng muốn có, chỗ khó dùng…": "Un error que encontraste, una función que quieres, algo difícil de usar…",
- "Email (không bắt buộc)": "Correo (opcional)",
- "Chỉ điền nếu bạn muốn được trả lời.": "Solo si quieres recibir respuesta.",
  "Góp ý được gửi về máy chủ của Internet Stuff (Cloudflare), kèm tên công cụ, ngôn ngữ, phiên bản và loại trình duyệt. File và dữ liệu bạn đang xử lý không được gửi đi.": "Los comentarios se envían al servidor de Internet Stuff (Cloudflare) junto con el nombre de la herramienta, el idioma, la versión y el tipo de navegador. Los archivos y datos con los que trabajas no se envían.",
  "Đang gửi…": "Enviando…",
- "Gửi góp ý": "Enviar comentarios"
+ "Gửi góp ý": "Enviar comentarios",
+ "Bạn thấy “{tool}” thế nào?": "¿Qué te parece «{tool}»?",
+ "Góp ý giúp mình cải thiện nhé — chỉ mất vài giây.": "Tus comentarios nos ayudan a mejorar; solo te llevará unos segundos.",
+ "Để sau": "Más tarde",
+ "Viết góp ý": "Escribir comentarios"
 }

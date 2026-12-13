@@ -3479,9 +3479,11 @@
  "Chưa hữu ích": "Not helpful",
  "Góp ý của bạn": "Your feedback",
  "Lỗi gặp phải, tính năng muốn có, chỗ khó dùng…": "A bug you hit, a feature you want, something hard to use…",
- "Email (không bắt buộc)": "Email (optional)",
- "Chỉ điền nếu bạn muốn được trả lời.": "Only if you'd like a reply.",
  "Góp ý được gửi về máy chủ của Internet Stuff (Cloudflare), kèm tên công cụ, ngôn ngữ, phiên bản và loại trình duyệt. File và dữ liệu bạn đang xử lý không được gửi đi.": "Feedback is sent to Internet Stuff's server (Cloudflare) along with the tool name, language, version and browser type. The files and data you're working on are not sent.",
  "Đang gửi…": "Sending…",
- "Gửi góp ý": "Send feedback"
+ "Gửi góp ý": "Send feedback",
+ "Bạn thấy “{tool}” thế nào?": "How do you like “{tool}”?",
+ "Góp ý giúp mình cải thiện nhé — chỉ mất vài giây.": "Your feedback helps us improve — it only takes a few seconds.",
+ "Để sau": "Later",
+ "Viết góp ý": "Write feedback"
 }

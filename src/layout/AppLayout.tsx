@@ -32,7 +32,7 @@ import { CATEGORY_LABELS } from '../tools/types.ts'
 import AppFooter from './AppFooter.tsx'
 import AppBreadcrumbs from './AppBreadcrumbs.tsx'
 import FeedbackDialog from './FeedbackDialog.tsx'
-import ToolFeedback from './ToolFeedback.tsx'
+import FeedbackPrompt from './FeedbackPrompt.tsx'
 import ToolSearch from './ToolSearch.tsx'
 
 const DRAWER_WIDTH = 296
@@ -220,7 +220,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     }
   }, [collapsed])
   const navLabel = collapsed ? t('Mở rộng menu') : t('Thu gọn menu')
-  /** Hộp thoại góp ý: mở từ dòng 👍/👎 cuối trang công cụ hoặc link "Góp ý" ở chân trang */
+  /** Hộp thoại góp ý: mở từ cửa sổ hỏi góp ý ở góc dưới hoặc link "Góp ý" ở chân trang */
   const [feedback, setFeedback] = useState<{ open: boolean; rating: 1 | -1 | null; n: number }>({ open: false, rating: null, n: 0 })
   const openFeedback = (rating: 1 | -1 | null) => setFeedback((f) => ({ open: true, rating, n: f.n + 1 }))
   return (
@@ -325,9 +325,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
           <AppBreadcrumbs />
           {children}
-          <ToolFeedback onRate={openFeedback} />
         </Container>
         <AppFooter onFeedback={() => openFeedback(null)} />
+        <FeedbackPrompt onRate={openFeedback} suspended={feedback.open} />
         <FeedbackDialog
           key={feedback.n}
           open={feedback.open}

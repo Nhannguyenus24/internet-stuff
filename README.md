@@ -137,7 +137,9 @@ submit `https://<your-site>/sitemap.xml` so the pages get indexed.
 The "Góp ý" dialog posts to a Cloudflare Pages Function, [`functions/api/feedback.ts`](functions/api/feedback.ts), which
 validates the input and stores it in the D1 database `internet-stuff-feedback` (binding `DB` in `wrangler.toml`,
 schema in [`migrations/`](migrations/)). It runs on Cloudflare's free tier: JSON only, same-origin only, ≤ 8 KB, a
-honeypot field, at most 5 posts per hour per IP and 2,000 per day site-wide. To also require
+honeypot field, at most 5 posts per hour per IP and 2,000 per day site-wide. No email or other contact details are
+asked for. The corner prompt shows only on tool pages, after 45 s on the page, at most once a week, and not for 30
+days after you've sent feedback (`src/lib/feedback.ts`). To also require
 [Turnstile](https://developers.cloudflare.com/turnstile/), create a widget, set the Actions variable
 `VITE_TURNSTILE_SITE_KEY` and the Pages secret `TURNSTILE_SECRET`.
 
@@ -173,7 +175,7 @@ in memory.
 | Online IDE — Java, Go, Rust, C#, Bash, Perl, Haskell, R, Scala, Pascal, and C/C++ in *GCC* mode | Your code and input are sent to the free community compiler [wandbox.org](https://wandbox.org) when you press Run (the page warns before that). It can be slow (Rust/Go ≈ 10–60 s) or busy. |
 | Speech to text | Chrome and Edge send your microphone audio to Google's / Microsoft's speech service. |
 | SSL / headers / redirects | Your machine connects straight to the target site. |
-| Feedback ("Góp ý" link, 👍/👎 under each tool) | Only when you press *Send*: your message, optional email, the rating, tool, page path, UI language, app version and browser user agent go to this site's own Cloudflare D1 database. Your IP is only kept as a salted per-day hash, for rate limiting. Nothing from the tool you're using is attached. |
+| Feedback ("Góp ý" link, or the small prompt that now and then appears in the bottom-right corner) | Only when you press *Send*: your message, the rating, tool, page path, UI language, app version and browser user agent go to this site's own Cloudflare D1 database. Your IP is only kept as a salted per-day hash, for rate limiting. Nothing from the tool you're using is attached. |
 
 ### The local network API
 

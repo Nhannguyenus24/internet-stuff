@@ -9,7 +9,6 @@ export const TURNSTILE_SITE_KEY: string | undefined = import.meta.env.VITE_TURNS
 export interface FeedbackInput {
   rating: 1 | -1 | null
   message: string
-  email: string
   /** id công cụ đang mở, null ở trang chủ */
   tool: string | null
   /** đường dẫn trong app, không kèm mã ngôn ngữ (vd "/code/ide") */
@@ -61,3 +60,50 @@ export function loadTurnstile(): Promise<void> {
   })
   return turnstileScript
 }
+
+// ---------- Cửa sổ nhỏ hỏi góp ý (FeedbackPrompt): "lâu lâu" mới hiện ----------
+
+const PROMPT_KEY = 'internet-stuff-feedback-prompt'
+const DAY = 24 * 60 * 60 * 1000
+/** Đã hiện (dù bấm gì hay đóng) → đợi chừng này mới hỏi lại */
+const AFTER_SHOWN = 7 * DAY
+/** Đã gửi góp ý → không làm phiền lâu hơn */
+const AFTER_SENT = 30 * DAY
+/** Phải ở trên một trang công cụ chừng này mới hỏi — tức là đã thật sự dùng nó */
+export const PROMPT_DELAY_MS = 45 * 1000
+
+interface PromptState {
+  shownAt?: number
+  sentAt?: number
+}
+
+function readPrompt(): PromptState {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(PROMPT_KEY) ?? '{}')
+    return v && typeof v === 'object' ? (v as PromptState) : {}
+  } catch {
+    return {}
+  }
+}
+
+function writePrompt(patch: PromptState): void {
+  try {
+    localStorage.setItem(PROMPT_KEY, JSON.stringify({ ...readPrompt(), ...patch }))
+  } catch {
+    // không lưu được thì thôi
+  }
+}
+
+/** Đến lúc được hỏi chưa? Không đọc được localStorage thì coi như chưa, để khỏi hỏi lại mỗi lần tải trang. */
+export function promptDue(now = Date.now()): boolean {
+  try {
+    localStorage.getItem(PROMPT_KEY)
+  } catch {
+    return false
+  }
+  const { shownAt = 0, sentAt = 0 } = readPrompt()
+  return now - shownAt >= AFTER_SHOWN && now - sentAt >= AFTER_SENT
+}
+
+export const markPromptShown = () => writePrompt({ shownAt: Date.now() })
+export const markFeedbackSent = () => writePrompt({ sentAt: Date.now() })

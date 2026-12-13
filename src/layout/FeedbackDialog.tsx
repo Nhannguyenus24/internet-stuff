@@ -15,20 +15,20 @@ import Typography from '@mui/material/Typography'
 import ThumbUpIcon from '@mui/icons-material/ThumbUpOutlined'
 import ThumbDownIcon from '@mui/icons-material/ThumbDownOutlined'
 import { t } from '../i18n/index.ts'
-import { loadTurnstile, sendFeedback, TURNSTILE_SITE_KEY, type FeedbackError } from '../lib/feedback.ts'
+import { loadTurnstile, markFeedbackSent, sendFeedback, TURNSTILE_SITE_KEY, type FeedbackError } from '../lib/feedback.ts'
 import { tools } from '../tools/registry.tsx'
 
 const MAX_MESSAGE = 2000
 
 interface Props {
   open: boolean
-  /** 👍/👎 đã bấm ở dòng "Công cụ này có hữu ích không?" — null khi mở từ chân trang */
+  /** 👍/👎 đã bấm ở cửa sổ hỏi góp ý — null khi mở từ link "Góp ý" ở chân trang */
   initialRating: 1 | -1 | null
   onClose: () => void
 }
 
 /**
- * Hộp thoại góp ý: chọn 👍/👎, viết vài dòng, email tuỳ chọn. Tự kèm công cụ đang mở, ngôn ngữ, phiên bản.
+ * Hộp thoại góp ý: chọn 👍/👎 và viết vài dòng. Tự kèm công cụ đang mở, ngôn ngữ, phiên bản.
  * Nơi dùng đổi `key` mỗi lần mở để bắt đầu lại từ đầu với `initialRating` mới.
  */
 export default function FeedbackDialog({ open, initialRating, onClose }: Props) {
@@ -36,7 +36,6 @@ export default function FeedbackDialog({ open, initialRating, onClose }: Props) 
   const tool = tools.find((x) => x.path === pathname)
   const [rating, setRating] = useState<1 | -1 | null>(initialRating)
   const [message, setMessage] = useState('')
-  const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState<FeedbackError | null>(null)
@@ -77,8 +76,9 @@ export default function FeedbackDialog({ open, initialRating, onClose }: Props) 
     setState('sending')
     setError(null)
     try {
-      await sendFeedback({ rating, message, email, tool: tool?.id ?? null, path: pathname, website, turnstileToken: token })
+      await sendFeedback({ rating, message, tool: tool?.id ?? null, path: pathname, website, turnstileToken: token })
       setState('sent')
+      markFeedbackSent()
     } catch (e) {
       setError((e as Error).message as FeedbackError)
       setState('idle')
@@ -136,13 +136,6 @@ export default function FeedbackDialog({ open, initialRating, onClose }: Props) 
                 onChange={(e) => setMessage(e.target.value.slice(0, MAX_MESSAGE))}
                 helperText={`${message.length}/${MAX_MESSAGE}`}
                 slotProps={{ formHelperText: { sx: { textAlign: 'end' } } }}
-              />
-              <TextField
-                type="email"
-                label={t('Email (không bắt buộc)')}
-                helperText={t('Chỉ điền nếu bạn muốn được trả lời.')}
-                value={email}
-                onChange={(e) => setEmail(e.target.value.slice(0, 200))}
               />
               {/* Ô bẫy cho bot: ẩn khỏi người dùng và trình đọc màn hình */}
               <Box aria-hidden sx={{ position: 'absolute', left: -10000, width: 1, height: 1, overflow: 'hidden' }}>
