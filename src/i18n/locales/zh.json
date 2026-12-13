@@ -3464,5 +3464,6 @@
  "Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql": "扩展名决定语言，如 .py、.js、.java、.go、.rs、.sql",
  "— hiện {n} dòng đầu": "— 仅显示前 {n} 行",
  "🌐 Biên dịch online (wandbox.org)": "🌐 在线编译（wandbox.org）",
- "🔒 Chạy ngay trên máy": "🔒 在本机运行"
+ "🔒 Chạy ngay trên máy": "🔒 在本机运行",
+ "Vị trí trang": "面包屑导航"
 }

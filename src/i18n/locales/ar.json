@@ -3464,5 +3464,6 @@
  "Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql": "الامتداد يحدد اللغة، مثل ‎.py و‎.js و‎.java و‎.go و‎.rs و‎.sql",
  "— hiện {n} dòng đầu": "— عُرض أول {n}",
  "🌐 Biên dịch online (wandbox.org)": "🌐 تصريف عبر الإنترنت (wandbox.org)",
- "🔒 Chạy ngay trên máy": "🔒 يعمل على جهازك"
+ "🔒 Chạy ngay trên máy": "🔒 يعمل على جهازك",
+ "Vị trí trang": "مسار التنقل"
 }

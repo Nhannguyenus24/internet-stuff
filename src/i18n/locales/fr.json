@@ -3464,5 +3464,6 @@
  "Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql": "L'extension détermine le langage, ex. .py, .js, .java, .go, .rs, .sql",
  "— hiện {n} dòng đầu": "— {n} premières affichées",
  "🌐 Biên dịch online (wandbox.org)": "🌐 Compilation en ligne (wandbox.org)",
- "🔒 Chạy ngay trên máy": "🔒 S'exécute sur votre appareil"
+ "🔒 Chạy ngay trên máy": "🔒 S'exécute sur votre appareil",
+ "Vị trí trang": "Fil d'Ariane"
 }

@@ -3464,5 +3464,6 @@
  "Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql": "Язык определяется расширением, напр. .py, .js, .java, .go, .rs, .sql",
  "— hiện {n} dòng đầu": "— показаны первые {n}",
  "🌐 Biên dịch online (wandbox.org)": "🌐 Онлайн-компиляция (wandbox.org)",
- "🔒 Chạy ngay trên máy": "🔒 Работает на вашем устройстве"
+ "🔒 Chạy ngay trên máy": "🔒 Работает на вашем устройстве",
+ "Vị trí trang": "Навигационная цепочка"
 }

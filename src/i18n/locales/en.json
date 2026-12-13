@@ -3464,5 +3464,6 @@
  "Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql": "The extension sets the language, e.g. .py, .js, .java, .go, .rs, .sql",
  "— hiện {n} dòng đầu": "— showing the first {n}",
  "🌐 Biên dịch online (wandbox.org)": "🌐 Compiled online (wandbox.org)",
- "🔒 Chạy ngay trên máy": "🔒 Runs on your device"
+ "🔒 Chạy ngay trên máy": "🔒 Runs on your device",
+ "Vị trí trang": "Breadcrumb"
 }

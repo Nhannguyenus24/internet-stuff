@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link as RouterLink } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link as RouterLink, useLocation } from 'react-router'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
 import Chip from '@mui/material/Chip'
@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography'
 import SearchIcon from '@mui/icons-material/Search'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined'
 import { sellingPoints } from '../lib/seo.ts'
-import { CATEGORIES, CATEGORY_LABELS } from '../tools/types.ts'
+import { CATEGORIES, CATEGORY_LABELS, categorySlug } from '../tools/types.ts'
 import { recentToolIds } from '../lib/recent.ts'
 import { searchTools, tools, type ToolDef } from '../tools/registry.tsx'
 
@@ -42,6 +42,11 @@ function ToolCard({ tool }: { tool: ToolDef }) {
 
 export default function Home() {
   const [query, setQuery] = useState('')
+  // Đến từ breadcrumb (/#hinh-anh): cuộn tới đúng nhóm
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
+  }, [hash])
   const found = searchTools(query)
   const recent = query.trim() ? [] : recentToolIds().flatMap((id) => tools.filter((x) => x.id === id))
   const groups = CATEGORIES.map((category) => ({
@@ -102,7 +107,7 @@ export default function Home() {
         </Box>
       )}
       {groups.map(({ category, items }) => (
-        <Box key={category} component="section">
+        <Box key={category} component="section" id={categorySlug(category)} sx={{ scrollMarginTop: 80 }}>
           <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
             {CATEGORY_LABELS[category]}
           </Typography>

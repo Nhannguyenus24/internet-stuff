@@ -24,10 +24,10 @@ const DEFAULT_LANG = 'en'
 
 // Lấy danh sách công cụ + ngôn ngữ từ chính mã nguồn của app (không phải chép tay ở đây)
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
-let tools, CATEGORIES, LANGUAGES, seo
+let tools, CATEGORIES, categorySlug, LANGUAGES, seo
 try {
   ;({ tools } = await vite.ssrLoadModule('/src/tools/registry.tsx'))
-  ;({ CATEGORIES } = await vite.ssrLoadModule('/src/tools/types.ts'))
+  ;({ CATEGORIES, categorySlug } = await vite.ssrLoadModule('/src/tools/types.ts'))
   ;({ LANGUAGES } = await vite.ssrLoadModule('/src/i18n/index.ts'))
   seo = await vite.ssrLoadModule('/src/lib/seo.ts')
 } finally {
@@ -51,6 +51,14 @@ function render(lang, dict, page) {
   const title = isHome ? seo.homeTitle(tr) : seo.toolTitle(tr(page.name), tr)
   const description = isHome ? seo.homeDescription(pages.length, tr) : seo.toolDescription(tr(page.description), tr)
   const canonical = url(lang.code, p)
+  // Tất cả công cụ › Nhóm › Công cụ (mục cuối là trang hiện tại, không có liên kết)
+  const crumbs = isHome
+    ? []
+    : [
+        { name: tr('Tất cả công cụ'), href: `/${lang.code}/` },
+        { name: tr(page.category), href: `/${lang.code}/#${categorySlug(page.category)}` },
+        { name: tr(page.name) },
+      ]
 
   const head = [
     `<title>${esc(title)}</title>`,
@@ -84,6 +92,13 @@ function render(lang, dict, page) {
             isPartOf: { '@type': 'WebSite', name: 'Internet Stuff', url: url(lang.code, '/') },
           }),
     }).replace(/</g, '\\u003c')}</script>`,
+    isHome
+      ? ''
+      : `<script type="application/ld+json">${JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, ...(c.href ? { item: SITE_URL + c.href } : {}) })),
+        }).replace(/</g, '\\u003c')}</script>`,
   ].filter(Boolean)
 
   // Nội dung tĩnh: thứ trình thu thập đọc được ngay cả khi chưa chạy JavaScript
@@ -92,8 +107,10 @@ function render(lang, dict, page) {
   const related = isHome ? [] : pages.filter((x) => x.category === page.category && x.path !== page.path)
   const body = isHome
     ? `<h1>${esc(tr(HOME_H1))}</h1><p>${esc(description)}</p><ul>${seo.sellingPoints(tr).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` +
-      groups.map((g) => `<h2>${esc(tr(g.c))}</h2><ul>${g.items.map(link).join('')}</ul>`).join('')
-    : `<h1>${esc(tr(page.name))}</h1><p>${esc(tr(page.description))}</p><p>${esc(tr(PRIVACY))}</p>` +
+      groups.map((g) => `<h2 id="${categorySlug(g.c)}">${esc(tr(g.c))}</h2><ul>${g.items.map(link).join('')}</ul>`).join('')
+    : `<nav aria-label="${esc(tr('Vị trí trang'))}"><ol style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem">` +
+      crumbs.map((c, i) => `<li>${i ? '› ' : ''}${c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<span aria-current="page">${esc(c.name)}</span>`}</li>`).join('') +
+      `</ol></nav><h1>${esc(tr(page.name))}</h1><p>${esc(tr(page.description))}</p><p>${esc(tr(PRIVACY))}</p>` +
       `<h2>${esc(tr(page.category))}</h2><ul>${related.map(link).join('')}</ul>` +
       `<p><a href="/${lang.code}/">${esc(tr('Tất cả công cụ'))}</a></p>`
   const staticRoot = `<div id="root"><main style="max-width:60rem;margin:0 auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6">${body}</main></div>`

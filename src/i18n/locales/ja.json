@@ -3464,5 +3464,6 @@
  "Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql": "拡張子で言語が決まります（例：.py、.js、.java、.go、.rs、.sql）",
  "— hiện {n} dòng đầu": "— 先頭 {n} 行を表示",
  "🌐 Biên dịch online (wandbox.org)": "🌐 オンラインでコンパイル（wandbox.org）",
- "🔒 Chạy ngay trên máy": "🔒 端末上で実行"
+ "🔒 Chạy ngay trên máy": "🔒 端末上で実行",
+ "Vị trí trang": "パンくずリスト"
 }

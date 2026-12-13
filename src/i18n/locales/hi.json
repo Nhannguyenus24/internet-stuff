@@ -3464,5 +3464,6 @@
  "Đuôi file quyết định ngôn ngữ, vd. .py, .js, .java, .go, .rs, .sql": "एक्सटेंशन से भाषा तय होती है, जैसे .py, .js, .java, .go, .rs, .sql",
  "— hiện {n} dòng đầu": "— पहली {n} दिखाई गईं",
  "🌐 Biên dịch online (wandbox.org)": "🌐 ऑनलाइन कंपाइल (wandbox.org)",
- "🔒 Chạy ngay trên máy": "🔒 आपके डिवाइस पर चलता है"
+ "🔒 Chạy ngay trên máy": "🔒 आपके डिवाइस पर चलता है",
+ "Vị trí trang": "ब्रेडक्रंब नेविगेशन"
 }

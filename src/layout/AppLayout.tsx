@@ -30,6 +30,7 @@ import { LANGUAGES, language, setLanguage, t } from '../i18n/index.ts'
 import { tools, toolsByCategory } from '../tools/registry.tsx'
 import { CATEGORY_LABELS } from '../tools/types.ts'
 import AppFooter from './AppFooter.tsx'
+import AppBreadcrumbs from './AppBreadcrumbs.tsx'
 import ToolSearch from './ToolSearch.tsx'
 
 const DRAWER_WIDTH = 296
@@ -317,6 +318,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Box component="main" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <Toolbar />
         <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
+          <AppBreadcrumbs />
           {children}
         </Container>
         <AppFooter />

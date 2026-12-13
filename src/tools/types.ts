@@ -61,3 +61,14 @@ export interface ToolDef {
   keywords?: string[]
   component: LazyExoticComponent<ComponentType>
 }
+
+/** Mã nhóm dùng làm neo trên trang chủ (`/#hinh-anh`): bỏ dấu, chữ thường, nối bằng gạch ngang. */
+export function categorySlug(category: Category): string {
+  return category
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
