@@ -84,10 +84,14 @@ Needs a recent Node (developed on Node 26) and a modern browser.
 
 `npm run build` produces a fully static site in `dist/`:
 
-- every tool has a real URL per language — `/en/json/format`, `/vi/json/format`, … — and `scripts/prerender.mjs`
-  writes one HTML file for each (1,040 pages) with its own title, description, canonical URL, `hreflang`
-  alternates, Open Graph tags, JSON-LD and crawlable links to the other tools;
-- `sitemap.xml` and `robots.txt` are generated alongside;
+- every tool has a real URL per language — `/en/json/format`, `/vi/json/format`, … — and so does every group
+  (`/en/tools/pdf`, `/vi/tools/images`, …); `scripts/prerender.mjs` writes one HTML file for each (2,220 pages)
+  with its own title, description, canonical URL, `hreflang` alternates, Open Graph tags, JSON-LD and crawlable
+  links to the other tools;
+- each page gets a 1200×630 share image (`og:image`) drawn by `scripts/og-image.mjs` with resvg — Vietnamese,
+  English, Spanish, French, Portuguese and Russian get their own; the other languages reuse the English one;
+- `sitemap.xml` is an index of one sitemap per language; `<lastmod>` is the last commit date of each tool's page
+  file, so it only moves when the tool really changes. `robots.txt` is generated alongside;
 - `/` redirects to the visitor's browser language (falling back to English);
 - files over Cloudflare's 25 MiB limit (the FFmpeg WASM core) are split into parts by `scripts/split-assets.mjs`
   and joined again in the browser.

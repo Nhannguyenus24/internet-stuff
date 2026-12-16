@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "النطاق ({unit})",
  "Đơn giá (đ/{unit})": "سعر الوحدة (دونغ/{unit})",
  "Lượng dùng ({unit})": "الاستهلاك ({unit})",
- "Thành tiền": "المبلغ"
+ "Thành tiền": "المبلغ",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}: {count} أداة مجانية على الإنترنت",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} أداة مجانية، دون تسجيل: {list}.",
+ ", @@list": "، "
 }

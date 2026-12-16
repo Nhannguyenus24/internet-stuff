@@ -3,17 +3,23 @@
 //
 //   dist/<lang>/index.html            trang chủ của ngôn ngữ đó            → /<lang>/
 //   dist/<lang>/<nhóm>/<công-cụ>.html một công cụ                          → /<lang>/<nhóm>/<công-cụ>
-//   dist/sitemap.xml, dist/robots.txt
+//   dist/<lang>/tools/<nhóm>.html     trang riêng của một nhóm              → /<lang>/tools/<nhóm>
+//   dist/og/<lang>/….png              ảnh xem trước khi chia sẻ link (og:image), xem og-image.mjs
+//   dist/sitemap.xml (mục lục) + dist/sitemap-<lang>.xml, dist/robots.txt
 //
 // Mỗi file là bản sao dist/index.html với <title>, mô tả, canonical, hreflang, Open Graph, JSON-LD riêng và một
 // khối nội dung tĩnh (tiêu đề, mô tả, liên kết tới mọi công cụ) trong #root — React thay khối đó khi app chạy.
+// <lastmod> trong sitemap là ngày commit gần nhất của file trang công cụ (cần lịch sử git đầy đủ, xem deploy.yml).
 //
 // Biến môi trường:
 //   SITE_URL                   địa chỉ gốc của web, vd https://internet-stuff.pages.dev (dùng cho canonical + sitemap)
 //   GOOGLE_SITE_VERIFICATION   mã xác minh Google Search Console (tuỳ chọn)
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer, loadEnv } from 'vite'
+import { OG_FALLBACK, OG_LANGS, ogPng, ogSvg, pool } from './og-image.mjs'
 
 const DIST = path.resolve(process.argv[2] ?? 'dist')
 // Biến thật của môi trường (Cloudflare) thắng file .env / .env.local
@@ -24,41 +30,107 @@ const DEFAULT_LANG = 'en'
 
 // Lấy danh sách công cụ + ngôn ngữ từ chính mã nguồn của app (không phải chép tay ở đây)
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
-let tools, CATEGORIES, categorySlug, LANGUAGES, seo
+let tools, CATEGORIES, categoryPath, LANGUAGES, seo
 try {
   ;({ tools } = await vite.ssrLoadModule('/src/tools/registry.tsx'))
-  ;({ CATEGORIES, categorySlug } = await vite.ssrLoadModule('/src/tools/types.ts'))
+  ;({ CATEGORIES, categoryPath } = await vite.ssrLoadModule('/src/tools/types.ts'))
   ;({ LANGUAGES } = await vite.ssrLoadModule('/src/i18n/index.ts'))
   seo = await vite.ssrLoadModule('/src/lib/seo.ts')
 } finally {
   await vite.close()
 }
+/** Phần bên trong <svg> của biểu tượng MUI (viewBox 0 0 24 24), để vẽ lên ảnh xem trước. */
+const iconBody = (el) => renderToStaticMarkup(el).match(/<svg[^>]*>([\s\S]*?)<\/svg>/)?.[1] ?? ''
 // Khi nạp ngoài trình duyệt chưa có bản dịch nào, nên name/description ở đây chính là khoá tiếng Việt
-const pages = tools.map((x) => ({ path: x.path, name: x.name, description: x.description, category: x.category }))
+const pages = tools.map((x) => ({ path: x.path, name: x.name, description: x.description, category: x.category, icon: iconBody(x.icon) }))
+const groups = CATEGORIES.map((c) => ({ c, path: categoryPath(c), items: pages.filter((x) => x.category === c) })).filter((g) => g.items.length)
+
+// Ngày sửa gần nhất của từng trang công cụ: trong khai báo công cụ ở src/tools tìm file trang — `import('./….tsx')`
+// viết thẳng, hoặc `component: tên` với `const tên = lazy(() => import('./….tsx'))` — rồi lấy ngày commit cuối của
+// file đó; không tìm ra thì lấy ngày sửa mới nhất trong thư mục của khai báo. Không có git / chưa commit → hôm nay.
+const today = new Date().toISOString().slice(0, 10)
+const fileDate = new Map()
+try {
+  const log = execFileSync('git', ['log', '--format=@%cs', '--name-only', '--', 'src/tools'], { encoding: 'utf8', maxBuffer: 64 << 20 })
+  let date
+  for (const line of log.split('\n')) {
+    if (line.startsWith('@')) date = line.slice(1)
+    else if (line && !fileDate.has(line)) fileDate.set(line, date)
+  }
+} catch {
+  console.warn('prerender: không đọc được git log — lastmod = hôm nay')
+}
+const toolDate = new Map()
+for (const file of fs.readdirSync('src/tools', { recursive: true }).map((f) => path.join('src/tools', f)).filter((f) => f.endsWith('.tsx'))) {
+  const src = fs.readFileSync(file, 'utf8')
+  const decls = [...src.matchAll(/path: '(\/[^']+)'/g)]
+  decls.forEach((m, i) => {
+    const decl = src.slice(m.index, decls[i + 1]?.index ?? src.length)
+    const name = decl.match(/component: (\w+)/)?.[1]
+    const spec = decl.match(/import\('([^']+)'\)/)?.[1] ?? (name && src.match(new RegExp(`const ${name}\\b[^\\n]*import\\('([^']+)'\\)`))?.[1])
+    const target = spec && path.join(path.dirname(file), spec).split(path.sep).join('/')
+    const dir = path.dirname(file).split(path.sep).join('/') + '/'
+    const dirDate = [...fileDate].filter(([f]) => f.startsWith(dir)).reduce((a, [, d]) => (d > a ? d : a), '')
+    toolDate.set(m[1], (target ? fileDate.get(target) : dirDate) || today)
+  })
+}
+const lastmod = (items) => items.map((x) => toolDate.get(x.path) ?? today).reduce((a, b) => (a > b ? a : b))
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')
 const url = (lang, p) => `${SITE_URL}/${lang}${p === '/' ? '/' : p}`
 
 const HOME_H1 = 'Bộ công cụ làm mọi thứ'
+const ogLang = (code) => (OG_LANGS.has(code) ? code : OG_FALLBACK)
+/** Đường dẫn ảnh xem trước của một trang (`p` không có tiền tố ngôn ngữ). */
+const ogPath = (code, p) => `/og/${ogLang(code)}${p === '/' ? '/index' : p}.png`
+/** Ảnh cần vẽ: một ảnh cho mỗi trang × mỗi ngôn ngữ có font. */
+const ogJobs = new Map()
 const PRIVACY = 'Xử lý ngay trên máy bạn — dữ liệu không được tải lên đâu cả.'
 
+const translator = (dict) => (key, params) =>
+  (dict[key] ?? (key.includes('@@') ? key.slice(0, key.indexOf('@@')) : key)).replace(/\{(\w+)\}/g, (m, k) => (params && k in params ? String(params[k]) : m))
+
+/** `page` là null (trang chủ), một công cụ, hoặc một nhóm ({ c, path, items }). */
 function render(lang, dict, page) {
-  const tr = (key, params) =>
-    (dict[key] ?? (key.includes('@@') ? key.slice(0, key.indexOf('@@')) : key)).replace(/\{(\w+)\}/g, (m, k) => (params && k in params ? String(params[k]) : m))
+  const tr = translator(dict)
   const isHome = page === null
+  const group = page?.items ? page : null
+  const tool = !isHome && !group ? page : null
   const p = isHome ? '/' : page.path
-  const title = isHome ? seo.homeTitle(tr) : seo.toolTitle(tr(page.name), tr)
-  const description = isHome ? seo.homeDescription(pages.length, tr) : seo.toolDescription(tr(page.description), tr)
+  const groupNames = group ? group.items.map((x) => tr(x.name)) : []
+  const title = tool
+    ? seo.toolTitle(tr(tool.name), tr)
+    : group
+      ? seo.categoryTitle(tr(group.c), group.items.length, tr)
+      : seo.homeTitle(tr)
+  const description = tool
+    ? seo.toolDescription(tr(tool.description), tr)
+    : group
+      ? seo.categoryDescription(groupNames, tr)
+      : seo.homeDescription(pages.length, tr)
   const canonical = url(lang.code, p)
+  const image = SITE_URL + ogPath(lang.code, p)
+  if (OG_LANGS.has(lang.code)) {
+    ogJobs.set(ogPath(lang.code, p), {
+      title: tool ? tr(tool.name) : group ? tr(group.c) : tr(HOME_H1),
+      subtitle: tool ? tr(tool.description) : description,
+      kicker: tool ? tr(tool.category) : undefined,
+      badges: seo.sellingPoints(tr),
+      icon: tool ? tool.icon : group ? group.items[0].icon : undefined,
+    })
+  }
   // Tất cả công cụ › Nhóm › Công cụ (mục cuối là trang hiện tại, không có liên kết)
-  const crumbs = isHome
-    ? []
-    : [
+  const groupOf = tool && groups.find((g) => g.c === tool.category)
+  const crumbs = tool
+    ? [
         { name: tr('Tất cả công cụ'), href: `/${lang.code}/` },
-        { name: tr(page.category), href: `/${lang.code}/#${categorySlug(page.category)}` },
-        { name: tr(page.name) },
+        { name: tr(tool.category), href: `/${lang.code}${groupOf.path}` },
+        { name: tr(tool.name) },
       ]
+    : group
+      ? [{ name: tr('Tất cả công cụ'), href: `/${lang.code}/` }, { name: tr(group.c) }]
+      : []
 
   const head = [
     `<title>${esc(title)}</title>`,
@@ -72,16 +144,32 @@ function render(lang, dict, page) {
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:locale" content="${lang.code}" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${image}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(title)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:image" content="${image}" />`,
     VERIFY ? `<meta name="google-site-verification" content="${esc(VERIFY)}" />` : '',
     `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': isHome ? 'WebSite' : 'WebApplication',
-      name: isHome ? 'Internet Stuff' : tr(page.name),
+      '@type': tool ? 'WebApplication' : group ? 'CollectionPage' : 'WebSite',
+      name: tool ? tr(tool.name) : group ? tr(group.c) : 'Internet Stuff',
       description,
       url: canonical,
       inLanguage: lang.code,
-      ...(isHome
+      image,
+      ...(group
+        ? {
+            isPartOf: { '@type': 'WebSite', name: 'Internet Stuff', url: url(lang.code, '/') },
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: group.items.length,
+              itemListElement: group.items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: tr(x.name), url: url(lang.code, x.path) })),
+            },
+          }
+        : {}),
+      ...(!tool
         ? {}
         : {
             applicationCategory: 'UtilitiesApplication',
@@ -103,16 +191,21 @@ function render(lang, dict, page) {
 
   // Nội dung tĩnh: thứ trình thu thập đọc được ngay cả khi chưa chạy JavaScript
   const link = (x) => `<li><a href="/${lang.code}${x.path}">${esc(tr(x.name))}</a> — ${esc(tr(x.description))}</li>`
-  const groups = CATEGORIES.map((c) => ({ c, items: pages.filter((x) => x.category === c) })).filter((g) => g.items.length)
-  const related = isHome ? [] : pages.filter((x) => x.category === page.category && x.path !== page.path)
+  const groupLink = (g) => `<a href="/${lang.code}${g.path}">${esc(tr(g.c))}</a>`
+  const nav =
+    `<nav aria-label="${esc(tr('Vị trí trang'))}"><ol style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem">` +
+    crumbs.map((c, i) => `<li>${i ? '› ' : ''}${c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<span aria-current="page">${esc(c.name)}</span>`}</li>`).join('') +
+    `</ol></nav>`
+  const otherGroups = `<h2>${esc(tr('Tất cả công cụ'))}</h2><ul>${groups.map((g) => `<li>${groupLink(g)}</li>`).join('')}</ul>`
   const body = isHome
     ? `<h1>${esc(tr(HOME_H1))}</h1><p>${esc(description)}</p><ul>${seo.sellingPoints(tr).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` +
-      groups.map((g) => `<h2 id="${categorySlug(g.c)}">${esc(tr(g.c))}</h2><ul>${g.items.map(link).join('')}</ul>`).join('')
-    : `<nav aria-label="${esc(tr('Vị trí trang'))}"><ol style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem">` +
-      crumbs.map((c, i) => `<li>${i ? '› ' : ''}${c.href ? `<a href="${c.href}">${esc(c.name)}</a>` : `<span aria-current="page">${esc(c.name)}</span>`}</li>`).join('') +
-      `</ol></nav><h1>${esc(tr(page.name))}</h1><p>${esc(tr(page.description))}</p><p>${esc(tr(PRIVACY))}</p>` +
-      `<h2>${esc(tr(page.category))}</h2><ul>${related.map(link).join('')}</ul>` +
-      `<p><a href="/${lang.code}/">${esc(tr('Tất cả công cụ'))}</a></p>`
+      groups.map((g) => `<h2>${groupLink(g)}</h2><ul>${g.items.map(link).join('')}</ul>`).join('')
+    : group
+      ? nav + `<h1>${esc(seo.categoryHeading(tr(group.c), group.items.length, tr))}</h1><p>${esc(description)}</p><p>${esc(tr(PRIVACY))}</p>` +
+        `<ul>${group.items.map(link).join('')}</ul>` + otherGroups
+      : nav + `<h1>${esc(tr(tool.name))}</h1><p>${esc(tr(tool.description))}</p><p>${esc(tr(PRIVACY))}</p>` +
+        `<h2>${groupLink(groupOf)}</h2><ul>${groupOf.items.filter((x) => x.path !== tool.path).map(link).join('')}</ul>` +
+        `<p><a href="/${lang.code}/">${esc(tr('Tất cả công cụ'))}</a></p>`
   const staticRoot = `<div id="root"><main style="max-width:60rem;margin:0 auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6">${body}</main></div>`
 
   let html = shell
@@ -136,6 +229,7 @@ for (const lang of LANGUAGES) {
     count++
   }
   write('index.html', render(lang, dict, null))
+  for (const g of groups) write(`${g.path.slice(1)}.html`, render(lang, dict, g))
   for (const page of pages) write(`${page.path.slice(1)}.html`, render(lang, dict, page))
 }
 
@@ -154,22 +248,39 @@ fs.writeFileSync(
     .replace(/<div id="root"><\/div>/, `<div id="root"><noscript><ul>${rootLinks}</ul></noscript></div>`),
 )
 
-const today = new Date().toISOString().slice(0, 10)
-const entries = [null, ...pages].flatMap((page) =>
-  LANGUAGES.map((lang) => {
-    const p = page ? page.path : '/'
-    const alts = [...LANGUAGES.map((l) => [l.code, url(l.code, p)]), ['x-default', url(DEFAULT_LANG, p)]]
-    return (
-      `  <url>\n    <loc>${url(lang.code, p)}</loc>\n    <lastmod>${today}</lastmod>\n` +
-      alts.map(([code, href]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${href}" />\n`).join('') +
-      `    <priority>${page ? '0.8' : '1.0'}</priority>\n  </url>`
-    )
-  }),
-)
+// Sitemap: mỗi ngôn ngữ một file (gọn, và Search Console báo số trang đã lập chỉ mục theo từng file) + một file mục lục
+const sitemapPages = [
+  { path: '/', date: lastmod(pages) },
+  ...groups.map((g) => ({ path: g.path, date: lastmod(g.items) })),
+  ...pages.map((x) => ({ path: x.path, date: lastmod([x]) })),
+]
+const alternates = (p) =>
+  [...LANGUAGES.map((l) => [l.code, url(l.code, p)]), ['x-default', url(DEFAULT_LANG, p)]]
+    .map(([code, href]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${href}" />\n`)
+    .join('')
+for (const lang of LANGUAGES) {
+  const entries = sitemapPages.map((x) => `  <url>\n    <loc>${url(lang.code, x.path)}</loc>\n    <lastmod>${x.date}</lastmod>\n${alternates(x.path)}  </url>`)
+  fs.writeFileSync(
+    path.join(DIST, `sitemap-${lang.code}.xml`),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`,
+  )
+}
+const newest = sitemapPages[0].date
 fs.writeFileSync(
   path.join(DIST, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    LANGUAGES.map((l) => `  <sitemap>\n    <loc>${SITE_URL}/sitemap-${l.code}.xml</loc>\n    <lastmod>${newest}</lastmod>\n  </sitemap>`).join('\n') +
+    `\n</sitemapindex>\n`,
 )
 fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 
-console.log(`prerender: ${count} trang (${pages.length + 1} × ${LANGUAGES.length} ngôn ngữ), sitemap ${entries.length} địa chỉ → ${SITE_URL}`)
+// Ảnh xem trước: vẽ song song, mỗi ảnh ~15 ms
+const t0 = Date.now()
+await pool([...ogJobs], async ([rel, job]) => {
+  const out = path.join(DIST, rel)
+  fs.mkdirSync(path.dirname(out), { recursive: true })
+  fs.writeFileSync(out, await ogPng(ogSvg(job)))
+})
+console.log(`prerender: ${ogJobs.size} ảnh xem trước (${((Date.now() - t0) / 1000).toFixed(1)} s)`)
+
+console.log(`prerender: ${count} trang (${sitemapPages.length} × ${LANGUAGES.length} ngôn ngữ), sitemap ${sitemapPages.length * LANGUAGES.length} địa chỉ → ${SITE_URL}`)

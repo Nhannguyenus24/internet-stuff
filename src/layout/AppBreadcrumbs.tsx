@@ -5,13 +5,14 @@ import Typography from '@mui/material/Typography'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import { t } from '../i18n/index.ts'
 import { tools } from '../tools/registry.tsx'
-import { CATEGORY_LABELS, categorySlug } from '../tools/types.ts'
+import { CATEGORY_LABELS, categoryAt, categoryPath } from '../tools/types.ts'
 
-/** Tất cả công cụ › Nhóm › Công cụ — chỉ hiện trên trang công cụ. Nhóm dẫn tới đúng mục đó ở trang chủ. */
+/** Tất cả công cụ › Nhóm › Công cụ trên trang công cụ; Tất cả công cụ › Nhóm trên trang riêng của nhóm. */
 export default function AppBreadcrumbs() {
   const { pathname } = useLocation()
   const tool = tools.find((x) => x.path === pathname)
-  if (!tool) return null
+  const category = tool?.category ?? categoryAt(pathname)
+  if (!category) return null
   return (
     <Breadcrumbs
       aria-label={t('Vị trí trang')}
@@ -21,11 +22,13 @@ export default function AppBreadcrumbs() {
       <Link component={RouterLink} to="/" underline="hover" color="inherit">
         {t('Tất cả công cụ')}
       </Link>
-      <Link component={RouterLink} to={{ pathname: '/', hash: categorySlug(tool.category) }} underline="hover" color="inherit">
-        {CATEGORY_LABELS[tool.category]}
-      </Link>
+      {tool ? (
+        <Link component={RouterLink} to={categoryPath(category)} underline="hover" color="inherit">
+          {CATEGORY_LABELS[category]}
+        </Link>
+      ) : null}
       <Typography component="span" color="text.primary" aria-current="page" sx={{ fontSize: 'inherit' }}>
-        {tool.name}
+        {tool ? tool.name : CATEGORY_LABELS[category]}
       </Typography>
     </Breadcrumbs>
   )

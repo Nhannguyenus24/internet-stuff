@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "範囲（{unit}）",
  "Đơn giá (đ/{unit})": "単価（ドン/{unit}）",
  "Lượng dùng ({unit})": "使用量（{unit}）",
- "Thành tiền": "金額"
+ "Thành tiền": "金額",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}：{count} 個の無料オンラインツール",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} 個の無料ツール、登録不要：{list}。",
+ ", @@list": "、"
 }

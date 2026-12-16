@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "Tranche ({unit})",
  "Đơn giá (đ/{unit})": "Prix unitaire (VND/{unit})",
  "Lượng dùng ({unit})": "Consommation ({unit})",
- "Thành tiền": "Montant"
+ "Thành tiền": "Montant",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category} : {count} outils en ligne gratuits",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} outils gratuits, sans inscription : {list}.",
+ ", @@list": ", "
 }

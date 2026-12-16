@@ -28,7 +28,7 @@ import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import TranslateIcon from '@mui/icons-material/Translate'
 import { LANGUAGES, language, setLanguage, t } from '../i18n/index.ts'
 import { tools, toolsByCategory } from '../tools/registry.tsx'
-import { CATEGORY_LABELS } from '../tools/types.ts'
+import { CATEGORY_LABELS, categoryAt } from '../tools/types.ts'
 import AppFooter from './AppFooter.tsx'
 import AppBreadcrumbs from './AppBreadcrumbs.tsx'
 import FeedbackDialog from './FeedbackDialog.tsx'
@@ -148,7 +148,7 @@ function ModeToggle() {
 
 function NavContent({ onNavigate }: { onNavigate: () => void }) {
   const { pathname } = useLocation()
-  const current = tools.find((t) => t.path === pathname)?.category
+  const current = tools.find((t) => t.path === pathname)?.category ?? categoryAt(pathname)
   // Nhóm người dùng tự mở/đóng; nhóm chứa trang hiện tại luôn mở
   const [toggled, setToggled] = useState<Record<string, boolean>>({})
   return (

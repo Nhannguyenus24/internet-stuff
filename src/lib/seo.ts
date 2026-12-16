@@ -32,6 +32,25 @@ export function toolTitle(name: string, t: Translate = translate): string {
   return width(full) <= MAX_TITLE ? full : `${name} – ${t('Miễn phí trực tuyến')} | Internet Stuff`
 }
 
+/** Tiêu đề trang riêng của một nhóm; `category` là tên nhóm đã dịch. Dùng làm cả <h1>. */
+export const categoryHeading = (category: string, count: number, t: Translate = translate) =>
+  t('{category}: {count} công cụ trực tuyến miễn phí', { category, count })
+
+export function categoryTitle(category: string, count: number, t: Translate = translate): string {
+  const full = `${categoryHeading(category, count, t)} | Internet Stuff`
+  return width(full) <= MAX_TITLE ? full : categoryHeading(category, count, t)
+}
+
+/** `names` là tên các công cụ trong nhóm (đã dịch). Cắt bớt để mô tả không quá ~160 chữ. */
+export function categoryDescription(names: string[], t: Translate = translate): string {
+  const make = (list: string) => t('{count} công cụ miễn phí, không cần đăng ký: {list}.', { count: names.length, list })
+  const sep = t(', @@list')
+  let n = names.length
+  while (n > 2 && width(make(names.slice(0, n).join(sep) + (n < names.length ? '…' : ''))) > 160) n--
+  // Danh sách bị cắt thì bỏ dấu chấm cuối câu ngay sau "…"
+  return make(names.slice(0, n).join(sep) + (n < names.length ? '…' : '')).replace(/…[.。।]$/, '…')
+}
+
 /** `description` là mô tả công cụ đã dịch. */
 export const toolDescription = (description: string, t: Translate = translate) =>
   sentences(t('Miễn phí, không cần đăng ký, không quảng cáo.'), description, t('Xử lý ngay trên máy bạn — dữ liệu không được tải lên đâu cả.'))

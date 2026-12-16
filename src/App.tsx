@@ -4,11 +4,13 @@ import Box from '@mui/material/Box'
 import LinearProgress from '@mui/material/LinearProgress'
 import AppLayout from './layout/AppLayout.tsx'
 import Home from './pages/Home.tsx'
+import CategoryPage from './pages/Category.tsx'
 import { basePath } from './i18n/index.ts'
 import { trackPageView } from './lib/analytics.ts'
 import { rememberTool } from './lib/recent.ts'
-import { homeDescription, homeTitle, toolDescription, toolTitle } from './lib/seo.ts'
+import { categoryDescription, categoryTitle, homeDescription, homeTitle, toolDescription, toolTitle } from './lib/seo.ts'
 import { tools } from './tools/registry.tsx'
+import { CATEGORIES, CATEGORY_LABELS, categoryAt, categoryPath } from './tools/types.ts'
 
 const SITE_TITLE = homeTitle()
 const SITE_DESCRIPTION = homeDescription(tools.length)
@@ -18,9 +20,20 @@ function usePageMeta() {
   const { pathname } = useLocation()
   useEffect(() => {
     const tool = tools.find((x) => x.path === pathname)
-    const title = tool ? toolTitle(tool.name) : SITE_TITLE
+    const category = categoryAt(pathname)
+    const inCategory = category ? tools.filter((x) => x.category === category) : []
+    const title = tool
+      ? toolTitle(tool.name)
+      : category
+        ? categoryTitle(CATEGORY_LABELS[category], inCategory.length)
+        : SITE_TITLE
+    const description = tool
+      ? toolDescription(tool.description)
+      : category
+        ? categoryDescription(inCategory.map((x) => x.name))
+        : SITE_DESCRIPTION
     document.title = title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', tool ? toolDescription(tool.description) : SITE_DESCRIPTION)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description)
     if (tool) rememberTool(tool.id)
     trackPageView(`${basePath()}${pathname}`, title)
   }, [pathname])
@@ -33,6 +46,9 @@ export default function App() {
       <Suspense fallback={<Box sx={{ py: 4 }}><LinearProgress /></Box>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          {CATEGORIES.map((c) => (
+            <Route key={c} path={categoryPath(c)} element={<CategoryPage category={c} />} />
+          ))}
           {tools.map((t) => (
             <Route key={t.id} path={t.path} element={<t.component />} />
           ))}

@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "Range ({unit})",
  "Đơn giá (đ/{unit})": "Unit price (VND/{unit})",
  "Lượng dùng ({unit})": "Usage ({unit})",
- "Thành tiền": "Amount"
+ "Thành tiền": "Amount",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}: {count} Free Online Tools",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} free tools, no sign-up: {list}.",
+ ", @@list": ", "
 }

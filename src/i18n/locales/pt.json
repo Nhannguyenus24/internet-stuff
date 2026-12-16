@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "Faixa ({unit})",
  "Đơn giá (đ/{unit})": "Preço unitário (VND/{unit})",
  "Lượng dùng ({unit})": "Consumo ({unit})",
- "Thành tiền": "Valor"
+ "Thành tiền": "Valor",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}: {count} ferramentas online grátis",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} ferramentas grátis, sem cadastro: {list}.",
+ ", @@list": ", "
 }

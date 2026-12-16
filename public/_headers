@@ -1,3 +1,6 @@
 # Cloudflare Pages: file trong /assets có mã băm trong tên nên cache vĩnh viễn được
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+# Ảnh xem trước khi chia sẻ link (scripts/og-image.mjs): tên file cố định nên chỉ cache một ngày
+/og/*
+  Cache-Control: public, max-age=86400

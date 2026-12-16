@@ -64,6 +64,36 @@ export interface ToolDef {
   component: LazyExoticComponent<ComponentType>
 }
 
+/** Phần cuối địa chỉ trang riêng của mỗi nhóm (`/tools/<mã>`): tiếng Anh, cố định — đổi là mất thứ hạng tìm kiếm. */
+export const CATEGORY_IDS: Record<Category, string> = {
+  PDF: 'pdf',
+  'Hình ảnh': 'images',
+  'Âm thanh & Video': 'audio-video',
+  'Chuyển đổi file': 'file-converters',
+  JSON: 'json',
+  'Mã nguồn': 'code',
+  'Lập trình': 'programming',
+  'Mã hoá & giải mã': 'encode-decode',
+  'Văn bản': 'text',
+  'Gõ phím': 'typing',
+  'Ngày & giờ': 'date-time',
+  'Toán học': 'math',
+  'Tài chính & sức khoẻ': 'finance-health',
+  'Ngẫu nhiên': 'random',
+  'Màu sắc': 'color',
+  'QR & mã vạch': 'qr-barcode',
+  'Vị trí': 'location',
+  'Web & mạng': 'web-network',
+  'Thiết bị': 'device-tests',
+}
+
+/** Địa chỉ trang riêng của nhóm (chưa có tiền tố ngôn ngữ), vd `/tools/images`. */
+export const categoryPath = (category: Category): string => `/tools/${CATEGORY_IDS[category]}`
+
+/** Nhóm có trang riêng ở địa chỉ này (chưa có tiền tố ngôn ngữ), nếu có. */
+export const categoryAt = (pathname: string): Category | undefined =>
+  CATEGORIES.find((c) => categoryPath(c) === pathname.replace(/\/+$/, ''))
+
 /** Mã nhóm dùng làm neo trên trang chủ (`/#hinh-anh`): bỏ dấu, chữ thường, nối bằng gạch ngang. */
 export function categorySlug(category: Category): string {
   return category

@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "区间（{unit}）",
  "Đơn giá (đ/{unit})": "单价（越南盾/{unit}）",
  "Lượng dùng ({unit})": "用量（{unit}）",
- "Thành tiền": "金额"
+ "Thành tiền": "金额",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}：{count} 个免费在线工具",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} 个免费工具，无需注册：{list}。",
+ ", @@list": "、"
 }

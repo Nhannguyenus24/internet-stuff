@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "Rango ({unit})",
  "Đơn giá (đ/{unit})": "Precio unitario (VND/{unit})",
  "Lượng dùng ({unit})": "Consumo ({unit})",
- "Thành tiền": "Importe"
+ "Thành tiền": "Importe",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}: {count} herramientas online gratis",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} herramientas gratis, sin registro: {list}.",
+ ", @@list": ", "
 }

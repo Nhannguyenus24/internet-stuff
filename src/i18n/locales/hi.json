@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "सीमा ({unit})",
  "Đơn giá (đ/{unit})": "इकाई दर (VND/{unit})",
  "Lượng dùng ({unit})": "खपत ({unit})",
- "Thành tiền": "राशि"
+ "Thành tiền": "राशि",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}: {count} मुफ़्त ऑनलाइन टूल",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} मुफ़्त टूल, साइन-अप की ज़रूरत नहीं: {list}।",
+ ", @@list": ", "
 }

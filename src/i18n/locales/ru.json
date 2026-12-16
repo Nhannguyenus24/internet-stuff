@@ -5413,5 +5413,8 @@
  "Mức ({unit})": "Диапазон ({unit})",
  "Đơn giá (đ/{unit})": "Цена (донгов/{unit})",
  "Lượng dùng ({unit})": "Расход ({unit})",
- "Thành tiền": "Сумма"
+ "Thành tiền": "Сумма",
+ "{category}: {count} công cụ trực tuyến miễn phí": "{category}: {count} бесплатных онлайн-инструментов",
+ "{count} công cụ miễn phí, không cần đăng ký: {list}.": "{count} бесплатных инструментов без регистрации: {list}.",
+ ", @@list": ", "
 }
