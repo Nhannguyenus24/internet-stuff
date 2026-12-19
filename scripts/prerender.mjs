@@ -274,6 +274,22 @@ fs.writeFileSync(
 )
 fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 
+// Danh mục công cụ cho MCP server (functions/mcp.ts, công cụ find_tools): tên/mô tả tiếng Việt + tiếng Anh, từ khoá
+{
+  const en = translator(JSON.parse(fs.readFileSync('src/i18n/locales/en.json', 'utf8')))
+  const catalog = tools.map((x) => ({
+    path: x.path,
+    category: x.category,
+    category_en: en(x.category),
+    name: x.name,
+    name_en: en(x.name),
+    description: x.description,
+    description_en: en(x.description),
+    keywords: x.keywords ?? [],
+  }))
+  fs.writeFileSync(path.join(DIST, 'tools.json'), JSON.stringify({ languages: LANGUAGES.map((l) => l.code), tools: catalog }))
+}
+
 // Ảnh xem trước: vẽ song song, mỗi ảnh ~15 ms
 const t0 = Date.now()
 await pool([...ogJobs], async ([rel, job]) => {

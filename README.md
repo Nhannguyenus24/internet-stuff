@@ -157,6 +157,25 @@ days after you've sent feedback (`src/lib/feedback.ts`). To also require
 The three tools that need the local network API (SSL checker, header checker, redirect checker) show a notice on
 a static host; everything else works.
 
+### MCP server (for AI assistants)
+
+`https://<your-site>/mcp` is a public [Model Context Protocol](https://modelcontextprotocol.io) server
+([`functions/mcp.ts`](functions/mcp.ts), Streamable HTTP, stateless, no login), so Claude, ChatGPT, Cursor and other
+MCP clients can use the site's tools. In Claude: *Settings → Connectors → Add custom connector* and paste the URL; in
+Claude Code: `claude mcp add --transport http internet-stuff https://<your-site>/mcp`.
+
+| Tool | Does |
+|---|---|
+| `find_tools` | Searches the tool catalogue (`dist/tools.json`, written by `scripts/prerender.mjs`) and returns links — for files (PDF, images, video…) the assistant sends the user to the browser tool, so the file never leaves their machine |
+| `vn_salary` · `loan_schedule` | Vietnam gross ↔ net salary (2026 rules) · loan repayment plan |
+| `lunar_calendar` · `number_to_words` | Vietnamese lunar ↔ solar with can-chi · number → Vietnamese / English words |
+| `vietqr` · `vietnamese_text` | VietQR transfer payload · TCVN3 / VNI / VIQR → Unicode, remove diacritics, slug |
+| `hash` · `generate_ids` · `dns_lookup` | MD5 / SHA / HMAC · UUID v4 / v7, ULID, NanoID · DNS records via Cloudflare DoH |
+
+They reuse the pure logic in `src/tools` (only files that don't import React or `i18n`). Nothing there fetches an
+address the caller chooses (no SSRF) or writes to D1. Try it locally with `npm run build && npx wrangler pages dev dist`
+and POST JSON-RPC to `http://localhost:8788/mcp`, or point `npx @modelcontextprotocol/inspector` at it.
+
 ## Privacy: what stays local, what doesn't
 
 Every page says at the top whether it works locally (🔒) or talks to the outside world (🌐).
