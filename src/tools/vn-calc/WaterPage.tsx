@@ -13,7 +13,7 @@ import { t } from '../../i18n/index.ts'
 import { formatNumber } from '../math/number.ts'
 import { NumField } from '../finance/parts.tsx'
 import { num } from '../finance/money.ts'
-import { WASTEWATER_VAT, WATER_TARIFFS, waterBill, type WaterCity } from './tariffs.ts'
+import { WASTEWATER_VAT, WATER_TARIFFS, defaultVat, waterBill, type WaterCity } from './tariffs.ts'
 import { SummaryTable, TierTable } from './parts.tsx'
 import { vnd, viDate } from './format.ts'
 
@@ -25,7 +25,7 @@ export default function WaterPage() {
   const [households, setHouseholds] = useState('1')
   const [people, setPeople] = useState('4')
   const [poor, setPoor] = useState(false)
-  const [wwVat, setWwVat] = useState<number>(WASTEWATER_VAT[0])
+  const [wwVat, setWwVat] = useState<number>(() => defaultVat())
 
   const tariff = WATER_TARIFFS[city]
   const usage = num(m3)

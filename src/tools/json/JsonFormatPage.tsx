@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -130,6 +130,7 @@ function printText(text: string) {
 
 export default function JsonFormatPage() {
   const [params, setParams] = useSearchParams()
+  const { hash } = useLocation()
   const [remember, setRemember] = useState(() => store.get(REMEMBER_KEY) !== '0')
   const [input, setInput] = useState(() => (store.get(REMEMBER_KEY) !== '0' ? (store.get(STORE_KEY) ?? '') : ''))
   const [stored, setStored] = useState(() => store.get(STORE_KEY) !== null)
@@ -147,7 +148,7 @@ export default function JsonFormatPage() {
   const [urlBusy, setUrlBusy] = useState(false)
   const [urlError, setUrlError] = useState('')
   // Không bao giờ tự tải địa chỉ lạ từ một đường link — chỉ hiện ra để người dùng bấm xác nhận
-  const [pendingUrl, setPendingUrl] = useState<string | null>(() => (params.get('d') ? null : params.get('url')))
+  const [pendingUrl, setPendingUrl] = useState<string | null>(() => (params.get('d') || hash.startsWith('#d=') ? null : params.get('url')))
   const [notice, setNotice] = useState('')
   const [share, setShare] = useState<{ link: string; error?: string } | null>(null)
   const inputWrap = useRef<HTMLDivElement>(null)
@@ -160,12 +161,10 @@ export default function JsonFormatPage() {
     setValidated(null)
   }
 
-  // Liên kết chia sẻ (#…?d=…) và liên kết nạp từ URL (#…?url=…)
-  const handled = useRef(false)
+  // Liên kết chia sẻ (#d=…: phần sau # không được gửi tới máy chủ; link cũ dùng ?d=… vẫn mở được) và liên kết nạp từ ?url=…
+  // Chạy lại khi # đổi: dán một link chia sẻ khác vào tab đang mở trang này thì trình duyệt không tải lại trang.
   useEffect(() => {
-    if (handled.current) return
-    handled.current = true
-    const data = params.get('d')
+    const data = hash.startsWith('#d=') ? hash.slice(3) : params.get('d')
     const url = params.get('url')
     if (data) {
       decodeShare(data)
@@ -176,7 +175,7 @@ export default function JsonFormatPage() {
         .catch(() => setNotice(t('Liên kết chia sẻ bị hỏng hoặc bị cắt cụt nên không mở được.')))
     }
     if (data || url) setParams({}, { replace: true })
-  }, [params, setParams])
+  }, [params, setParams, hash])
 
   // Tự cập nhật: chờ ngừng gõ một chút, tài liệu càng lớn chờ càng lâu
   useEffect(() => {
@@ -287,7 +286,7 @@ export default function JsonFormatPage() {
   const makeShare = async () => {
     try {
       const data = await encodeShare(input)
-      const base = `${location.origin}${basePath()}/json/format?d=`
+      const base = `${location.origin}${basePath()}/json/format#d=`
       setShare({ link: base + data })
       trackResult('share')
     } catch (e) {

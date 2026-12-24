@@ -116,7 +116,7 @@ Tính hoá đơn điện sinh hoạt theo giá bậc thang của EVN, có chi ti
 2. Chọn **Nhập số kWh**, hoặc **Nhập chỉ số công tơ** với **Chỉ số cũ** và **Chỉ số mới**.
 3. Nhập **Số hộ dùng chung công tơ** (1–100) và chọn **Thuế GTGT** 8% hoặc 10%.
 
-**Lưu ý:** Biểu hiện hành theo QĐ 2892/QĐ-BCT, từ 01/11/2026, giá 1.901–3.844 đ/kWh chưa thuế. Biểu cũ 6 bậc theo QĐ 1279/QĐ-BCT, áp dụng 10/5/2025–31/10/2026. Mức 8% được chọn sẵn, là mức giảm thuế tạm thời đến hết 31/12/2026. Tháng có đổi giá thì hoá đơn thật có thể lệch vì EVN chia theo số ngày. Không dùng cho điện kinh doanh, sản xuất.
+**Lưu ý:** Biểu hiện hành theo QĐ 2892/QĐ-BCT, từ 01/11/2026, giá 1.901–3.844 đ/kWh chưa thuế. Biểu cũ 6 bậc theo QĐ 1279/QĐ-BCT, áp dụng 10/5/2025–31/10/2026. Thuế chọn sẵn theo ngày: 8% đến hết 31/12/2026 (Nghị quyết 204/2025/QH15), sau đó 10%; nếu có gia hạn thì tự chọn lại 8%. Tháng có đổi giá thì hoá đơn thật có thể lệch vì EVN chia theo số ngày. Không dùng cho điện kinh doanh, sản xuất.
 
 ## Tính tiền nước
 
@@ -129,7 +129,7 @@ Tính hoá đơn nước sinh hoạt ở Hà Nội và TP.HCM theo bậc thang, 
 2. Hà Nội: nhập **Số hộ dùng chung đồng hồ**. TP.HCM: nhập **Số người đăng ký định mức** (chưa đăng ký thì nhập 0).
 3. Xem tổng tiền và từng bậc.
 
-**Tuỳ chọn:** Hà Nội có giá ưu đãi cho hộ nghèo, cận nghèo, gia đình chính sách ở 10 m³ đầu. TP.HCM chọn thuế 8% hoặc 10% trên dịch vụ thoát nước.
+**Tuỳ chọn:** Hà Nội có giá ưu đãi cho hộ nghèo, cận nghèo, gia đình chính sách ở 10 m³ đầu. TP.HCM chọn thuế 8% hoặc 10% trên dịch vụ thoát nước (chọn sẵn 8% đến hết 31/12/2026, sau đó 10%).
 
 **Lưu ý:** Hà Nội theo QĐ 3541/QĐ-UBND: 8.500–27.000 đ/m³, phí nước thải 10%. TP.HCM theo QĐ 25/2019/QĐ-UBND: 6.700–14.400 đ/m³, dịch vụ thoát nước 30%. Giá chưa gồm thuế GTGT 5%. Giá thật có thể khác theo khu vực và công ty cấp nước.
 

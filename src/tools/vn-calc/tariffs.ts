@@ -78,6 +78,17 @@ export const ELECTRICITY_TARIFFS: ElectricityTariff[] = [
   },
 ]
 
+/** Ngày cuối được giảm thuế GTGT 10% → 8% (Nghị quyết 204/2025/QH15). Có văn bản gia hạn thì sửa ngày ở đây. */
+export const VAT_CUT_UNTIL = '2026-12-31'
+
+/** Mức thuế chọn sẵn cho một ngày (YYYY-MM-DD, mặc định hôm nay theo giờ máy): 8% khi còn giảm thuế, sau đó 10%. */
+export function defaultVat(date?: string): 8 | 10 {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const day = date ?? `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  return day <= VAT_CUT_UNTIL ? 8 : 10
+}
+
 /** Thuế GTGT tiền điện: 8% khi đang áp dụng giảm thuế (Nghị quyết 204/2025/QH15, tới hết 31/12/2026), bình thường 10%. */
 export const ELECTRICITY_VAT = [8, 10] as const
 

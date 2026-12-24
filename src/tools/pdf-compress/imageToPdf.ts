@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib'
 import { loadImage, toBlob } from '../image-convert/convert.ts'
+import { jpegOrientation } from '../pdf/imagesToPdf.ts'
 import { t } from '../../i18n/index.ts'
 
 const A4 = { w: 595.28, h: 841.89 }
@@ -15,9 +16,13 @@ export async function imageToPdf(file: File): Promise<File> {
   const isJpeg = file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name)
 
   let image
+  let upright = true
   try {
     if (isJpeg) {
-      image = await doc.embedJpg(await file.arrayBuffer())
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      // PDF bỏ qua thẻ xoay EXIF của ảnh chụp điện thoại → ảnh có thẻ này phải vẽ lại cho đúng chiều
+      upright = jpegOrientation(bytes) === 1
+      if (upright) image = await doc.embedJpg(bytes)
     }
   } catch {
     // JPEG lạ (CMYK, progressive hỏng…) → vẽ lại qua canvas bên dưới
@@ -30,10 +35,11 @@ export async function imageToPdf(file: File): Promise<File> {
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error(t('Ảnh quá lớn so với bộ nhớ của trình duyệt.'))
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-    const png = await toBlob(canvas, 'image/png')
+    const blob = await toBlob(canvas, upright ? 'image/png' : 'image/jpeg', upright ? undefined : 0.92)
     canvas.width = canvas.height = 0
-    if (!png) throw new Error(t('Không đọc được ảnh này.'))
-    image = await doc.embedPng(await png.arrayBuffer())
+    if (!blob) throw new Error(t('Không đọc được ảnh này.'))
+    const bytes = await blob.arrayBuffer()
+    image = upright ? await doc.embedPng(bytes) : await doc.embedJpg(bytes)
   }
 
   let w = (image.width * 72) / PLACE_DPI

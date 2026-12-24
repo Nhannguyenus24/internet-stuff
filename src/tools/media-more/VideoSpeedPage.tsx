@@ -48,7 +48,8 @@ export default function VideoSpeedPage() {
     const quarter = opts.rotate % 180 !== 0
     // Xoay 90° thì khung hình nằm ngang thành dọc: thu nhỏ để vẫn lọt khung xem trước
     const fit = quarter && el.clientWidth > 0 ? Math.min(1, el.clientHeight / el.clientWidth) : 1
-    el.style.transform = `rotate(${opts.rotate}deg) scale(${(opts.flipH ? -1 : 1) * fit}, ${(opts.flipV ? -1 : 1) * fit})`
+    // CSS áp dụng từ phải sang trái: xoay trước rồi mới lật, đúng thứ tự bộ lọc khi xuất (videoFilters)
+    el.style.transform = `scale(${(opts.flipH ? -1 : 1) * fit}, ${(opts.flipV ? -1 : 1) * fit}) rotate(${opts.rotate}deg)`
   }, [opts, file])
 
   const process = () => {
@@ -69,7 +70,11 @@ export default function VideoSpeedPage() {
     })
   }
 
-  const rotateBy = (deg: 90 | -90) => set({ rotate: (((opts.rotate + deg) % 360) + 360) % 360 as Rotation })
+  // Đang lật một chiều thì góc xoay (áp dụng trước khi lật) phải đi ngược lại để hình trên màn hình xoay đúng hướng nút bấm
+  const rotateBy = (deg: 90 | -90) => {
+    const step = opts.flipH !== opts.flipV ? -deg : deg
+    set({ rotate: (((opts.rotate + step) % 360) + 360) % 360 as Rotation })
+  }
   const idx = SPEEDS.indexOf(opts.speed)
 
   return (
@@ -163,7 +168,7 @@ export default function VideoSpeedPage() {
                   {t('Lật dọc')}
                 </ToggleButton>
                 <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {t('Đang xoay {deg}°', { deg: opts.rotate })}
+                  {t('Đang xoay {deg}°', { deg: opts.flipH !== opts.flipV ? (360 - opts.rotate) % 360 : opts.rotate })}
                 </Typography>
               </Stack>
             </Box>

@@ -13,7 +13,7 @@ import { t } from '../../i18n/index.ts'
 import { formatNumber } from '../math/number.ts'
 import { NumField } from '../finance/parts.tsx'
 import { num } from '../finance/money.ts'
-import { ELECTRICITY_TARIFFS, ELECTRICITY_VAT, splitTiers } from './tariffs.ts'
+import { ELECTRICITY_TARIFFS, ELECTRICITY_VAT, defaultVat, splitTiers } from './tariffs.ts'
 import { SummaryTable, TierTable } from './parts.tsx'
 import { vnd, viDate } from './format.ts'
 
@@ -26,7 +26,7 @@ export default function ElectricityPage() {
   const [oldReading, setOldReading] = useState('')
   const [newReading, setNewReading] = useState('')
   const [households, setHouseholds] = useState('1')
-  const [vatRate, setVatRate] = useState<number>(ELECTRICITY_VAT[0])
+  const [vatRate, setVatRate] = useState<number>(() => defaultVat())
 
   const tariff = ELECTRICITY_TARIFFS.find((x) => x.id === tariffId) ?? ELECTRICITY_TARIFFS[0]
   const H = num(households)
@@ -41,6 +41,12 @@ export default function ElectricityPage() {
   const subtotal = lines.reduce((s, l) => s + l.amount, 0)
   const vat = Math.round((subtotal * vatRate) / 100)
   const total = subtotal + vat
+
+  // Biểu giá cũ thì lấy mức thuế của thời kỳ đó
+  const pickTariff = (id: string) => {
+    setTariffId(id)
+    setVatRate(defaultVat(ELECTRICITY_TARIFFS.find((x) => x.id === id)?.to))
+  }
 
   const tariffLabel = (x: (typeof ELECTRICITY_TARIFFS)[number]) =>
     x.to
@@ -58,7 +64,7 @@ export default function ElectricityPage() {
 
       <Section>
         <Stack spacing={2.5}>
-          <TextField select label={t('Biểu giá')} value={tariffId} onChange={(e) => setTariffId(e.target.value)}>
+          <TextField select label={t('Biểu giá')} value={tariffId} onChange={(e) => pickTariff(e.target.value)}>
             {ELECTRICITY_TARIFFS.map((x) => (
               <MenuItem key={x.id} value={x.id}>
                 {tariffLabel(x)}

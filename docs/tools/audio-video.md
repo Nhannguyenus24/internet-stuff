@@ -170,7 +170,7 @@ Tua nhanh hoặc làm chậm video, xoay, lật gương, bỏ tiếng trong mộ
 
 **Tuỳ chọn:** các nấc 0,25× – 0,5× – 0,75× – 1× – 1,25× – 1,5× – 2× – 3× – 4×. Tiếng được co giãn theo nhưng giữ cao độ.
 
-**Lưu ý:** nếu chỉ bỏ tiếng, hình được giữ nguyên và xong rất nhanh; các thay đổi khác phải mã hoá lại ra MP4. Làm chậm không tạo thêm khung hình nên chuyển động giật hơn. Nếu vừa xoay 90° vừa lật, hãy kiểm tra lại video xuất ra vì hướng lật có thể khác bản xem trước.
+**Lưu ý:** nếu chỉ bỏ tiếng, hình được giữ nguyên và xong rất nhanh; các thay đổi khác phải mã hoá lại ra MP4. Làm chậm không tạo thêm khung hình nên chuyển động giật hơn.
 
 ## Gắn phụ đề vào video
 

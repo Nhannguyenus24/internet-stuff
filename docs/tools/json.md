@@ -15,7 +15,7 @@ Trình soạn JSON hai khung: làm đẹp, thu gọn, sửa lỗi, xem dạng c�
 
 **Tuỳ chọn:** thụt lề 2, 3, 4 dấu cách hoặc Tab; **Sắp xếp khoá A→Z** (chỉ có tác dụng với **Định dạng**); **Tự cập nhật**; **Nhớ nội dung cho lần sau** (bật sẵn, lưu trong trình duyệt nếu không quá 500.000 ký tự).
 
-**Lưu ý:** liên kết **Chia sẻ** chứa toàn bộ JSON (đã nén, không mã hoá) ngay trong địa chỉ, ở phần `?d=`; ai có liên kết là đọc được, nên đừng dùng cho dữ liệu nhạy cảm. Tải từ URL tối đa 20 MB và máy chủ đó phải cho phép CORS.
+**Lưu ý:** liên kết **Chia sẻ** chứa toàn bộ JSON (đã nén, không mã hoá) ngay trong địa chỉ, sau dấu `#` nên không gửi tới máy chủ khi mở; ai có liên kết là đọc được, nên đừng dùng cho dữ liệu nhạy cảm. Tải từ URL tối đa 20 MB và máy chủ đó phải cho phép CORS.
 
 ## JSON Validator
 
