@@ -200,6 +200,11 @@ in memory.
 | SSL / headers / redirects | Your machine connects straight to the target site. |
 | Feedback ("Góp ý" link, or the small prompt that now and then appears in the bottom-right corner) | Only when you press *Send*: your message, the rating, tool, page path, UI language, app version and browser user agent go to this site's own Cloudflare D1 database. Your IP is only kept as a salted per-day hash, for rate limiting. Nothing from the tool you're using is attached. |
 
+**Usage statistics.** When the build has `VITE_GA_ID`, Google Analytics gets page views and four events: `tool_start`,
+`tool_result` (copy / download / share), `tool_next` and `tool_handoff`. They carry only tool ids or paths and the action —
+never your input, results or file names — and URLs are sent without their query string (except `utm_*` / `gclid`)
+(`src/lib/analytics.ts`).
+
 ### The local network API
 
 A browser can't open a TLS socket, read another site's headers or follow redirects hop by hop, so
@@ -256,6 +261,7 @@ src/
   category: 'Văn bản',
   icon: <BuildIcon />,
   keywords: ['extra', 'search', 'terms'],
+  // online: true,   // if it sends the user's input to an outside service
   component: lazy(() => import('./MyToolPage.tsx')),
 }
 ```

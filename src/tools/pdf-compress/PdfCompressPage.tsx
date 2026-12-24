@@ -28,8 +28,10 @@ import ShareIcon from '@mui/icons-material/Share'
 import LockIcon from '@mui/icons-material/LockOutlined'
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
 import FileDropzone from '../../components/FileDropzone.tsx'
+import { downloadUrl } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
 import { sendFiles } from '../../lib/handoff.ts'
+import { trackResult } from '../../lib/analytics.ts'
 import { imageToPdf, isImageFile } from './imageToPdf.ts'
 import { CancelledError, Compressor } from './client.ts'
 import { LEVELS, TARGET_LADDER, type CompressOptions } from './engine.ts'
@@ -283,11 +285,7 @@ export default function PdfCompressPage() {
 
   const downloadAll = () => {
     for (const it of items) {
-      if (!it.result) continue
-      const a = document.createElement('a')
-      a.href = it.result.url
-      a.download = it.result.file.name
-      a.click()
+      if (it.result) downloadUrl(it.result.url, it.result.file.name)
     }
   }
 
@@ -545,6 +543,7 @@ function FileRow({
     if (!result) return
     try {
       await navigator.share({ files: [result.file], title: result.file.name })
+      trackResult('share')
     } catch {
       // người dùng đóng bảng chia sẻ — không cần làm gì
     }

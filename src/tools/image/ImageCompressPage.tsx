@@ -20,6 +20,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import DownloadIcon from '@mui/icons-material/Download'
 import FileDropzone from '../../components/FileDropzone.tsx'
 import ToolHeader from '../../components/ToolHeader.tsx'
+import { downloadUrl } from '../../lib/download.ts'
 import { formatBytes } from '../../lib/format.ts'
 import { t, tRich } from '../../i18n/index.ts'
 import { convertImage, detectFormats, type OutputFormat } from '../image-convert/convert.ts'
@@ -167,11 +168,7 @@ export default function ImageCompressPage() {
 
   const downloadAll = () => {
     for (const it of items) {
-      if (!it.result) continue
-      const a = document.createElement('a')
-      a.href = it.result.url
-      a.download = it.result.name
-      a.click()
+      if (it.result) downloadUrl(it.result.url, it.result.name)
     }
   }
 

@@ -7,6 +7,7 @@ export const tools: ToolDef[] = [
   {
     id: 'online-ide',
     path: '/code/ide',
+    online: true,
     name: t('IDE trực tuyến'),
     description: t(
       'Viết và chạy Python, JavaScript, TypeScript, C/C++, Java, Go, Rust, PHP, Ruby, Lua, SQL… ngay trên trình duyệt, tải file code về máy.',

@@ -4,6 +4,7 @@
 //   dist/<lang>/index.html            trang chủ của ngôn ngữ đó            → /<lang>/
 //   dist/<lang>/<nhóm>/<công-cụ>.html một công cụ                          → /<lang>/<nhóm>/<công-cụ>
 //   dist/<lang>/tools/<nhóm>.html     trang riêng của một nhóm              → /<lang>/tools/<nhóm>
+//   dist/404.html                     địa chỉ không tồn tại (trả mã 404)
 //   dist/og/<lang>/….png              ảnh xem trước khi chia sẻ link (og:image), xem og-image.mjs
 //   dist/sitemap.xml (mục lục) + dist/sitemap-<lang>.xml, dist/robots.txt
 //
@@ -42,7 +43,7 @@ try {
 /** Phần bên trong <svg> của biểu tượng MUI (viewBox 0 0 24 24), để vẽ lên ảnh xem trước. */
 const iconBody = (el) => renderToStaticMarkup(el).match(/<svg[^>]*>([\s\S]*?)<\/svg>/)?.[1] ?? ''
 // Khi nạp ngoài trình duyệt chưa có bản dịch nào, nên name/description ở đây chính là khoá tiếng Việt
-const pages = tools.map((x) => ({ path: x.path, name: x.name, description: x.description, category: x.category, icon: iconBody(x.icon) }))
+const pages = tools.map((x) => ({ path: x.path, name: x.name, description: x.description, category: x.category, online: !!x.online, icon: iconBody(x.icon) }))
 const groups = CATEGORIES.map((c) => ({ c, path: categoryPath(c), items: pages.filter((x) => x.category === c) })).filter((g) => g.items.length)
 
 // Ngày sửa gần nhất của từng trang công cụ: trong khai báo công cụ ở src/tools tìm file trang — `import('./….tsx')`
@@ -86,7 +87,6 @@ const ogLang = (code) => (OG_LANGS.has(code) ? code : OG_FALLBACK)
 const ogPath = (code, p) => `/og/${ogLang(code)}${p === '/' ? '/index' : p}.png`
 /** Ảnh cần vẽ: một ảnh cho mỗi trang × mỗi ngôn ngữ có font. */
 const ogJobs = new Map()
-const PRIVACY = 'Xử lý ngay trên máy bạn — dữ liệu không được tải lên đâu cả.'
 
 const translator = (dict) => (key, params) =>
   (dict[key] ?? (key.includes('@@') ? key.slice(0, key.indexOf('@@')) : key)).replace(/\{(\w+)\}/g, (m, k) => (params && k in params ? String(params[k]) : m))
@@ -105,7 +105,7 @@ function render(lang, dict, page) {
       ? seo.categoryTitle(tr(group.c), group.items.length, tr)
       : seo.homeTitle(tr)
   const description = tool
-    ? seo.toolDescription(tr(tool.description), tr)
+    ? seo.toolDescription(tr(tool.description), tool.online, tr)
     : group
       ? seo.categoryDescription(groupNames, tr)
       : seo.homeDescription(pages.length, tr)
@@ -116,7 +116,8 @@ function render(lang, dict, page) {
       title: tool ? tr(tool.name) : group ? tr(group.c) : tr(HOME_H1),
       subtitle: tool ? tr(tool.description) : description,
       kicker: tool ? tr(tool.category) : undefined,
-      badges: seo.sellingPoints(tr),
+      // Công cụ online: bỏ nhãn cuối ("File không rời khỏi máy")
+      badges: tool?.online ? seo.sellingPoints(tr).slice(0, -1) : seo.sellingPoints(tr),
       icon: tool ? tool.icon : group ? group.items[0].icon : undefined,
     })
   }
@@ -201,9 +202,9 @@ function render(lang, dict, page) {
     ? `<h1>${esc(tr(HOME_H1))}</h1><p>${esc(description)}</p><ul>${seo.sellingPoints(tr).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` +
       groups.map((g) => `<h2>${groupLink(g)}</h2><ul>${g.items.map(link).join('')}</ul>`).join('')
     : group
-      ? nav + `<h1>${esc(seo.categoryHeading(tr(group.c), group.items.length, tr))}</h1><p>${esc(description)}</p><p>${esc(tr(PRIVACY))}</p>` +
+      ? nav + `<h1>${esc(seo.categoryHeading(tr(group.c), group.items.length, tr))}</h1><p>${esc(description)}</p>${group.items.some((x) => x.online) ? '' : `<p>${esc(seo.toolPrivacy(false, tr))}</p>`}` +
         `<ul>${group.items.map(link).join('')}</ul>` + otherGroups
-      : nav + `<h1>${esc(tr(tool.name))}</h1><p>${esc(tr(tool.description))}</p><p>${esc(tr(PRIVACY))}</p>` +
+      : nav + `<h1>${esc(tr(tool.name))}</h1><p>${esc(tr(tool.description))}</p><p>${esc(seo.toolPrivacy(tool.online, tr))}</p>` +
         `<h2>${groupLink(groupOf)}</h2><ul>${groupOf.items.filter((x) => x.path !== tool.path).map(link).join('')}</ul>` +
         `<p><a href="/${lang.code}/">${esc(tr('Tất cả công cụ'))}</a></p>`
   const staticRoot = `<div id="root"><main style="max-width:60rem;margin:0 auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6">${body}</main></div>`
@@ -246,6 +247,15 @@ fs.writeFileSync(
         '  </head>',
     )
     .replace(/<div id="root"><\/div>/, `<div id="root"><noscript><ul>${rootLinks}</ul></noscript></div>`),
+)
+
+// Có 404.html thì Cloudflare Pages trả mã 404 cho địa chỉ không tồn tại (không có thì trả trang gốc với mã 200 —
+// "soft 404"). Vẫn là vỏ của app: link cũ thiếu mã ngôn ngữ (/json/format) được chuyển đúng chỗ, còn lại hiện NotFound.
+fs.writeFileSync(
+  path.join(DIST, '404.html'),
+  shell
+    .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+    .replace(/<div id="root"><\/div>/, `<div id="root"><noscript><h1>404</h1><ul>${rootLinks}</ul></noscript></div>`),
 )
 
 // Sitemap: mỗi ngôn ngữ một file (gọn, và Search Console báo số trang đã lập chỉ mục theo từng file) + một file mục lục

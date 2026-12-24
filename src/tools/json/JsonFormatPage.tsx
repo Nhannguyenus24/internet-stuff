@@ -33,6 +33,7 @@ import { byteLength, parse, print, SAMPLE, stats } from './lib.ts'
 import { ErrorAlert, OpenFileButton } from './parts.tsx'
 import { repair, type RepairResult } from './repair.ts'
 import { canShare, decodeShare, encodeShare } from './share.ts'
+import { trackResult } from '../../lib/analytics.ts'
 import { basePath, locale, t } from '../../i18n/index.ts'
 
 const TreeView = lazy(() => import('./TreeView.tsx'))
@@ -288,6 +289,7 @@ export default function JsonFormatPage() {
       const data = await encodeShare(input)
       const base = `${location.origin}${basePath()}/json/format?d=`
       setShare({ link: base + data })
+      trackResult('share')
     } catch (e) {
       setShare({ link: '', error: e instanceof Error ? e.message : String(e) })
     }

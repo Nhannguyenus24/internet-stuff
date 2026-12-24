@@ -4,6 +4,7 @@ import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import { takeFiles } from '../lib/handoff.ts'
+import { trackStart } from '../lib/analytics.ts'
 
 interface Props {
   /** Giá trị cho thuộc tính accept của input, vd "application/pdf,.pdf" */
@@ -51,7 +52,9 @@ export default function FileDropzone({ accept, title, subtitle, onFiles, multipl
         e.preventDefault()
         setDragOver(false)
         const files = [...e.dataTransfer.files]
-        if (files.length > 0) onFiles(multiple ? files : files.slice(0, 1))
+        if (files.length === 0) return
+        trackStart()
+        onFiles(multiple ? files : files.slice(0, 1))
       }}
       sx={{
         p: { xs: 3, sm: 5 },

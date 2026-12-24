@@ -61,6 +61,8 @@ export interface ToolDef {
   icon: ReactElement
   /** Từ khoá thêm cho ô tìm kiếm (không dấu, tiếng Anh…) */
   keywords?: string[]
+  /** Công cụ gửi dữ liệu người dùng nhập (hoặc kết nối) ra ngoài: tiêu đề/mô tả trang không được hứa "dữ liệu không rời khỏi máy". */
+  online?: boolean
   component: LazyExoticComponent<ComponentType>
 }
 

@@ -84,6 +84,7 @@ export const tools: ToolDef[] = [
   {
     id: 'rss-json',
     path: '/convert/rss-json',
+    online: true,
     name: t('RSS / Atom sang JSON'),
     description: t('Đọc feed RSS hoặc Atom (dán XML hoặc tải từ URL) và xuất JSON gọn.'),
     category,

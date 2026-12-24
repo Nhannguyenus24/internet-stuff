@@ -16,6 +16,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-dns-lookup',
     path: '/network/dns',
+    online: true,
     name: t('DNS Lookup'),
     description: t('Tra bản ghi A, AAAA, MX, TXT, CNAME, NS… của tên miền.'),
     category: 'Web & mạng',
@@ -26,6 +27,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-whois',
     path: '/network/whois',
+    online: true,
     name: t('WHOIS Lookup'),
     description: t('Xem nhà đăng ký, ngày đăng ký và ngày hết hạn của tên miền.'),
     category: 'Web & mạng',
@@ -36,6 +38,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-ssl-checker',
     path: '/network/ssl',
+    online: true,
     name: t('SSL Checker'),
     description: t('Kiểm tra chứng chỉ SSL/TLS và số ngày còn lại trước khi hết hạn.'),
     category: 'Web & mạng',
@@ -46,6 +49,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-http-headers',
     path: '/network/headers',
+    online: true,
     name: t('HTTP Header Checker'),
     description: t('Xem response header của một URL và các header bảo mật còn thiếu.'),
     category: 'Web & mạng',
@@ -56,6 +60,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-ip-lookup',
     path: '/network/ip',
+    online: true,
     name: t('IP Lookup'),
     description: t('Tra vị trí ước lượng, nhà mạng và ASN của một địa chỉ IP.'),
     category: 'Web & mạng',
@@ -66,6 +71,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-dns-propagation',
     path: '/network/dns-propagation',
+    online: true,
     name: t('DNS Propagation Checker'),
     description: t('Xem DNS đã cập nhật trên các resolver công cộng chưa.'),
     category: 'Web & mạng',
@@ -86,6 +92,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-redirect-checker',
     path: '/network/redirects',
+    online: true,
     name: t('Redirect Checker'),
     description: t('Theo dõi chuỗi chuyển hướng 301/302 của một URL.'),
     category: 'Web & mạng',

@@ -5,6 +5,7 @@ import Tooltip from '@mui/material/Tooltip'
 import CheckIcon from '@mui/icons-material/Check'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { t } from '../i18n/index.ts'
+import { trackResult } from '../lib/analytics.ts'
 
 interface Props {
   text: string
@@ -20,6 +21,7 @@ export default function CopyButton({ text, label, disabled, size = 'small' }: Pr
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
+      trackResult('copy')
       setTimeout(() => setCopied(false), 1500)
     } catch {
       // clipboard bị chặn (không phải HTTPS/localhost) — bỏ qua

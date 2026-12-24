@@ -29,6 +29,7 @@ export const tools: ToolDef[] = [
   {
     id: 'location-map',
     path: '/location/map',
+    online: true,
     name: t('Xem toạ độ trên bản đồ'),
     description: t('Dán toạ độ để xem vị trí trên bản đồ OpenStreetMap.'),
     category: 'Vị trí',

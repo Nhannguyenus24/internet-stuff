@@ -7,6 +7,7 @@ export const tools: ToolDef[] = [
   {
     id: 'internet-speed-test',
     path: '/network/speed-test',
+    online: true,
     name: t('Đo tốc độ mạng'),
     description: t('Đo tốc độ tải xuống, tải lên, ping và jitter của mạng Internet.'),
     category: 'Web & mạng',

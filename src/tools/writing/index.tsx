@@ -25,6 +25,7 @@ export const tools: ToolDef[] = [
   {
     id: 'speech-to-text',
     path: '/text/speech-to-text',
+    online: true,
     name: t('Chuyển giọng nói thành văn bản'),
     description: t('Nói vào micro, chữ hiện ra ngay — nhiều ngôn ngữ, tải về .txt.'),
     category,

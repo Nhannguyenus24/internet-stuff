@@ -10,6 +10,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-email-security',
     path: '/network/email-security',
+    online: true,
     name: t('Kiểm tra SPF, DKIM, DMARC'),
     description: t('Chấm điểm bảo mật email của tên miền: SPF, DKIM, DMARC, MX, MTA-STS, BIMI.'),
     category: 'Web & mạng',
@@ -36,6 +37,7 @@ export const tools: ToolDef[] = [
   {
     id: 'net-og-preview',
     path: '/network/og-preview',
+    online: true,
     name: t('Xem trước link khi chia sẻ'),
     description: t('Xem link trông thế nào trên Facebook, Zalo, X, LinkedIn, Google; tìm thẻ Open Graph còn thiếu.'),
     category: 'Web & mạng',

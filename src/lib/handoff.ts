@@ -3,10 +3,13 @@
  * Công cụ nguồn gọi sendFiles(path, files) rồi điều hướng tới path;
  * FileDropzone của trang đích tự nhận file khi hiện ra. File chỉ nằm trong bộ nhớ của tab.
  */
+import { trackEvent } from './analytics.ts'
+
 let pending: { path: string; files: File[] } | null = null
 
 export function sendFiles(path: string, files: File[]) {
   pending = files.length > 0 ? { path, files } : null
+  if (pending) trackEvent('tool_handoff', { to_path: path })
 }
 
 /** Khớp file với chuỗi accept của input (vd "application/pdf,.pdf,image/*"). */
