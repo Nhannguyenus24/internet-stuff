@@ -236,6 +236,11 @@ it to the internet.**
 Every tool is lazy-loaded, so the first paint stays small; the big WASM files (Ghostscript ≈ 15 MB,
 FFmpeg ≈ 32 MB, ONNX runtime ≈ 24 MB) are only fetched the first time you actually use that tool.
 
+## Contributing
+
+Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). CI checks types, lint, translations, unit tests and the
+build, then opens every tool in Chrome. Only the repo owner can merge into `main`.
+
 ## Add your own tool
 
 ```

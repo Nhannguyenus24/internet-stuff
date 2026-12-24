@@ -1,0 +1,10 @@
+# Các action được ghim theo mã commit; mỗi tháng một PR gộp để cập nhật.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
