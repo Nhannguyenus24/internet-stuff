@@ -268,6 +268,14 @@ src/
 
 The sidebar, home page, search and routing pick it up automatically.
 
+## Holiday decorations
+
+Around holidays the site dresses up by itself: a garland under the top bar, a motif on the logo and, on the home page, a
+greeting with softly falling motifs. Dates (including lunar ones: Tết, Hùng Kings, Mid-Autumn) are in
+`src/holiday/holidays.ts`, the SVG motifs in `src/holiday/motifs.ts`. Vietnamese public days show only in the Vietnamese UI.
+Visitors can switch it off in the footer; "reduce motion" stops the falling. Preview any of them with `?decor=<id>`,
+e.g. `/vi/?decor=tet`.
+
 ## Honest limitations
 
 - **PDF → Word / EPUB** extracts text (headings, paragraphs, bold/italic). No images, no tables, no OCR for scanned PDFs.

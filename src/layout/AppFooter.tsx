@@ -6,8 +6,8 @@ const buildDate = new Date(__BUILD_TIME__)
 const year = Number.isNaN(buildDate.getTime()) ? new Date().getFullYear() : buildDate.getFullYear()
 const version = `v${__APP_VERSION__}${import.meta.env.DEV ? '-dev' : ''}`
 
-/** Link góp ý + dòng phiên bản + bản quyền, mờ, ở góc dưới bên phải của vùng nội dung. */
-export default function AppFooter({ onFeedback }: { onFeedback: () => void }) {
+/** Link góp ý + nút bật/tắt trang trí (chỉ trong dịp lễ, khi có `decor`) + dòng phiên bản + bản quyền, mờ, ở góc dưới bên phải của vùng nội dung. */
+export default function AppFooter({ onFeedback, decor }: { onFeedback: () => void; decor?: { off: boolean; toggle: () => void } }) {
   return (
     <Box
       component="footer"
@@ -28,6 +28,14 @@ export default function AppFooter({ onFeedback }: { onFeedback: () => void }) {
       <Link component="button" type="button" onClick={onFeedback} color="inherit" underline="hover" sx={{ font: 'inherit', verticalAlign: 'baseline', userSelect: 'auto' }}>
         {t('Góp ý')}
       </Link>
+      {decor && (
+        <>
+          {' · '}
+          <Link component="button" type="button" onClick={decor.toggle} color="inherit" underline="hover" sx={{ font: 'inherit', verticalAlign: 'baseline', userSelect: 'auto' }}>
+            {decor.off ? t('Bật trang trí ngày lễ') : t('Tắt trang trí ngày lễ')}
+          </Link>
+        </>
+      )}
       {' · '}
       {version} · © {year} Internet Stuff
     </Box>

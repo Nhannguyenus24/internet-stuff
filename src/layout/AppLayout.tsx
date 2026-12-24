@@ -34,6 +34,8 @@ import AppBreadcrumbs from './AppBreadcrumbs.tsx'
 import FeedbackDialog from './FeedbackDialog.tsx'
 import FeedbackPrompt from './FeedbackPrompt.tsx'
 import ToolSearch from './ToolSearch.tsx'
+import { Falling, Garland, Greeting, LogoBadge } from '../holiday/HolidayDecor.tsx'
+import { useHoliday } from '../holiday/useHoliday.ts'
 
 const DRAWER_WIDTH = 296
 const NAV_COLLAPSED_KEY = 'internet-stuff-nav-collapsed'
@@ -208,6 +210,9 @@ function NavContent({ onNavigate }: { onNavigate: () => void }) {
 }
 
 export default function AppLayout({ children }: { children: ReactNode }) {
+  const isHome = useLocation().pathname === '/'
+  const decor = useHoliday()
+  const holiday = decor.shown?.holiday
   /** Menu trượt trên màn hình hẹp */
   const [open, setOpen] = useState(false)
   /** Thu gọn thanh bên trên màn hình rộng — nhớ cho lần sau */
@@ -257,7 +262,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               {collapsed ? <MenuIcon /> : <MenuOpenIcon sx={{ transform: (t) => (t.direction === 'rtl' ? 'scaleX(-1)' : undefined) }} />}
             </IconButton>
           </Tooltip>
-          <Box component="img" src="/favicon.svg" alt="" sx={{ width: 28, height: 28, mr: 1.5, flexShrink: 0 }} />
+          <Box sx={{ position: 'relative', width: 28, height: 28, mr: 1.5, flexShrink: 0 }}>
+            <Box component="img" src="/favicon.svg" alt="" sx={{ width: 28, height: 28, display: 'block' }} />
+            {holiday && <LogoBadge holiday={holiday} />}
+          </Box>
           <Typography
             variant="h6"
             noWrap
@@ -320,13 +328,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </Box>
       </Drawer>
 
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <Toolbar />
-        <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
+      <Box component="main" sx={{ position: 'relative', flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        {/* Mốc để dây treo bám ngay dưới thanh trên cùng, cao bao nhiêu cũng đúng chỗ */}
+        <Box sx={{ position: 'relative' }}>
+          <Toolbar />
+          {holiday && <Garland holiday={holiday} />}
+        </Box>
+        {holiday && isHome && <Falling holiday={holiday} />}
+        <Container maxWidth="lg" sx={{ position: 'relative', py: { xs: 3, md: 5 } }}>
+          {isHome && decor.shown && <Greeting holiday={decor.shown.holiday} text={decor.shown.greeting} />}
           <AppBreadcrumbs />
           {children}
         </Container>
-        <AppFooter onFeedback={() => openFeedback(null)} />
+        <AppFooter onFeedback={() => openFeedback(null)} decor={decor.today ? decor : undefined} />
         <FeedbackPrompt onRate={openFeedback} suspended={feedback.open} />
         <FeedbackDialog
           key={feedback.n}
