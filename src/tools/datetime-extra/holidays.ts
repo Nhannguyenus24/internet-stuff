@@ -29,7 +29,7 @@ const SOLAR: [number, number, string, boolean][] = [
   [10, 20, t('Ngày Phụ nữ Việt Nam'), false],
   [11, 20, t('Ngày Nhà giáo Việt Nam'), false],
   [12, 22, t('Ngày thành lập Quân đội Nhân dân Việt Nam'), false],
-  [12, 25, t('Chuỗi thử CI chưa dịch'), false],
+  [12, 25, t('Lễ Giáng sinh'), false],
 ]
 
 const LUNAR: [number, number, string, boolean][] = [
