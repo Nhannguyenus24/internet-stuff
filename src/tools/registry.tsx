@@ -41,6 +41,7 @@ import { tools as mediaMoreTools } from './media-more/index.tsx'
 import { tools as devMoreTools } from './dev-more/index.tsx'
 import { tools as networkMoreTools } from './network-more/index.tsx'
 import { tools as deviceMoreTools } from './device-more/index.tsx'
+import { tools as everydayTools } from './everyday/index.tsx'
 import { t } from '../i18n/index.ts'
 
 export type { ToolDef }
@@ -109,6 +110,7 @@ const all: ToolDef[] = [
   ...devMoreTools,
   ...networkMoreTools,
   ...deviceMoreTools,
+  ...everydayTools,
 ]
 
 export const tools: ToolDef[] = CATEGORIES.flatMap((c) => all.filter((t) => t.category === c))

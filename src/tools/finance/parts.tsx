@@ -3,8 +3,8 @@ import InputAdornment from '@mui/material/InputAdornment'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import { t } from '../../i18n/index.ts'
-import { formatNumber, parseNumber } from '../math/number.ts'
-import { CURRENCIES, formatMoney, type Currency } from './money.ts'
+import { formatNumber } from '../math/number.ts'
+import { CURRENCIES, formatMoney, num, type Currency } from './money.ts'
 
 export function CurrencySelect({ value, onChange }: { value: Currency; onChange: (c: Currency) => void }) {
   return (
@@ -56,7 +56,7 @@ export function NumField({
   allowNegative,
   fullWidth = true,
 }: NumFieldProps) {
-  const n = parseNumber(value)
+  const n = num(value)
   const empty = value.trim() === ''
   let error: string | null = null
   if (!empty) {

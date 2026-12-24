@@ -4,7 +4,7 @@
 
 # Internet Stuff
 
-**203 everyday tools in one web app — and almost all of them never leave your browser.**
+**208 everyday tools in one web app — and almost all of them never leave your browser.**
 
 Compress a PDF, cut a video into a GIF, diff two JSON files, remove an image background,
 check an SSL certificate, run a Python script. No uploads, no accounts, no ads.
@@ -31,6 +31,8 @@ your JWTs stay where they are.
 
 ## What's inside
 
+How to use each tool, with its options and limits (in Vietnamese): [docs/tools](docs/tools/README.md).
+
 | | Tools |
 |---|---|
 | 📄 **PDF** (22) | Compress · Merge · Split · Rotate · Extract pages · Watermark · **Edit / fill forms** · **Sign** · **Page numbers** · **Protect** · **Unlock** · PDF → Word · **PDF → Excel** · PDF → JPG/PNG · Images → PDF · **Organize pages** · **OCR PDF** · Crop · Grayscale · **Redact** · Metadata editor · Compare PDFs |
@@ -42,9 +44,9 @@ your JWTs stay where they are.
 | 💻 **Code** (24) | **Online IDE — 19 languages: Python, JS, TS, C, C++, Lua, Ruby, PHP, SQL locally; Java, Go, Rust, C#, Bash, Perl, Haskell, R, Scala, Pascal via Wandbox** · Code formatter · XML / HTML / CSS / JS / YAML formatters · Minifier · Syntax validator · XML / YAML / HTML viewer · Escape / unescape · cURL formatter · String utilities · Regex tester · Data → class (19 languages) · JSON → Java / C# / Python / Go / Kotlin / Swift / JSON Schema · SCSS / Sass / LESS → CSS · SQL formatter |
 | ✍️ **Text** (17) | Word counter · Character counter · Case converter · Remove duplicate lines · Sort lines · Find & replace (regex) · Text diff · **Text to speech** · **Speech to text** · **Lorem ipsum** · **Fancy text** · Markdown editor · **Vietnamese font fixer (TCVN3 / VNI / VIQR)** · Remove diacritics & slug · Extract emails / links / phones · Join lines · Reading time |
 | ⌨️ **Typing** (1) | Typing speed test — random words, no repeats, 9 languages |
-| 🕒 **Date & time** (10) | Unix timestamp · Timezone converter · Date calculator · Age calculator · **Countdown timer** · **Stopwatch** · **Pomodoro** · **Lunar ↔ solar calendar** · Working days (VN holidays) · ISO week number |
-| 🧮 **Math** (4) | Percentage · Unit converter · Scientific calculator · Average & statistics |
-| 💰 **Finance & health** (9) | Vietnam salary gross ↔ net (2026 PIT rules) · Loan / installment · Compound interest · BMI & calorie needs · Discount & VAT · Tip & split bill · **Number → Vietnamese words** · EVN electricity bill · Water bill (Hà Nội / TP.HCM) |
+| 🕒 **Date & time** (11) | **Countdown to a date (shareable link)** · Unix timestamp · Timezone converter · Date calculator · Age calculator · **Countdown timer** · **Stopwatch** · **Pomodoro** · **Lunar ↔ solar calendar** · Working days (VN holidays) · ISO week number |
+| 🧮 **Math** (5) | **GPA / grade average** · Percentage · Unit converter · Scientific calculator · Average & statistics |
+| 💰 **Finance & health** (13) | **Split group expenses** · **Unit price comparison** · **Fuel cost** · **Selling price & profit** · Vietnam salary gross ↔ net (2026 PIT rules) · Loan / installment · Compound interest · BMI & calorie needs · Discount & VAT · Tip & split bill · **Number → Vietnamese words** · EVN electricity bill · Water bill (Hà Nội / TP.HCM) |
 | 🎲 **Random** (6) | Wheel spinner · Name picker / team generator · Random numbers · Coin flip & dice · **Capybara race** · Mock data generator |
 | 🎨 **Color** (6) | Picker · HEX ↔ RGB ↔ HSL · Gradient generator · WCAG contrast checker · Palette from image · box-shadow / border-radius |
 | 🔳 **QR & barcode** (4) | QR generator · QR reader (image or camera) · Barcode generator · **VietQR bank-transfer QR** |
@@ -85,7 +87,7 @@ Needs a recent Node (developed on Node 26) and a modern browser.
 `npm run build` produces a fully static site in `dist/`:
 
 - every tool has a real URL per language — `/en/json/format`, `/vi/json/format`, … — and so does every group
-  (`/en/tools/pdf`, `/vi/tools/images`, …); `scripts/prerender.mjs` writes one HTML file for each (2,220 pages)
+  (`/en/tools/pdf`, `/vi/tools/images`, …); `scripts/prerender.mjs` writes one HTML file for each (2,280 pages)
   with its own title, description, canonical URL, `hreflang` alternates, Open Graph tags, JSON-LD and crawlable
   links to the other tools;
 - each page gets a 1200×630 share image (`og:image`) drawn by `scripts/og-image.mjs` with resvg — Vietnamese,
@@ -266,7 +268,7 @@ src/
 }
 ```
 
-The sidebar, home page, search and routing pick it up automatically.
+The sidebar, home page, search and routing pick it up automatically. Describe it in `docs/tools/<group>.md` too.
 
 ## Holiday decorations
 
