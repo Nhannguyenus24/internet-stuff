@@ -1,5 +1,20 @@
 import { t } from '../../i18n/index.ts'
 
+/**
+ * Văn bản có mở đầu bằng <svg> không, sau khi bỏ khai báo XML, chú thích và DOCTYPE. Cắt dần từng phần thay vì một biểu thức
+ * chính quy lồng nhau: file có nhiều "--><!--" từng làm biểu thức đó chạy lâu theo cấp số nhân và treo tab.
+ */
+function startsWithSvg(text: string): boolean {
+  let rest = text
+  for (;;) {
+    const end = rest.startsWith('<?xml') ? '?>' : rest.startsWith('<!--') ? '-->' : /^<!doctype svg/i.test(rest) ? '>' : ''
+    if (!end) return /^<svg[\s>]/i.test(rest)
+    const at = rest.indexOf(end)
+    if (at < 0) return false
+    rest = rest.slice(at + end.length).trimStart()
+  }
+}
+
 export interface ImageType {
   mime: string
   ext: string
@@ -23,7 +38,7 @@ export function sniffImage(b: Uint8Array): ImageType | null {
   if (b.length >= 6 && b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return { mime: 'image/x-icon', ext: 'ico', label: 'ICO' }
   if (b.length >= 4 && (ascii(b, 0, 4) === 'II*\0' || ascii(b, 0, 4) === 'MM\0*')) return { mime: 'image/tiff', ext: 'tiff', label: 'TIFF' }
   const head = new TextDecoder().decode(b.subarray(0, 2048)).replace(/^﻿/, '').trimStart()
-  if (/^(<\?xml[\s\S]*?\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[\s\S]*?>\s*)?<svg[\s>]/i.test(head)) {
+  if (startsWithSvg(head)) {
     return { mime: 'image/svg+xml', ext: 'svg', label: 'SVG' }
   }
   return null

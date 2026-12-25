@@ -8,6 +8,7 @@ const { defaultVat } = await load('/src/tools/vn-calc/tariffs.ts')
 const { observancesOn } = await load('/src/tools/datetime-extra/holidays.ts')
 const { solarToLunar } = await load('/src/tools/datetime-extra/lunar.ts')
 const { videoFilters } = await load('/src/tools/media-more/speed.ts')
+const { sniffImage } = await load('/src/tools/image/sniff.ts')
 const { encodeShare, decodeShare } = await load('/src/tools/json/share.ts')
 
 test('chia tiền nhóm: ai chuyển cho ai', () => {
@@ -80,4 +81,14 @@ test('link chia sẻ JSON nén rồi mở lại đúng nguyên văn', async () =
   const data = await encodeShare(text)
   assert.match(data, /^[\w-]+$/)
   assert.equal(await decodeShare(data), text)
+})
+
+test('nhận dạng SVG, kể cả khi có chú thích và DOCTYPE, không treo với file ác ý', { timeout: 5000 }, () => {
+  const sniff = (text) => sniffImage(new TextEncoder().encode(text))?.ext
+  assert.equal(sniff('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'svg')
+  assert.equal(sniff('\ufeff<?xml version="1.0"?>\n<!-- a --><!-- b -->\n<!DOCTYPE svg PUBLIC "x" "y">\n<svg>'), 'svg')
+  assert.equal(sniff('<html><svg>'), undefined)
+  assert.equal(sniff('<!-- chưa đóng'), undefined)
+  // Biểu thức chính quy cũ chạy gần như vô tận với chuỗi này
+  assert.equal(sniff(`<!--${'--><!--'.repeat(290)}`), undefined)
 })

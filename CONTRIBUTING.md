@@ -48,3 +48,8 @@ Only the repo owner can merge. Merging to `main` deploys the public site, so exp
 
 The version comes from commit subjects: `[minor]` or `feat:` for features, `[major]` for breaking changes, anything else is
 a patch. The owner sets this when merging; never create `v*` tags.
+
+## Licence
+
+The project is under the [GNU AGPL v3 or later](LICENSE). By opening a pull request you agree to publish your contribution
+under the same licence.

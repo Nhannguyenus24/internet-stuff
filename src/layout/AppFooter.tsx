@@ -37,6 +37,11 @@ export default function AppFooter({ onFeedback, decor }: { onFeedback: () => voi
         </>
       )}
       {' · '}
+      {/* Giấy phép AGPL: trang phải cho người dùng lấy được mã nguồn */}
+      <Link href="https://github.com/Nhannguyenus24/internet-stuff" target="_blank" rel="noopener" color="inherit" underline="hover" sx={{ userSelect: 'auto' }}>
+        {t('Mã nguồn')}
+      </Link>
+      {' · '}
       {version} · © {year} Internet Stuff
     </Box>
   )

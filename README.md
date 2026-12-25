@@ -300,7 +300,8 @@ e.g. `/vi/?decor=tet`.
 
 ## Licensing notes
 
-The app code has no licence file yet. Be aware that some engines it loads are copyleft:
+The app code is licensed under the [GNU AGPL v3 or later](LICENSE): if you run a modified version as a public site, you must
+offer its source to visitors. Some engines it loads are copyleft too:
 Ghostscript and `@imgly/background-removal` are **AGPL-3.0**, and `@ffmpeg/core` is **GPL**.
 Runtimes the online IDE loads from jsDelivr: Pyodide is **MPL-2.0**, php-wasm is **Apache-2.0 / GPL-2.0** (PHP itself under the PHP License), ruby.wasm is **MIT** (Ruby under the Ruby License / BSD-2).
 The bundled Real-ESRGAN model (`realesr-general-x4v3`) used by AI upscale is **BSD-3-Clause**.
