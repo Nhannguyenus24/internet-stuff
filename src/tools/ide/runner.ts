@@ -1,4 +1,4 @@
-import { infoOf, type Lang, type LangInfo } from './langs.ts'
+import { infoOf, langOf, type Lang, type LangInfo } from './langs.ts'
 import type { RunRequest, WorkerMsg } from './workers/protocol.ts'
 
 export type OutKind = 'out' | 'err' | 'sys'
@@ -393,6 +393,5 @@ export const isOnline = (lang: Lang, cEngine: CEngine) =>
 /** Tên file tải về: đảm bảo đúng phần mở rộng của ngôn ngữ */
 export function downloadName(name: string, lang: Lang | null) {
   if (!lang) return name
-  const ext = infoOf(lang).ext
-  return new RegExp(`\\.${ext}$`, 'i').test(name) ? name : `${name}.${ext}`
+  return langOf(name) === lang ? name : `${name}.${infoOf(lang).ext}`
 }
