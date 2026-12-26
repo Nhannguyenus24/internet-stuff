@@ -101,7 +101,7 @@ Chia công việc thành các phiên tập trung xen kẽ giờ nghỉ, có chu�
 
 **Tuỳ chọn:** Mặc định tập trung 25 phút, nghỉ ngắn 5, nghỉ dài 15, nghỉ dài sau mỗi 4 phiên; sửa được ở **Cài đặt**. Có thể tắt **Tự chạy pha tiếp theo** và **Chuông khi chuyển pha**, hoặc bật thông báo. Phím Space để bắt đầu/tạm dừng.
 
-**Lưu ý:** Bỏ qua một phiên tập trung vẫn được đếm là một phiên đã xong. Cài đặt được lưu trên trình duyệt, còn số phiên sẽ về 0 khi tải lại trang.
+**Lưu ý:** Chỉ phiên tập trung chạy đến hết giờ mới được đếm là một phiên đã xong. Bỏ qua phiên tập trung sẽ sang nghỉ ngắn mà không tăng số phiên. Cài đặt được lưu trên trình duyệt, còn số phiên sẽ về 0 khi tải lại trang.
 
 ## Đổi lịch âm dương
 
