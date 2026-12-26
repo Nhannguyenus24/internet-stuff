@@ -18,10 +18,9 @@ import { Section } from '../text/ui.tsx'
 import { t } from '../../i18n/index.ts'
 import { clockFrameSx, formatClock, loadJSON, notify, playAlarm, playChime, primeAudio, saveJSON, useDocumentTitle, useTicker } from './clock.ts'
 import { BigClock, FullscreenButton, Hint, NotifyButton } from './parts.tsx'
+import { advancePomodoro, type Phase } from './pomodoro.ts'
 
 const STORE = 'internet-stuff-pomodoro'
-
-type Phase = 'work' | 'short' | 'long'
 
 interface Settings {
   work: number // phút
@@ -88,14 +87,10 @@ export default function PomodoroPage() {
     } else setRunning(false)
   }
 
-  const nextPhase = (completedWork: number): Phase =>
-    phase === 'work' ? (completedWork % settings.every === 0 ? 'long' : 'short') : 'work'
-
   // Hết một pha
   function finishPhase() {
-    const completed = phase === 'work' ? done + 1 : done
-    if (phase === 'work') setDone(completed)
-    const next = nextPhase(completed)
+    const { next, done: completed } = advancePomodoro(phase, done, settings.every, true)
+    setDone(completed)
     if (settings.sound) {
       stopAlarm.current?.()
       if (settings.autoStart) playChime()
@@ -120,9 +115,9 @@ export default function PomodoroPage() {
   }
   const skip = () => {
     stopAlarm.current?.()
-    const completed = phase === 'work' ? done + 1 : done
-    if (phase === 'work') setDone(completed)
-    goTo(nextPhase(completed), running)
+    const { next, done: completed } = advancePomodoro(phase, done, settings.every, false)
+    setDone(completed)
+    goTo(next, running)
   }
   const resetAll = () => {
     stopAlarm.current?.()
