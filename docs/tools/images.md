@@ -56,7 +56,7 @@ Xoay hoặc lật gương nhiều ảnh cùng lúc. Mọi ảnh trong danh sách
 
 **Cách dùng**
 1. Thả ảnh vào khung **Kéo thả ảnh vào đây**.
-2. Bấm **Trái 90°**, **Phải 90°**, **180°**, **Lật ngang** hoặc **Lật dọc**; ảnh xem trước đổi ngay.
+2. Bấm **Trái 90°**, **Phải 90°**, **180°**, **Lật ngang** hoặc **Lật dọc**; ảnh xem trước đổi ngay. Dòng tóm tắt bên dưới ghi hướng lật theo ảnh đang hiển thị.
 3. Bấm **Lưu ảnh**, rồi tải từng ảnh hoặc **Tải tất cả (.zip)**.
 
 **Lưu ý:** JPG, PNG và WebP giữ nguyên định dạng, loại khác (GIF, BMP, SVG…) được lưu thành PNG. JPG và WebP bị nén lại ở chất lượng 92%. Không xoay được góc lẻ. Bấm **Đặt lại** để bỏ mọi thay đổi.

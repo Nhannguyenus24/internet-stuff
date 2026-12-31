@@ -11,3 +11,8 @@ export const isImageFile = (f: File) =>
   f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|svg|ico)$/i.test(f.name)
 
 export const baseName = (name: string) => name.replace(/\.[^.]+$/, '') || 'anh'
+
+export function flipAxis(angle: number, visual: 'h' | 'v') {
+  const sideways = angle === 90 || angle === 270
+  return (visual === 'h') !== sideways ? 'flipH' : 'flipV'
+}

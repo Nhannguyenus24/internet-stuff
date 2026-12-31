@@ -9,6 +9,7 @@ const { observancesOn } = await load('/src/tools/datetime-extra/holidays.ts')
 const { solarToLunar } = await load('/src/tools/datetime-extra/lunar.ts')
 const { videoFilters } = await load('/src/tools/media-more/speed.ts')
 const { sniffImage } = await load('/src/tools/image/sniff.ts')
+const { flipAxis } = await load('/src/tools/image/util.ts')
 const { encodeShare, decodeShare } = await load('/src/tools/json/share.ts')
 
 test('chia tiền nhóm: ai chuyển cho ai', () => {
@@ -74,6 +75,17 @@ test('lễ Giáng sinh là ngày 25/12', () => {
 test('video: xoay trước rồi mới lật (bản xem trước dựa vào thứ tự này)', () => {
   const o = { speed: 1, rotate: 90, flipH: true, flipV: false, mute: false }
   assert.deepEqual(videoFilters(o, 25), ['transpose=clock', 'hflip'])
+})
+
+test('ảnh: trục lật trên màn hình đổi chỗ khi xoay 90° hoặc 270°', () => {
+  for (const angle of [90, 270]) {
+    assert.equal(flipAxis(angle, 'h'), 'flipV')
+    assert.equal(flipAxis(angle, 'v'), 'flipH')
+  }
+  for (const angle of [0, 180]) {
+    assert.equal(flipAxis(angle, 'h'), 'flipH')
+    assert.equal(flipAxis(angle, 'v'), 'flipV')
+  }
 })
 
 test('link chia sẻ JSON nén rồi mở lại đúng nguyên văn', async () => {

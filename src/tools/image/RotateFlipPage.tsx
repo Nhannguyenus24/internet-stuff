@@ -20,7 +20,7 @@ import ToolHeader from '../../components/ToolHeader.tsx'
 import { formatBytes } from '../../lib/format.ts'
 import { t } from '../../i18n/index.ts'
 import { loadImage, toBlob } from '../image-convert/convert.ts'
-import { baseName, checkerboard, isImageFile } from './util.ts'
+import { baseName, checkerboard, flipAxis, isImageFile } from './util.ts'
 import { downloadZip } from './zip.ts'
 
 /** Ảnh được lật trước (theo trục của ảnh gốc) rồi xoay theo chiều kim đồng hồ. */
@@ -130,8 +130,7 @@ export default function RotateFlipPage() {
   /** Lật theo chiều người dùng đang nhìn thấy: khi ảnh đang nằm ngang (90°/270°) thì trục lật của ảnh gốc đổi chỗ. */
   const flip = (visual: 'h' | 'v') => {
     setTf((s) => {
-      const sideways = s.angle === 90 || s.angle === 270
-      const axis = (visual === 'h') !== sideways ? 'flipH' : 'flipV'
+      const axis = flipAxis(s.angle, visual)
       return { ...s, [axis]: !s[axis] }
     })
     invalidate()
@@ -237,8 +236,8 @@ export default function RotateFlipPage() {
             {changed
               ? [
                   tf.angle ? t('Xoay {angle}°', { angle: tf.angle }) : '',
-                  tf.flipH ? t('lật ngang') : '',
-                  tf.flipV ? t('lật dọc') : '',
+                  tf[flipAxis(tf.angle, 'h')] ? t('lật ngang') : '',
+                  tf[flipAxis(tf.angle, 'v')] ? t('lật dọc') : '',
                 ]
                   .filter(Boolean)
                   .join(' · ')
